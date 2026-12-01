@@ -3,7 +3,7 @@
   "cleanUrls": true,
   "trailingSlash": false,
   "redirects": [
-    { "source": "/portfolio", "destination": "/?spot=ailab.main", "permanent": false },
+    { "source": "/portfolio", "destination": "/?scene=ailab", "permanent": false },
     { "source": "/clean", "destination": "/", "permanent": false },
     { "source": "/drive", "destination": "/", "permanent": false },
     { "source": "/jump", "destination": "/", "permanent": false }

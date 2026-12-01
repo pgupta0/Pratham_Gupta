@@ -3,86 +3,66 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Pratham Gupta · Pratham's Town</title>
-<meta name="description" content="Pratham Gupta, MBA 2027 at BITSoM: strategy, marketing and operations. Walk around a small 3D town where every building is a chapter of his career: a bus depot, a grocery store, two campuses and an AI lab.">
+<title>Pratham Gupta · the brick film</title>
+<meta name="description" content="Pratham Gupta, MBA 2027 at BITSoM: strategy, marketing and operations. A short animated brick film of his career: a bus depot that runs on time, a store that stopped leaking, and the products he builds.">
 <meta name="author" content="Pratham Gupta">
 <link rel="canonical" href="https://prathamgupta.vercel.app/">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-<meta name="theme-color" content="#d7e9f4">
+<meta name="theme-color" content="#0b0c0e">
 <meta property="og:type" content="website">
-<meta property="og:title" content="Pratham Gupta · Pratham's Town">
-<meta property="og:description" content="I find the friction. Then I fix it. Walk around the town of my career.">
+<meta property="og:title" content="Pratham Gupta · the brick film">
+<meta property="og:description" content="I find the friction. Then I fix it.">
 <meta property="og:image" content="https://prathamgupta.vercel.app/og-image.png">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <script type="importmap">
 {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}
 </script>
 <link rel="modulepreload" href="world/main.js">
 <script src="https://cdn.jsdelivr.net/npm/lucide@0.454.0/dist/umd/lucide.min.js" defer></script>
-<link rel="stylesheet" href="world/world.css">
+<link rel="stylesheet" href="world/film.css">
 </head>
-<body>
-<script>if (matchMedia('(hover: none), (pointer: coarse)').matches) document.documentElement.classList.add('touch'); if (/[?&](cam|noui)\b/.test(location.search)) document.documentElement.classList.add('shot');</script>
+<body class="bars">
+<script>if (/[?&]shot\b/.test(location.search)) document.documentElement.classList.add('shot-mode');</script>
 <h1 class="sr">Pratham Gupta: strategy, marketing and operations. MBA 2027, BITS School of Management.</h1>
+<canvas id="film" tabindex="-1" aria-label="An animated brick film of Pratham's career. Use the Details button for the same story as text."></canvas>
+<div class="sr" id="live" aria-live="polite"></div>
 
-<canvas id="world" tabindex="-1" aria-label="A 3D town. Each building is a chapter of Pratham's career. Use the Map button or the list view to reach every chapter without the 3D view."></canvas>
-<div class="markers" id="markers" aria-label="Places you can open"></div>
-
-<!-- top bar -->
 <header class="top">
-  <div class="who glassy"><img src="images/pratham.webp" alt="" width="38" height="38"><div><b>Pratham Gupta</b><span>MBA 2027 · Strategy, marketing &amp; ops</span></div></div>
-  <nav class="tools" aria-label="Town">
-    <button class="tbtn glassy" id="btn-map" type="button"><i data-lucide="map" class="ic"></i><span class="lbl">Map</span><kbd>M</kbd></button>
-    <button class="tbtn dark" id="btn-contact" type="button"><i data-lucide="send" class="ic"></i><span class="lbl">Contact</span></button>
+  <div class="name">Pratham Gupta<span>MBA 2027 · Strategy, marketing &amp; ops</span></div>
+  <nav class="tools" aria-label="Film">
+    <button class="tb" id="sound" type="button" aria-pressed="true" aria-label="Sound"><i data-lucide="volume-2" class="ic s-on"></i><i data-lucide="volume-x" class="ic s-off" style="display:none"></i></button>
+    <button class="tb" id="details" type="button" aria-label="Details"><i data-lucide="text" class="ic"></i><span class="lbl">Details</span></button>
+    <button class="tb solid" id="contact" type="button"><i data-lucide="send" class="ic"></i><span class="lbl">Contact</span></button>
   </nav>
 </header>
 
-<div class="found glassy" id="found" role="button" tabindex="0" aria-label="Spots found. Open the map">
-  <canvas width="192" height="192"></canvas>
-  <div><b>0 / 0</b><span>spots found</span></div>
+<div class="title" id="title" aria-hidden="true"><span class="k"></span><span class="b"></span><span class="s"></span></div>
+
+<div class="rail">
+  <button class="rbtn" id="prev" type="button" aria-label="Previous scene"><i data-lucide="chevron-left" class="ic"></i></button>
+  <button class="rbtn" id="play" type="button" aria-label="Play"><i data-lucide="play" class="ic pl"></i><i data-lucide="pause" class="ic pz"></i></button>
+  <nav id="rail" aria-label="Scenes"></nav>
+  <button class="rbtn" id="next" type="button" aria-label="Next scene"><i data-lucide="chevron-right" class="ic"></i></button>
 </div>
 
-<div class="hint glassy" id="hint">
-  <span class="kb"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> walk</span>
-  <span class="kb opt"><kbd>Shift</kbd> run</span>
-  <span class="kb">Click the ground to walk there</span>
-  <span class="kb opt">Drag to look · Scroll to zoom</span>
-  <span class="kb"><kbd>M</kbd> map</span>
-  <span class="tp">Joystick to walk · tap the ground to go there · drag to look · pinch to zoom</span>
-</div>
-
-<div class="prompt glassy" id="prompt" aria-live="polite">
-  <span class="dot" style="background:var(--c)"></span>
-  <span><b></b><small></small></span>
-  <button type="button">Open <kbd>E</kbd></button>
-</div>
-
-<aside class="panel glassy" id="panel" role="dialog" aria-modal="false" aria-labelledby="ptitle" aria-hidden="true">
-  <div class="grab" aria-hidden="true"></div>
-  <button class="close" type="button" aria-label="Close"><i data-lucide="x" class="ic"></i></button>
-  <div class="scroll"></div>
-  <div class="more" hidden></div>
+<aside class="cta-card" aria-label="Contact">
+  <h2>Your team?</h2>
+  <p>Bring the messy problem. I'll find the friction. Email is fastest.</p>
+  <div class="links">
+    <a class="btn" href="mailto:prathamg329@gmail.com"><i data-lucide="mail" class="ic"></i>prathamg329@gmail.com</a>
+    <a class="btn ghost" href="https://www.linkedin.com/in/pgupta05" target="_blank" rel="noopener"><i data-lucide="linkedin" class="ic"></i>LinkedIn</a>
+    <a class="btn ghost" href="tel:+918076878652"><i data-lucide="phone" class="ic"></i>+91 80768 78652</a>
+  </div>
 </aside>
 
-<div class="map" id="map" role="dialog" aria-modal="true" aria-labelledby="maptitle" aria-hidden="true">
-  <div class="card">
-    <button class="close" type="button" aria-label="Close map"><i data-lucide="x" class="ic"></i></button>
-    <div><h2 id="maptitle">Pratham's Town</h2><p class="sub">Pick a place to go straight there.</p><div class="mapart" style="margin-top:16px"></div></div>
-    <div><div class="places"></div><p class="foot">Prefer reading? <button type="button" data-list>Open the list view</button></p></div>
-  </div>
-</div>
-
-<div class="joy" id="joy" aria-hidden="true"><i></i></div>
-<div class="toast glassy" id="toast" role="status" aria-live="polite"></div>
-
-<div class="listview" id="listview" role="dialog" aria-modal="true" aria-label="Pratham's story as a list">
+<div class="listview" id="listview" role="dialog" aria-modal="true" aria-label="Pratham's story as text">
   <div class="wrap">
-    <div class="lhead"><h2 style="font-size:34px;font-weight:800;letter-spacing:-.04em">Pratham Gupta</h2><button class="btn lclose" type="button" id="lclose"><i data-lucide="x" class="ic"></i>Back to town</button></div>
-    <p class="lnote" id="lnote" hidden style="margin-top:6px;color:#6B7280">Your browser couldn't start the 3D town, so here is the same story as a list.</p>
+    <div class="lhead"><h2>Pratham Gupta</h2><button class="btn" type="button" id="lclose"><i data-lucide="x" class="ic"></i>Back to the film</button></div>
+    <p id="lnote" hidden style="margin-top:6px;color:#6B7280">Your browser couldn't play the 3D film, so here is the same story as text.</p>
     <div class="items"></div>
   </div>
 </div>
@@ -90,68 +70,73 @@
 <div class="loader" id="loader">
   <div class="box">
     <div class="eyebrow">Pratham Gupta · MBA 2027</div>
-    <div class="lt" role="heading" aria-level="2">Pratham's Town</div>
-    <p>A small town built from my career. Walk around it: every building opens a chapter.</p>
+    <div class="lt" role="heading" aria-level="2">Built brick by brick.</div>
+    <p>A five-minute film of my career so far. Sit back, or scroll to move through it.</p>
     <div class="bar" aria-hidden="true"><i id="lbar"></i></div>
-    <div class="stage" id="lstage" aria-live="polite">Loading the town</div>
-    <button class="enter" id="enter" type="button">Enter the town <i data-lucide="arrow-right" class="ic"></i></button>
-    <div class="alt">In a hurry? <button type="button" id="lquick">Read it as a list</button></div>
+    <div class="stage" id="lstage" aria-live="polite">Loading</div>
+    <button class="enter" id="enter" type="button" disabled><i data-lucide="play" class="ic"></i>Play the film</button>
+    <div class="hint">Sound on · scroll, swipe or use the arrow keys</div>
+    <div class="alt">In a hurry? <button type="button" id="lquick">Read it as text</button></div>
   </div>
 </div>
 
-<noscript><div style="position:fixed;inset:0;z-index:200;background:#fff;padding:32px;font:16px/1.5 system-ui"><h2>Pratham Gupta</h2><p>MBA 2027 at BITS School of Management. Strategy, marketing and operations. ₹2.5 Cr of B2B business won at Himanshu Travel Line; ~₹20 L of losses stopped at BigBasket; Top 30 team, Tata Imagination Challenge finals. Email <a href="mailto:prathamg329@gmail.com">prathamg329@gmail.com</a> · <a href="https://www.linkedin.com/in/pgupta05">LinkedIn</a>. Turn on JavaScript to walk around the 3D town.</p></div></noscript>
+<noscript><div style="position:fixed;inset:0;z-index:200;background:#fff;color:#111;padding:32px;font:16px/1.5 system-ui"><h2>Pratham Gupta</h2><p>MBA 2027 at BITS School of Management. Strategy, marketing and operations. ₹2.5 Cr of B2B business won at Himanshu Travel Line; ~₹20 L of losses stopped at BigBasket; Top 30 team, Tata Imagination Challenge finals. Email <a href="mailto:prathamg329@gmail.com">prathamg329@gmail.com</a> · <a href="https://www.linkedin.com/in/pgupta05">LinkedIn</a>.</p></div></noscript>
 
-<script>
-(function () {
-  var loader = document.getElementById('loader'), bar = document.getElementById('lbar'), stage = document.getElementById('lstage'), enter = document.getElementById('enter');
-  var list = document.getElementById('listview');
-  addEventListener('world:progress', function (e) { bar.style.width = Math.round(e.detail.p * 100) + '%'; if (e.detail.label) stage.textContent = e.detail.label; });
-  // list view: shared by the loader, the map and the no-WebGL fallback
-  var listOpener = null, lclose = document.getElementById('lclose');
-  function openList(note) {
-    listOpener = document.activeElement;
-    import('./world/ui.js').then(function (m) { list.querySelector('.items').innerHTML = m.listHTML(); if (window.lucide) lucide.createIcons(); });
-    list.classList.add('on'); document.body.classList.add('list-open'); document.getElementById('lnote').hidden = !note;
-    setTimeout(function () { (lclose.hidden ? list.querySelector('h2') : lclose).focus({ preventScroll: true }); }, 30);
-  }
-  function closeList() {
-    if (!list.classList.contains('on') || lclose.hidden) return;
-    list.classList.remove('on'); document.body.classList.remove('list-open');
-    if (listOpener && listOpener.focus && document.contains(listOpener)) listOpener.focus({ preventScroll: true });
-  }
-  window.__openList = openList; window.__closeList = closeList;
-  lclose.addEventListener('click', closeList);
-  list.addEventListener('keydown', function (e) {
-    if (e.key === 'Escape') { e.stopPropagation(); closeList(); }
-    else if (e.key === 'Tab') {
-      var f = Array.prototype.slice.call(list.querySelectorAll('a[href],button:not([hidden])')); if (!f.length) return;
-      var i = f.indexOf(document.activeElement);
-      if (e.shiftKey && i <= 0) { e.preventDefault(); f[f.length - 1].focus(); } else if (!e.shiftKey && i === f.length - 1) { e.preventDefault(); f[0].focus(); }
-    }
-  });
-  document.getElementById('lquick').addEventListener('click', function () { openList(false); });
-  addEventListener('world:fail', function () { loader.classList.add('out'); openList(true); document.getElementById('lclose').hidden = true; });
-  addEventListener('world:ready', function () {
-    stage.textContent = 'Ready'; loader.classList.add('ready');
-    if (/[?&](cam|noui|spot)\b/.test(location.search)) { go(); return; }
-    setTimeout(function () { enter.focus({ preventScroll: true }); }, 50);
-  });
-  function go() {
-    loader.classList.add('out'); document.body.classList.add('entered');
-    if (!/[?&](cam|noui|spot)\b/.test(location.search)) dispatchEvent(new CustomEvent('world:enter'));
-    var W = window.__world, p = W && W.player;
-    if (p && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      // swoop down from above the town to Pratham
-      var d0 = 170, d1 = p.cam.distT, pi0 = 72, pi1 = p.cam.pitchT, t0 = performance.now(), T = 2600;
-      p.cam.dist = d0; p.cam.pitch = pi0;
-      (function step(now) { var k = Math.min(1, (now - t0) / T), e = 1 - Math.pow(1 - k, 3); p.cam.distT = d0 + (d1 - d0) * e; p.cam.pitchT = pi0 + (pi1 - pi0) * e; if (k < 1) requestAnimationFrame(step); })(t0);
-    }
-    setTimeout(function () { document.getElementById('world').focus({ preventScroll: true }); }, 100);
-  }
-  enter.addEventListener('click', go);
-  if (window.lucide) lucide.createIcons(); else addEventListener('load', function () { window.lucide && lucide.createIcons(); });
-})();
+<script type="module">
+import { sfx } from './world/sfx.js';
+const $ = s => document.querySelector(s);
+const loader = $('#loader'), list = $('#listview'), lclose = $('#lclose');
+// while the loader or the text view is up, everything behind it is inert
+const behind = () => ['header.top', '.rail', '.cta-card', '#film'].map(s => $(s)).filter(Boolean);
+const setInert = on => behind().forEach(el => { el.inert = on; });
+setInert(true);
+let failed = false;
+const fail = () => { if (!failed) { failed = true; dispatchEvent(new CustomEvent('film:fail')); } };
+// if the 3D libraries never arrive, fall back to the text view instead of a loader that hangs
+let watchdog = setTimeout(fail, 30000);
+addEventListener('film:progress', () => { clearTimeout(watchdog); watchdog = setTimeout(fail, 60000); });
+addEventListener('film:ready', () => clearTimeout(watchdog));
+addEventListener('film:progress', e => { $('#lbar').style.width = Math.round(e.detail.p * 100) + '%'; if (e.detail.label) $('#lstage').textContent = e.detail.label; });
+// details (text version)
+let opener = null;
+async function openList(note) {
+  opener = document.activeElement;
+  const m = await import('./world/details.js');
+  list.querySelector('.items').innerHTML = m.listHTML(); if (window.lucide) lucide.createIcons();
+  list.classList.add('on'); document.body.classList.add('modal'); $('#lnote').hidden = !note; setInert(true);
+  setTimeout(() => (lclose.hidden ? list.querySelector('h2') : lclose).focus({ preventScroll: true }), 30);
+}
+function closeList() { if (lclose.hidden) return; list.classList.remove('on'); document.body.classList.remove('modal'); if (loader.classList.contains('out')) setInert(false); if (opener && opener.focus && document.contains(opener)) opener.focus({ preventScroll: true }); }
+lclose.addEventListener('click', closeList);
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && list.classList.contains('on')) { e.stopPropagation(); closeList(); } });
+list.addEventListener('click', async e => {
+  const b = e.target.closest('[data-copy]'); if (!b) return;
+  try { await navigator.clipboard.writeText(b.dataset.copy); $('#live').textContent = 'Email copied'; const l = b.lastChild; if (l && l.nodeType === 3) { const o = l.textContent; l.textContent = 'Copied'; setTimeout(() => { l.textContent = o; }, 1800); } }
+  catch { location.href = 'mailto:' + b.dataset.copy; }
+});
+list.addEventListener('keydown', e => {
+  if (e.key === 'Escape') { e.stopPropagation(); closeList(); }
+  else if (e.key === 'Tab') { const f = [...list.querySelectorAll('a[href],button:not([hidden])')]; const i = f.indexOf(document.activeElement); if (e.shiftKey && i <= 0) { e.preventDefault(); f[f.length - 1].focus(); } else if (!e.shiftKey && i === f.length - 1) { e.preventDefault(); f[0].focus(); } }
+});
+$('#details').addEventListener('click', () => openList(false));
+$('#lquick').addEventListener('click', () => openList(false));
+let wantCta = false;
+$('#contact').addEventListener('click', () => { const d = window.__film && window.__film.director; if (d) { wantCta = true; d.go(d.beats.length - 1); } });
+addEventListener('film:cta', () => { $('#live').textContent = 'Contact: email prathamg329@gmail.com, LinkedIn, or phone.'; if (wantCta) { wantCta = false; const a = $('.cta-card a'); a && a.focus({ preventScroll: true }); } });
+const snd = $('#sound');
+snd.addEventListener('click', () => { sfx.muted = !sfx.muted; snd.setAttribute('aria-pressed', String(!sfx.muted)); snd.querySelector('.s-on').style.display = sfx.muted ? 'none' : ''; snd.querySelector('.s-off').style.display = sfx.muted ? '' : 'none'; });
+addEventListener('film:fail', () => { failed = true; clearTimeout(watchdog); loader.classList.add('out'); lclose.hidden = true; openList(true); });
+addEventListener('film:ready', () => { if (failed) return; $('#lstage').textContent = 'Ready'; loader.classList.add('ready'); $('#enter').disabled = false; setTimeout(() => { if (!document.body.classList.contains('modal')) $('#enter').focus({ preventScroll: true }); }, 50); if (/[?&]shot\b/.test(location.search)) go(); });
+function go() {
+  const d = window.__film && window.__film.director; if (!d) return;
+  loader.classList.add('out'); document.body.classList.add('playing'); if (!document.body.classList.contains('modal')) setInert(false);
+  sfx.unlock(); sfx.ambience(true);
+  if (!d.reduced && !/[?&](scene|shot|still)\b/.test(location.search)) { d.autoplay = true; d.since = Math.max(0, d.since - 3); d._syncPlay(); }
+  $('#film').focus({ preventScroll: true });
+}
+$('#enter').addEventListener('click', go);
+if (window.lucide) lucide.createIcons(); else addEventListener('load', () => window.lucide && lucide.createIcons());
 </script>
-<script type="module" src="world/main.js"></script>
+<script type="module">import('./world/main.js').catch(e => { console.error(e); dispatchEvent(new CustomEvent('film:fail', { detail: e })); });</script>
 </body>
 </html>
