@@ -88,6 +88,8 @@ export class Director {
     }
     this.cam.position.copy(this.pos); this.cam.lookAt(this.look); this.cam.updateProjectionMatrix();
     this.R.focus(this.pos.distanceTo(this.look), (B.cam.aperture ?? .001) * (this.k < 1 ? .3 : 1));
+    // aerial shots see the whole town; street shots stop at ~560 units so far blocks aren't drawn
+    { const fa = this.beats[this.from].scene ? 560 : 1150, fb = B.scene ? 560 : 1150, e = this.k < 1 ? ease(this.k) : 1; this.R.range(fa + (fb - fa) * e); }
     this.R.aim(this.look.x, this.look.z);
     const cta = !!(this.k >= 1 && B.title && B.title.cta);
     if (cta !== this._cta) { this._cta = cta; document.body.classList.toggle('cta', cta); if (cta) dispatchEvent(new CustomEvent('film:cta')); }

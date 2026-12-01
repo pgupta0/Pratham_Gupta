@@ -97,7 +97,7 @@ export async function build(ctx) {
   L.brick(-2, 9, TZ1 - 1, 4, 1, C.darkGray, { kind: 'plate', h: 1, studs: false });
   const doors = [];
   for (const dx of [-2, 0]) {
-    const d = new THREE.Mesh(new THREE.BoxGeometry(1.96, 8 * PH - .05, .12), new THREE.MeshPhysicalMaterial({ color: '#dff2ff', roughness: .05, transmission: hi ? 1 : 0, transparent: !hi, opacity: .45, thickness: .2 }));
+    const d = new THREE.Mesh(new THREE.BoxGeometry(1.96, 8 * PH - .05, .12), new THREE.MeshStandardMaterial({ color: '#dff2ff', roughness: .04, transparent: true, opacity: .32, depthWrite: false, envMapIntensity: 1.5 }));
     d.position.set(dx + 1, doorsY0 * PH + 4 * PH, TZ1 - .5); group.add(d); doors.push(d);
     const fr = new THREE.Mesh(new THREE.BoxGeometry(.08, 8 * PH, .14), new THREE.MeshStandardMaterial({ color: '#2a2d31', roughness: .4, metalness: .6 })); fr.position.set(dx === -2 ? -.04 : .04, 0, 0); d.add(fr);
   }
@@ -143,8 +143,7 @@ export async function build(ctx) {
   L.brick(TX0, TOPY, TZ0 + 2, 1, 10, GLASS, { h: 17, mat: 'trans', studs: false });
   L.brick(TX1 - 1, TOPY, TZ0 + 2, 1, 10, GLASS, { h: 17, mat: 'trans', studs: false });
   const frontGlass = new THREE.Mesh(new THREE.BoxGeometry(11.95, 17 * PH - .03, .08),
-    hi ? new THREE.MeshPhysicalMaterial({ color: '#f2f9ff', roughness: .03, metalness: 0, transmission: 1, thickness: .05, ior: 1.3, envMapIntensity: .6, specularIntensity: .8 })
-       : new THREE.MeshStandardMaterial({ color: '#e8f4ff', roughness: .05, transparent: true, opacity: .14, envMapIntensity: 1 }));
+    new THREE.MeshStandardMaterial({ color: '#e8f4ff', roughness: .05, transparent: true, opacity: .14, envMapIntensity: 1 }));
   frontGlass.position.set(0, TOPY * PH + 17 * PH / 2, TZ1 - .3); group.add(frontGlass);
   // ceiling and roof
   L.brick(TX0, 184, TZ0, 16, 14, C.white, { kind: 'plate', h: 1, studs: false });

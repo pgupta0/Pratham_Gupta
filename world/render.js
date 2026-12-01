@@ -7,8 +7,6 @@ import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
-import { GTAOPass } from 'three/addons/postprocessing/GTAOPass.js';
-import { BokehPass } from 'three/addons/postprocessing/BokehPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 
 export const SUN = new THREE.Vector3(-.55, .62, .56).normalize();   // late-morning sun from the south-west
@@ -31,10 +29,37 @@ const GradeShader = {
     }`,
 };
 
+// depth of field from the main render's own depth buffer (no extra scene render). Same blur law as
+// three's BokehPass: blur = clamp((depth - focus) * aperture, ±maxblur) in screen units.
+const DofShader = {
+  uniforms: { tDiffuse: { value: null }, tDepth: { value: null }, focus: { value: 40 }, aperture: { value: .001 }, maxblur: { value: .007 }, near: { value: .3 }, far: { value: 2000 }, aspect: { value: 1 } },
+  vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }',
+  fragmentShader: `#include <packing>
+    uniform sampler2D tDiffuse, tDepth; uniform float focus, aperture, maxblur, near, far, aspect; varying vec2 vUv;
+    float z(vec2 uv){ return -perspectiveDepthToViewZ(texture2D(tDepth, uv).x, near, far); }
+    void main(){
+      vec4 base = texture2D(tDiffuse, vUv);
+      float b = clamp((z(vUv) - focus) * aperture, -maxblur, maxblur), r = abs(b) * .4;   // .4: BokehPass's outer ring
+      if (r < .00035) { gl_FragColor = base; return; }
+      vec3 acc = base.rgb; float w = 1.;
+      for (int i = 1; i < 18; i++) {
+        float fi = float(i), a = fi * 2.39996, rr = sqrt(fi / 17.) * r;
+        vec2 o = vec2(cos(a), sin(a) * aspect) * rr;
+        vec2 uv = vUv + o;
+        // don't let sharp foreground smear over a blurred background: weigh each tap by its own blur
+        float rs = abs(clamp((z(uv) - focus) * aperture, -maxblur, maxblur)) * .4;
+        float k = smoothstep(rr * .5, rr, rs + .0002);
+        acc += texture2D(tDiffuse, uv).rgb * k; w += k;
+      }
+      gl_FragColor = vec4(acc / w, base.a);
+    }`,
+};
+
 export async function createRenderer({ canvas, quality }) {
   const hi = quality === 'high';
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance', preserveDrawingBuffer: /[?&]shot\b/.test(location.search) });
-  renderer.setPixelRatio(Math.min(devicePixelRatio || 1, hi ? 1.5 : 1.25));
+  const DPR = devicePixelRatio || 1;
+  renderer.setPixelRatio(Math.min(DPR, hi ? 1.25 : 1));
   renderer.setSize(innerWidth, innerHeight, false);
   renderer.toneMapping = THREE.NeutralToneMapping; renderer.toneMappingExposure = 1.0;
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = hi ? THREE.PCFSoftShadowMap : THREE.PCFShadowMap;
@@ -42,18 +67,20 @@ export async function createRenderer({ canvas, quality }) {
   const camera = new THREE.PerspectiveCamera(32, innerWidth / innerHeight, .3, 2000);
 
   // sky light and reflections from a real sunny-park HDRI; the blurred photo becomes the far background
-  try {
+  // the sky loads in the background while the town is built (ready resolves when it's in)
+  const ready = (async () => { try {
     const tex = await new EXRLoader().loadAsync('world/assets/hdri-day.exr');
     tex.mapping = THREE.EquirectangularReflectionMapping;
     const pm = new THREE.PMREMGenerator(renderer); const env = pm.fromEquirectangular(tex).texture; pm.dispose(); tex.dispose();
     scene.environment = env; scene.background = env; scene.backgroundBlurriness = .55; scene.backgroundIntensity = .9;
     scene.environmentIntensity = .85;
-  } catch (e) { console.warn('[film] hdri missing', e); scene.background = new THREE.Color('#bcdcf0'); scene.add(new THREE.HemisphereLight('#dfefff', '#8a7a5a', 1.2)); }
+  } catch (e) { console.warn('[film] hdri missing', e); scene.background = new THREE.Color('#bcdcf0'); scene.add(new THREE.HemisphereLight('#dfefff', '#8a7a5a', 1.2)); } })();
+  scene.background = new THREE.Color('#cfe3ee');
   scene.fog = new THREE.Fog('#cfe3ee', 260, 900);
 
   const sun = new THREE.DirectionalLight('#ffe9cc', 3.2);
   sun.castShadow = true;
-  const SH = hi ? 4096 : 2048, EXT = hi ? 70 : 60;
+  const SH = hi ? 2048 : 1024, EXT = hi ? 64 : 52;
   sun.shadow.mapSize.set(SH, SH);
   Object.assign(sun.shadow.camera, { left: -EXT, right: EXT, top: EXT, bottom: -EXT, near: 10, far: 500 });
   sun.shadow.bias = -.00025; sun.shadow.normalBias = .02; sun.shadow.radius = hi ? 2.5 : 1;
@@ -64,19 +91,18 @@ export async function createRenderer({ canvas, quality }) {
   // soft fill from the sky side so shadows stay luminous, like a bright overcast bounce
   const fill = new THREE.DirectionalLight('#cfe2ff', .35); fill.position.set(60, 80, -80); scene.add(fill);
 
-  let composer = null, bokeh = null, grade = null, ao = null;
+  let composer = null, dof = null, bloom = null, grade = null;
   if (!/[?&]nopost\b/.test(location.search)) {
     const rt = new THREE.WebGLRenderTarget(innerWidth, innerHeight, { samples: hi ? 4 : 2, type: THREE.HalfFloatType });
+    if (hi) rt.depthTexture = new THREE.DepthTexture(innerWidth, innerHeight);
     composer = new EffectComposer(renderer, rt);
     composer.setPixelRatio(renderer.getPixelRatio());
     composer.addPass(new RenderPass(scene, camera));
     if (hi) {
-      ao = new GTAOPass(scene, camera, innerWidth, innerHeight);
-      ao.updateGtaoMaterial({ radius: .9, distanceExponent: 1.4, thickness: 1.2, scale: 1, samples: 12 });
-      ao.blendIntensity = .85; composer.addPass(ao);
-      bokeh = new BokehPass(scene, camera, { focus: 40, aperture: .0009, maxblur: .007 });
-      composer.addPass(bokeh);
-      composer.addPass(new UnrealBloomPass(new THREE.Vector2(innerWidth / 2, innerHeight / 2), .22, .5, .92));
+      // the composer ping-pongs two targets; both need depth, and the scene is drawn into whichever is readBuffer
+      for (const t of [composer.renderTarget1, composer.renderTarget2]) if (!t.depthTexture) t.depthTexture = new THREE.DepthTexture(innerWidth, innerHeight);
+      dof = new ShaderPass(DofShader); composer.addPass(dof);
+      bloom = new UnrealBloomPass(new THREE.Vector2(innerWidth / 2, innerHeight / 2), .22, .5, .92); composer.addPass(bloom);
     }
     composer.addPass(new OutputPass());          // tone mapping + sRGB happen here
     grade = new ShaderPass(GradeShader); grade.uniforms.res.value.set(innerWidth, innerHeight);
@@ -88,12 +114,33 @@ export async function createRenderer({ canvas, quality }) {
     renderer.setSize(innerWidth, innerHeight, false);
     if (composer) { composer.setSize(innerWidth, innerHeight); grade.uniforms.res.value.set(innerWidth, innerHeight); }
   });
+  // shadows: static scenery dominates, so the shadow map can refresh less often when the GPU is busy
+  renderer.shadowMap.autoUpdate = false;
+  let shadowEvery = 1, frame = 0, level = 0;
   const R = {
-    renderer, scene, camera, sun, composer, quality,
+    renderer, scene, camera, sun, composer, quality, ready,
     aim,
+    get level() { return level; }, _dof: () => dof,
     // focus distance in world units (camera to subject); aperture: bigger = more macro blur
-    focus(dist, aperture) { if (!bokeh) return; bokeh.uniforms.focus.value = dist; if (aperture !== undefined) bokeh.uniforms.aperture.value = aperture; },
-    render(t) { if (grade) grade.uniforms.time.value = t; composer ? composer.render() : renderer.render(scene, camera); },
+    focus(dist, aperture) { if (!dof) return; dof.uniforms.focus.value = dist; if (aperture !== undefined) dof.uniforms.aperture.value = aperture; },
+    // how far the camera sees (wide for the aerial, shorter in the streets so far blocks are skipped)
+    range(far) { if (Math.abs(camera.far - far) < 1) return; camera.far = far; scene.fog.far = far * .97; scene.fog.near = Math.min(260, far * .38); camera.updateProjectionMatrix(); },
+    // step quality down when frames are slow: 1 = sharper-but-cheaper resolution, no bloom; 2 = no depth of field,
+    // shadows every other frame; 3 = lower resolution, shadows every third frame
+    degrade() {
+      if (level >= 3) return false; level++;
+      if (level === 1) { renderer.setPixelRatio(Math.min(DPR, 1)); if (bloom) bloom.enabled = false; }
+      if (level === 2) { if (dof) dof.enabled = false; shadowEvery = 2; }
+      if (level === 3) { renderer.setPixelRatio(Math.min(DPR, .75)); shadowEvery = 3; }
+      renderer.setSize(innerWidth, innerHeight, false); if (composer) { composer.setPixelRatio(renderer.getPixelRatio()); composer.setSize(innerWidth, innerHeight); }
+      return true;
+    },
+    render(t) {
+      if (frame++ % shadowEvery === 0) renderer.shadowMap.needsUpdate = true;
+      if (grade) grade.uniforms.time.value = t;
+      if (dof) { dof.uniforms.tDepth.value = composer.readBuffer.depthTexture; dof.uniforms.near.value = camera.near; dof.uniforms.far.value = camera.far; dof.uniforms.aspect.value = camera.aspect; }
+      composer ? composer.render() : renderer.render(scene, camera);
+    },
   };
   return R;
 }

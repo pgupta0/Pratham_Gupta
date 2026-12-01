@@ -45,11 +45,16 @@ async function start() {
   const ctxBase = { THREE, b, C, PH, tree, crowd, quality, sfx, hero, content, scene, camera, assembly: () => b.assembly() };
   const scenes = {};
   let n = 0;
+  // fetch every scene module at once (they build one after another below)
+  const mods = Object.fromEntries(ids.map(id => [id, import(`./scenes/${id}.js`)]));
+  const townMod = (!only || only.includes('town')) ? import('./town.js') : null;
+  mods.__ = Promise.all(Object.values(mods)).catch(() => {});
+  const breathe = () => new Promise(r => setTimeout(r, 0));   // let the loader bar repaint between scenes
   for (const id of ids) {
     const [cx, cz] = CENTRES[id];
     const plot = { id, cx, cz, x0: cx - PLOT / 2, z0: cz - PLOT / 2, size: PLOT };
     try {
-      const mod = await import(`./scenes/${id}.js`);
+      const mod = await mods[id];
       const res = await mod.build(Object.assign({}, ctxBase, { plot, rng: rng(ORDER.indexOf(id) + 7) }));
       if (res.group) { res.group.name = id; scene.add(res.group); }
       scenes[id] = Object.assign({ id, plot }, res);
@@ -58,10 +63,11 @@ async function start() {
       scenes[id] = { id, plot, beats: [{ cam: { pos: [cx + 10, 34, cz + 52], look: [cx, 3, cz] }, title: { kicker: content.placeById(id)?.name || id, big: '', small: '' } }] };
     }
     progress(.1 + .7 * (++n / ids.length), 'Building the town');
+    await breathe();
   }
   // the streets and town around the scenes (optional module)
   if (!only || only.includes('town')) {
-    try { const mod = await import('./town.js'); const res = await mod.build(Object.assign({}, ctxBase, { rng: rng(99), CENTRES, PLOT, PITCH })); if (res.group) scene.add(res.group); if (res.update) scenes.__town = { id: '__town', beats: [], update: res.update }; }
+    try { const mod = await townMod; const res = await mod.build(Object.assign({}, ctxBase, { rng: rng(99), CENTRES, PLOT, PITCH })); if (res.group) scene.add(res.group); if (res.update) scenes.__town = { id: '__town', beats: [], update: res.update }; }
     catch (e) { console.warn('[film] town not built:', e); }
   }
   progress(.85, 'Snapping the last bricks');
@@ -71,17 +77,32 @@ async function start() {
 
   // level of detail: studs are tiny, so only draw them near the camera (they're most of the triangles)
   const sg = studGeometry(), studMeshes = [];
-  scene.traverse(o => { if (o.isInstancedMesh && o.geometry === sg) { if (!o.boundingSphere) o.computeBoundingSphere(); studMeshes.push(o); } });
-  const STUD_FAR = low ? 70 : 105, wp = new THREE.Vector3();
+  scene.traverse(o => { if (o.isInstancedMesh && o.geometry === sg) { if (!o.boundingSphere) o.computeBoundingSphere(); o.castShadow = false; studMeshes.push(o); } });
+  let STUD_FAR = low ? 60 : 90; const wp = new THREE.Vector3();
   const studLOD = () => { for (const m of studMeshes) { wp.copy(m.boundingSphere.center).applyMatrix4(m.matrixWorld); m.visible = camera.position.distanceTo(wp) - m.boundingSphere.radius < STUD_FAR; } };
   const director = new Director({ R, scenes, order: ids, content, sfx, crowd, quality });
   // warm up: compile shaders with one render before showing anything
-  R.renderer.compile(scene, camera);
+  await R.ready;
+  progress(.96, 'Warming up the lights');
+  try { await R.renderer.compileAsync(scene, camera); } catch (e) { R.renderer.compile(scene, camera); }
+  // upload every texture (signs, screens, prints) now, so a new scene doesn't stutter when it first appears
+  { const seen = new Set(); scene.traverse(o => { const m = o.material; if (!m) return; for (const mm of (Array.isArray(m) ? m : [m])) for (const k of ['map', 'emissiveMap', 'alphaMap', 'normalMap']) { const t = mm[k]; if (t && !seen.has(t)) { seen.add(t); try { R.renderer.initTexture(t); } catch (e) {} } } }); }
   let last = performance.now(), t = 0, frameN = 0;
+  // quality governor: if frames are slow, step the look down until the film runs smoothly
+  const ms = new Float32Array(40); let mi = 0, warm = 0;
+  const govern = (raw) => {
+    if (document.hidden || raw > 250) return;            // tab switches and hitches don't count
+    if ((warm += raw) < 1500) return;                    // let shaders and textures settle first
+    ms[mi++] = raw; if (mi < ms.length) return; mi = 0;
+    const med = Float32Array.from(ms).sort()[ms.length >> 1];
+    if (med > 40) R.degrade();                           // far too slow: skip a step
+    if (med > 22 && R.degrade()) { if (R.level >= 2) STUD_FAR = low ? 45 : 65; console.info('[film] quality level', R.level, 'median ms', med.toFixed(1)); }
+  };
   const live = Object.values(scenes);
   function frame(now) {
     requestAnimationFrame(frame);
-    const dt = Math.min((now - last) / 1000, .05); last = now; t += dt;
+    const raw = now - last, dt = Math.min(raw / 1000, .05); last = now; t += dt;
+    govern(raw);
     director.update(dt, t);
     if ((frameN++ & 7) === 0) studLOD();
     for (const s of live) if (s.update) { try { s.update(dt, t, director.stateFor(s.id)); } catch (e) { console.warn(e); s.update = null; } }

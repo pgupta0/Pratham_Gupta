@@ -120,11 +120,11 @@ let MATS = null;
 export function materials(quality) {
   if (MATS) return MATS;
   const hi = quality !== 'low';
-  const P = (o) => hi ? new THREE.MeshPhysicalMaterial(o) : new THREE.MeshStandardMaterial(o);
+  // standard (not physical) material everywhere: clearcoat and refraction cost a second lighting pass / scene render
+  const P = (o) => new THREE.MeshStandardMaterial(o);
   MATS = {
-    plastic: plasticFX(P(hi ? { color: '#ffffff', roughness: .26, metalness: 0, clearcoat: .35, clearcoatRoughness: .18, specularIntensity: .7, envMapIntensity: 1 } : { color: '#ffffff', roughness: .3, metalness: 0, envMapIntensity: 1 })),
-    trans: hi ? new THREE.MeshPhysicalMaterial({ color: '#ffffff', roughness: .04, metalness: 0, transmission: 1, thickness: .6, ior: 1.46, specularIntensity: 1, envMapIntensity: 1.1 })
-      : new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: .05, transparent: true, opacity: .45, envMapIntensity: 1.3 }),
+    plastic: plasticFX(P(hi ? { color: '#ffffff', roughness: .22, metalness: 0, envMapIntensity: 1.1 } : { color: '#ffffff', roughness: .3, metalness: 0, envMapIntensity: 1 })),
+    trans: new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: .04, transparent: true, opacity: .42, depthWrite: false, envMapIntensity: 1.5 }),
     metal: P({ color: '#ffffff', roughness: .22, metalness: 1, envMapIntensity: 1.2 }),
     pearl: P({ color: '#ffffff', roughness: .35, metalness: .6, envMapIntensity: 1.1 }),
     rubber: new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: .82, metalness: 0 }),
