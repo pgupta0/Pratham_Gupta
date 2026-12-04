@@ -486,11 +486,11 @@ export async function build(ctx) {
   };
   const beats = [
     { cam: W2([-14, 10, 29], [1.5, 4.4, -8], 38, .0005, 1.2, 54, 6),
-      title: { kicker: 'AI Lab · now', big: 'I build', small: 'the fix myself.' }, hold: 9 },
+      title: { kicker: 'AI Lab · now', big: 'Now I build the fix.', small: 'Product builder' }, mood: 'golden', hold: 8 },
     { cam: W2([0, 7.4, 27], [0, 7.0, -4], 37, .0006, 1.35, 60, 7),
-      title: { big: '4', small: 'products built' }, hold: 10 },
+      title: { big: 'Four ideas, built.', small: 'A prototype, a sim, a concept deck, one live app' }, mood: 'dusk', hold: 9 },
     { cam: W2([2.6, 7.8, 13.5], [-3.5, 7.0, -3.5], 31, .0012, 1.6, 44, 2.5),
-      title: { big: '1 live', small: 'and public' }, hold: 9 },
+      title: { big: 'Go on, click one.', small: 'Every screen opens the product' }, mood: 'dusk', hold: 9 },
   ];
 
   /* ================================================================ update */

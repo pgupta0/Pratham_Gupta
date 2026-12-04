@@ -36,7 +36,7 @@ export class Director {
   // tall screens: dolly back along the view line so the subject keeps its width
   _pos(bt, out) {
     const c = bt.cam, a = this.cam.aspect, p = V(c.pos, out);
-    if (a >= .95 || SELF_PORTRAIT.has(bt.scene) || !bt.scene) return p;
+    if (a >= .95 || SELF_PORTRAIT.has(bt.scene) || !bt.scene || c.dolly === false) return p;   // dolly:false = the space behind is built up
     const k = Math.min(1.3, 1 + (.95 / a - 1) * .28), l = V(c.look, _e);
     return p.sub(l).multiplyScalar(k).add(l);
   }
@@ -87,6 +87,7 @@ export class Director {
       if (this.autoplay && this.since > (B.hold || this.hold)) this.next(false);
     }
     this.cam.position.copy(this.pos); this.cam.lookAt(this.look); this.cam.updateProjectionMatrix();
+    if (this.k < 1) this.R.mood(this.beats[this.from].mood || 'day', B.mood || 'day', ease(this.k)); else this.R.mood(B.mood || 'day');
     this.R.focus(this.pos.distanceTo(this.look), (B.cam.aperture ?? .001) * (this.k < 1 ? .3 : 1));
     // aerial shots see the whole town; street shots stop at ~560 units so far blocks aren't drawn
     { const fa = this.beats[this.from].scene ? 560 : 1150, fb = B.scene ? 560 : 1150, e = this.k < 1 ? ease(this.k) : 1; this.R.range(fa + (fb - fa) * e); }
@@ -96,28 +97,53 @@ export class Director {
   }
   /* ---------- UI ---------- */
   _ui() {
-    const rail = $('#rail'); if (!rail) return;
-    // one dot per beat, grouped by scene
-    let html = '', prev = undefined;
-    this.beats.forEach((bt, n) => {
-      if (bt.scene !== prev) { if (prev !== undefined) html += '</span>'; const pl = bt.scene ? this.content.placeById(bt.scene) : null; html += `<span class="grp" style="--c:${pl ? pl.color : '#FF6A2B'}" title="${pl ? pl.name : 'Start'}">`; prev = bt.scene; }
-      const t = bt.title || {}, pn = bt.scene ? this.content.placeById(bt.scene) : null, lab = [pn ? pn.name : 'Opening', [t.big, t.small].filter(Boolean).join(' ')].filter(Boolean).join(': ').replace(/"/g, '&quot;');
-      html += `<button type="button" class="dot" data-n="${n}" aria-label="${lab}"></button>`;
+    // chapters: one per scene, in story order
+    this.chapters = [];
+    this.beats.forEach((bt, n) => { if (bt.scene && !this.chapters.find(c => c.id === bt.scene)) this.chapters.push({ id: bt.scene, n, place: this.content.placeById(bt.scene) }); });
+    const list = $('#chaplist'), menu = $('#chapmenu');
+    if (list) {
+      list.innerHTML = this.chapters.map((c, i) => `<li><button type="button" data-n="${c.n}" style="--c:${c.place ? c.place.color : '#FF6A2B'}"><span class="n">${String(i + 1).padStart(2, '0')}</span><span class="t">${c.place ? c.place.name : c.id}</span><span class="y">${c.place ? (c.place.kicker || '') : ''}</span></button></li>`).join('');
+      list.addEventListener('click', e => { const b = e.target.closest('button[data-n]'); if (b) { this._menu(false); this.go(+b.dataset.n); } });
+    }
+    $('#chapters') && $('#chapters').addEventListener('click', () => this._menu(true));
+    $('#chapclose') && $('#chapclose').addEventListener('click', () => this._menu(false));
+    menu && menu.addEventListener('click', e => { if (e.target === menu) this._menu(false); });
+    menu && menu.addEventListener('keydown', e => {
+      if (e.key === 'Escape') { e.stopPropagation(); this._menu(false); }
+      else if (e.key === 'Tab') { const f = [...menu.querySelectorAll('button')]; const i = f.indexOf(document.activeElement); if (e.shiftKey && i <= 0) { e.preventDefault(); f[f.length - 1].focus(); } else if (!e.shiftKey && i === f.length - 1) { e.preventDefault(); f[0].focus(); } }
     });
-    rail.innerHTML = html + '</span>';
-    rail.addEventListener('click', e => { const d = e.target.closest('.dot'); if (d) this.go(+d.dataset.n); });
     $('#prev') && $('#prev').addEventListener('click', () => this.prev());
     $('#next') && $('#next').addEventListener('click', () => this.next());
     $('#play') && $('#play').addEventListener('click', () => { this.autoplay = !this.autoplay; if (this.autoplay && this.k >= 1 && this.since > 2) this.since = this.hold - 1.5; this._syncPlay(); });
     this._syncPlay();
   }
+  _menu(on) {
+    const menu = $('#chapmenu'); if (!menu) return;
+    if (on) {
+      this._opener = document.activeElement; menu.classList.add('on'); document.body.classList.add('modal');
+      const cur = this.beats[this.to].scene;
+      menu.querySelectorAll('#chaplist button').forEach(b => { const c = this.chapters.find(c => c.n === +b.dataset.n); if (c && c.id === cur) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current'); });
+      ['header.top', '.hud', '#film'].forEach(s => { const el = $(s); if (el) el.inert = true; });
+      setTimeout(() => (menu.querySelector('#chaplist button[aria-current]') || menu.querySelector('#chaplist button')).focus({ preventScroll: true }), 40);
+    } else if (menu.classList.contains('on')) {
+      menu.classList.remove('on'); document.body.classList.remove('modal');
+      ['header.top', '.hud', '#film'].forEach(s => { const el = $(s); if (el) el.inert = false; });
+      if (this._opener && this._opener.focus) this._opener.focus({ preventScroll: true });
+    }
+  }
   _syncPlay() { const b = $('#play'); if (b) { b.classList.toggle('on', this.autoplay); b.setAttribute('aria-label', this.autoplay ? 'Pause' : 'Play'); b.setAttribute('aria-pressed', String(this.autoplay)); } }
   _title(n, instant) {
     const bt = this.beats[n], t = bt.title || {}, card = $('#title');
-    document.querySelectorAll('#rail .dot').forEach((d, i) => { d.classList.toggle('on', i === n); d.classList.toggle('past', i < n); if (i === n) d.setAttribute('aria-current', 'step'); else d.removeAttribute('aria-current'); });
+    const pl = bt.scene ? this.content.placeById(bt.scene) : null, col = pl ? pl.color : '#FF6A2B';
+    // chapter label and the hairline progress in the bottom band
+    const ci = this.chapters ? this.chapters.findIndex(c => c.id === bt.scene) : -1, hud = $('.hud');
+    if (hud) hud.style.setProperty('--c', col);
+    if ($('#chapn')) $('#chapn').textContent = ci >= 0 ? String(ci + 1).padStart(2, '0') : '';
+    if ($('#chapt')) $('#chapt').textContent = pl ? pl.name : 'Pratham Gupta';
+    if ($('#progbar')) $('#progbar').style.width = (n / Math.max(1, this.beats.length - 1) * 100).toFixed(2) + '%';
+    if (n > 0) document.body.classList.add('moved');
     if (!card) return;
-    const pl = bt.scene ? this.content.placeById(bt.scene) : null;
-    card.style.setProperty('--c', pl ? pl.color : '#FF6A2B');
+    card.style.setProperty('--c', col);
     card.classList.remove('in'); card.classList.toggle('opening', !!t.opening);
     clearTimeout(this._tt);
     const show = () => {
@@ -157,7 +183,12 @@ export class Director {
       for (const c of list) { const h = ray.intersectObject(c.object, true)[0]; if (h && h.distance < bd) { bd = h.distance; best = c; } }
       return best;
     };
-    cv.addEventListener('click', e => { const c = hit(e.clientX, e.clientY); if (c) { this.sfx.play('click'); c.onClick(); } });
+    cv.addEventListener('click', e => {
+      const c = hit(e.clientX, e.clientY);
+      if (c) { this.sfx.play('click'); c.onClick(); return; }
+      if (document.body.classList.contains('cta')) return;
+      e.clientX < innerWidth * .25 ? this.prev() : this.next();
+    });
     let hv = 0; cv.addEventListener('pointermove', e => { if (e.pointerType !== 'mouse') return; const now = performance.now(); if (now - hv < 120) return; hv = now; cv.style.cursor = hit(e.clientX, e.clientY) ? 'pointer' : ''; });
   }
 }

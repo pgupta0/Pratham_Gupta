@@ -450,10 +450,10 @@ export async function build(ctx) {
   const CAM1 = { pos: [-55.2, 11, 21], look: [-79, 8.2, 7], fov: 32, aperture: .0012 };
   const beats = [
     { cam: { pos: [-59, 17, 49], look: [-62.5, 6.8, 2], fov: 36, aperture: .0005 },
-      title: { kicker: 'Leadership', big: 'People follow', small: 'clarity.' }, hold: 13 },
-    { cam: CAM1, title: { big: '7', small: 'roles where people chose to follow' }, hold: 14 },
+      title: { kicker: 'Leadership', big: 'People follow clarity.', small: 'From Rotaract to BITSoM' }, mood: 'golden', hold: 9 },
+    { cam: CAM1, title: { big: 'They chose to follow.', small: 'Seven roles, from Vice President to mentor' }, mood: 'golden', hold: 10 },
     { cam: { pos: [-48.2, 7.4, 32.5], look: [-46.1, 4.1, 15], fov: 30, aperture: .0015 },
-      title: { big: '48', small: 'man-hours saved every week' }, hold: 10 },
+      title: { big: 'Give people their week back.', small: '48 man-hours saved every week' }, mood: 'day', hold: 8 },
   ];
   const sweep = (S, out) => {   // beat 1 camera: track along the arc as banners unroll, then pull back wide
     const k = sm((S - .5) / 7.6), lx = -79 + 34 * k, lz = zArc(lx) + 1.5;

@@ -310,8 +310,8 @@ export async function build(ctx) {
   };
   fitBeat2(); addEventListener('resize', fitBeat2);
   const beats = [
-    { cam: B1, title: { kicker: 'Next stop', big: 'Your team?', small: '' }, hold: 8 },
-    { cam: B2, title: { big: '', small: '', cta: true }, hold: 30 },
+    { cam: B1, title: { kicker: 'Next stop', big: 'Your team?', small: '' }, mood: 'golden', hold: 8 },
+    { cam: B2, title: { big: '', small: '', cta: true }, mood: 'golden', hold: 30 },
   ];
 
   /* ================================================================ update */

@@ -448,9 +448,9 @@ export async function build(ctx) {
   /* ================================================================ beats */
   const beats = [
     { cam: { pos: [OX + 13, 24, OZ + 45], look: [OX + 1, 3, OZ - 6], fov: 36, aperture: .0008 },
-      title: { kicker: 'Off the clock', big: 'Still', small: 'curious.' }, hold: 9 },
+      title: { kicker: 'Off the clock', big: 'Still curious.', small: 'Music, pool, new food, new places' }, mood: 'golden', hold: 8 },
     { cam: { pos: [OX - 5, 8.2, OZ + 9], look: [OX + 7.5, 4.4, OZ - 10.5], fov: 34, aperture: .0014 },
-      title: { big: '♪', small: 'music, pool, new food, new places' }, hold: 10 },
+      title: { big: 'Off duty.', small: 'A song, a game of pool, a cuisine I haven’t tried' }, mood: 'dusk', hold: 8 },
   ];
 
   /* ================================================================ update */

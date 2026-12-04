@@ -42,11 +42,23 @@
 
 <div class="title" id="title" aria-hidden="true"><span class="k"></span><span class="b"></span><span class="s"></span></div>
 
-<div class="rail">
-  <button class="rbtn" id="prev" type="button" aria-label="Previous scene"><i data-lucide="chevron-left" class="ic"></i></button>
-  <button class="rbtn" id="play" type="button" aria-label="Play"><i data-lucide="play" class="ic pl"></i><i data-lucide="pause" class="ic pz"></i></button>
-  <nav id="rail" aria-label="Scenes"></nav>
-  <button class="rbtn" id="next" type="button" aria-label="Next scene"><i data-lucide="chevron-right" class="ic"></i></button>
+<div class="hud">
+  <div class="chap" aria-hidden="true"><b id="chapn">00</b><span id="chapt"></span></div>
+  <div class="hint" id="hint" aria-hidden="true"><span class="h-desk">Scroll or click to continue</span><span class="h-touch">Tap or swipe to continue</span></div>
+  <nav class="hbtns" aria-label="Film">
+    <button class="hb" id="prev" type="button" aria-label="Previous shot"><i data-lucide="chevron-left" class="ic"></i></button>
+    <button class="hb" id="play" type="button" aria-label="Play"><i data-lucide="play" class="ic pl"></i><i data-lucide="pause" class="ic pz"></i></button>
+    <button class="hb" id="next" type="button" aria-label="Next shot"><i data-lucide="chevron-right" class="ic"></i></button>
+    <button class="hb wide" id="chapters" type="button" aria-haspopup="dialog"><i data-lucide="layers" class="ic"></i><span>Chapters</span></button>
+  </nav>
+  <div class="prog" aria-hidden="true"><i id="progbar"></i></div>
+</div>
+
+<div class="chapmenu" id="chapmenu" role="dialog" aria-modal="true" aria-label="Chapters">
+  <div class="cwrap">
+    <div class="chead"><h2>Chapters</h2><button class="hb" type="button" id="chapclose" aria-label="Close chapters"><i data-lucide="x" class="ic"></i></button></div>
+    <ol id="chaplist"></ol>
+  </div>
 </div>
 
 <aside class="cta-card" aria-label="Contact">
@@ -71,7 +83,7 @@
   <div class="box">
     <div class="eyebrow">Pratham Gupta · MBA 2027</div>
     <div class="lt" role="heading" aria-level="2">Built brick by brick.</div>
-    <p>A five-minute film of my career so far. Sit back, or scroll to move through it.</p>
+    <p>A six-minute film of my career so far. Sit back, or scroll to move through it.</p>
     <div class="bar" aria-hidden="true"><i id="lbar"></i></div>
     <div class="stage" id="lstage" aria-live="polite">Loading</div>
     <button class="enter" id="enter" type="button" disabled><i data-lucide="play" class="ic"></i>Play the film</button>
@@ -87,7 +99,7 @@ import { sfx } from './world/sfx.js';
 const $ = s => document.querySelector(s);
 const loader = $('#loader'), list = $('#listview'), lclose = $('#lclose');
 // while the loader or the text view is up, everything behind it is inert
-const behind = () => ['header.top', '.rail', '.cta-card', '#film'].map(s => $(s)).filter(Boolean);
+const behind = () => ['header.top', '.hud', '.cta-card', '#film'].map(s => $(s)).filter(Boolean);
 const setInert = on => behind().forEach(el => { el.inert = on; });
 setInert(true);
 let failed = false;

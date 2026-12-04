@@ -1,11 +1,13 @@
-/* bb.js: BigBasket (2026 internship). A bright brick grocery store, open at the front like a dollhouse set,
-   with a dark store / warehouse behind it and a loading dock with a van and green electric scooters.
-   Beat 1  the leak: expiring stock (red tags) slides off a shelf into a waste bin that keeps filling.
-   Beat 2  FEFO: the chute is removed, a staff member moves older stock to the front, the bin drains,
-           the write-off gauge falls 1.21% -> 0.88%.
-   Beat 3  the hidden leak: return crates slide out of a side door and off the lot; Pratham notices,
-           a beacon lights, a checkpoint rises, crates go onto a tracked pallet; 22 city dots light up.
-   Coordinates are world studs (plot centre 62, 0; x 38..86, z -24..24). */
+/* bb.js: BigBasket, the summer internship (2026). Four moments, not four numbers.
+   Shot 1  morning  Day one on the floor: Pratham, in shirt sleeves, carries crates from the inward pallet to a stack
+                    with a colleague; a GRN check at the van; a rider loads a bag and rides out through the gate.
+   Shot 2  day      First to expire, first out: two expired items slide into the waste bin; Pratham walks the shelf
+                    putting the nearest dates in front; the chute goes, the bin stops filling.
+   Shot 3  day      The leak nobody tracked: a colleague tosses one more crate on the untracked returns pile;
+                    Pratham scans each crate with a tablet, it gets a green tag and hops onto the tracked pallet.
+   Shot 4  dusk     22 cities, every day: the yard screen lights city by city; the team watches, Pratham explains.
+   Layout (world studs, plot centre 62, 0; x 38..86, z -24..24): store x 40..72 z -3..12 (open front), dark store
+   x 40..72 z -23..-3 (open east side), yard x 72..86 (van dock, scooter bay, returns cage, screen), forecourt z 12..24. */
 
 const GREEN = '#7DB928', GREEN_D = '#4E8A1B';
 const CITY = [ // rough lon/lat of 22 large Indian cities (dots only, unlabelled)
@@ -200,70 +202,72 @@ export async function build(ctx) {
   const flush = () => { for (const im of IT) im.instanceMatrix.needsUpdate = true; tagIM.instanceMatrix.needsUpdate = true; tagIM.instanceColor.needsUpdate = true; };
   const SY = 11 * PH, BZ = 1.5, FZ = 2.5, slotX = i => 52.5 + i;
 
-  /* ---------------------------------------------------------------- dark store / warehouse */
+  /* ---------------------------------------------------------------- dark store / warehouse (open to the yard on the east) */
   const WH = [C.darkGray, C.lightGray, C.lightGray, C.lightGray, C.darkBlue, C.lightGray, C.lightGray, C.lightGray];
   b.wall(40, 0, -23, 32, 'x', 8, WH);
   b.wall(40, 0, -22, 19, 'z', 8, WH);
-  b.wall(71, 0, -22, 19, 'z', 4, WH, { holes: [{ at: 2, len: 6, from: 0, to: 4 }, { at: 14, len: 2, from: 0, to: 3 }] });   // dock door z -20..-14, side door z -8..-6
-  b.plates(71, 12, -22, 1, 19, C.darkBlue);
-  sign(72, 6, -14, 5.4, 1, 'DARK STORE', { face: 'e', bg: C.darkBlue, size: .55 });
-  sign(72, 9.4, -8.6, 3.2, .9, 'RETURNS', { face: 'e', bg: C.yellow, fg: C.black, size: .55 });
-  // high racking: blue uprights, orange beams, bins in every bay
+  // east side: three columns and a header beam; the roller shutters are rolled up (morning, doors open)
+  for (const z of [-22, -13, -4]) for (let y = 0; y < 24; y += 3) b.brick(71, y, z, 1, 1, (y / 3) % 2 ? C.yellow : C.black, { studs: y === 21 });
+  b.wall(71, 18, -21, 8, 'z', 2, C.darkBlue); b.wall(71, 18, -12, 8, 'z', 2, C.darkBlue);
+  b.plates(70, 16, -21, 1, 8, C.silver, { studs: false }); b.plates(70, 16, -12, 1, 8, C.silver, { studs: false });
+  sign(72, 19.2, -21, 6.6, 1.5, 'DARK STORE', { face: 'e', bg: C.darkBlue, size: .55 });
+  sign(72, 19.2, -12, 5.2, 1.5, 'INWARD', { face: 'e', bg: GREEN_D, size: .55 });
+  if (hi) for (const z of [-17.5, -8.5]) b.round(72, 15, z, C.tYellow, { h: 1, mat: 'glow', studs: false });
+  // high racking: blue uprights, orange beams, bins in every bay (stops at x 61 to leave the inward floor clear)
   const rows = low ? [-20, -14] : [-21, -16, -11];
   for (const rz of rows) {
-    for (let ux = 42; ux <= 68; ux += 6) for (let y = 0; y < 24; y += 3) b.brick(ux, y, rz, 1, 2, C.blue, { studs: y === 21 });
-    for (const ly of [6, 12, 18]) for (let s = 42; s < 68; s += 6) b.plates(s + 1, ly, rz, 5, 2, C.orange);
-    for (const ly of low ? [0, 7] : [0, 7, 13, 19]) for (let s = 42; s < 68; s += 6) for (let k = 0; k < 2; k++) {
+    for (let ux = 42; ux <= 60; ux += 6) for (let y = 0; y < 24; y += 3) b.brick(ux, y, rz, 1, 2, C.blue, { studs: y === 21 });
+    for (const ly of [6, 12, 18]) for (let s = 42; s < 60; s += 6) b.plates(s + 1, ly, rz, 5, 2, C.orange);
+    for (const ly of low ? [0, 7] : [0, 7, 13, 19]) for (let s = 42; s < 60; s += 6) for (let k = 0; k < 2; k++) {
       if (R() < .1) continue;
       const bx = s + 1 + k * 2.5;
       b.brick(bx, ly, rz, 2, 2, pick([C.blue, C.yellow, GREEN, C.red, C.azure, C.orange]), { h: ly === 0 ? 3 : 4, studs: false });
       if (hi) b.tile(bx, ly + (ly === 0 ? 3 : 4), rz, 2, 2, C.black);
     }
   }
-  // floor lanes, pallets, a picking trolley
-  b.tile(41, 1, -6, 30, 1, C.yellow);
+  // floor lane, pallets, picking trolley, the daily checklist board at the end of the aisle
+  b.tile(41, 1, -4, 30, 1, C.yellow);
   if (hi) {
-    for (const [x, z] of [[44, -8], [50, -8], [62, -8]]) { b.plates(x, 1, z, 4, 3, C.tan); for (let i = 0; i < 2; i++) b.brick(x + i * 2, 2, z, 2, 2, pick([C.blue, C.yellow, GREEN]), { h: 4 }); }
+    for (const [x, z] of [[44, -8], [50, -8]]) { b.plates(x, 1, z, 4, 3, C.tan); for (let i = 0; i < 2; i++) b.brick(x + i * 2, 2, z, 2, 2, pick([C.blue, C.yellow, GREEN]), { h: 4 }); }
     b.fill(56, 1, -8, 3, 1, 2, C.darkGray, { kind: 'plate' }); b.brick(56, 2, -8, 3, 2, GREEN, { h: 3 });
+    b.print(41, 6, -9, 4.6, 3, (g, W, H) => {
+      g.fillStyle = '#F4F6F2'; g.fillRect(0, 0, W, H); g.fillStyle = GREEN_D; g.fillRect(0, 0, W, H * .2);
+      g.fillStyle = '#fff'; g.font = `800 ${H * .13}px Inter, Arial`; g.textAlign = 'left'; g.textBaseline = 'middle'; g.fillText('TODAY ON THE FLOOR', W * .05, H * .1);
+      const L = ['Stacking', 'GRN', 'PO', 'Bin audit'];
+      L.forEach((t, i) => { const y = H * (.33 + i * .17); g.fillStyle = '#2A3036'; g.font = `700 ${H * .11}px Inter, Arial`; g.fillText(t, W * .2, y); g.strokeStyle = '#2E8B2E'; g.lineWidth = H * .025; g.beginPath(); g.moveTo(W * .06, y); g.lineTo(W * .09, y + H * .04); g.lineTo(W * .14, y - H * .05); g.stroke(); });
+    }, { face: 'e', px: 72 });
   }
+  // inward pallets: incoming crates (source) and the stack Pratham and a colleague build (dest)
+  b.plates(67, 1, -13, 4, 2, C.tan); b.plates(67, 2, -13, 4, 2, C.nougat, { studs: false });
+  b.plates(62, 1, -9, 4, 2, C.tan); b.plates(62, 2, -9, 4, 2, C.nougat, { studs: false });
 
-  /* ---------------------------------------------------------------- returns line, checkpoint, tracked pallet */
-  for (let x = 66; x < 85; x += 3) b.brick(x, 0, -8, 1, 2, C.darkGray, { h: 2, studs: false });
-  b.plates(66, 2, -8, 19, 2, C.darkGray, { studs: false });
-  for (let x = 66; x < 85; x++) b.tile(x, 3, -8, 1, 2, x % 2 ? C.silver : C.lightGray, { mat: 'metal' });
-  // the gap in the fence at the end of the line, where crates vanished
-  for (let z = -24; z < 12; z++) { if (z >= -9 && z < -5) continue; if (z % 3 === 0) b.round(85, 1, z, C.darkGray, { h: 5, studs: false }); }
-  b.plates(85, 6, -24, 1, 15, C.yellow); b.plates(85, 6, -5, 1, 17, C.yellow);
-    // tracked pallet (north of the line) with its sign
-  b.plates(76, 0, -12, 6, 3, C.tan); b.plates(76, 1, -12, 6, 3, C.nougat);
-  b.round(75, 0, -12, C.darkGray, { h: 16, studs: false });
+  /* ---------------------------------------------------------------- yard ground details, fence and gate */
+  for (let x = 74; x < 86; x += 3) b.tile(x, 1, -13.5, 2, 1, C.yellow);
+  for (let z = -24; z < 12; z++) { if (z >= -14 && z < -3) continue; if (z % 3 === 0) b.round(85, 1, z, C.darkGray, { h: 5, studs: false }); }
+  b.plates(85, 6, -24, 1, 10, C.yellow); b.plates(85, 6, -3, 1, 15, C.yellow);
+  if (hi) for (const z of [-15]) { for (let y = 6; y < 24; y += 3) b.round(85, y, z, C.darkGray, { h: 3, studs: false }); b.plate(84, 24, z, 2, 1, C.darkGray); b.round(84, 23, z, C.tYellow, { h: 1, mat: 'glow', studs: false }); }
+  // rider pick-up table by the dock
+  // (the rider's bag comes out of the dark store in his hands)
+
+  /* ---------------------------------------------------------------- the returns cage and the tracked RTV pallet */
+  // cage x 77..84, z -1..7: silver posts, yellow top rail, open on the west where Pratham works
+  const post = (x, z) => b.round(x, 1, z, C.silver, { h: 9, mat: 'metal', studs: false });
+  for (let x = 77; x < 84; x += low ? 2 : 1) post(x, -1);
+  post(77, 6); post(83, 6);
+  for (let z = 0; z < 6; z += low ? 2 : 1) post(83, z);
+  post(77, 1); post(77, 4);
+  b.plates(77, 10, -1, 7, 1, C.yellow, { studs: false }); b.plates(83, 10, 0, 1, 6, C.yellow, { studs: false });
+  sign(77.6, 11, -.98, 5.8, 1.3, 'RETURNS', { face: 's', bg: C.yellow, fg: C.black, size: .6 });
+  b.tiles(78, 1, 0, 5, 6, C.lightGray);
+  // tracked pallet (south-west of the cage) and its sign, which lights when the first crate is tagged
+  b.plates(72, 1, 8, 4, 4, C.tan); b.plates(72, 2, 8, 4, 4, C.nougat, { studs: false });
+  b.plates(72, 1, 12, 4, 1, C.darkGray, { studs: false });
   let palletOn = 0, palletDrawn = -1;
-  const pSign = b.print(75.5, 16, -11, 2.8, 1.1, (g, W, H) => {
+  const pSign = b.print(72.2, 2, 12.5, 3.6, 1.1, (g, W, H) => {
     g.fillStyle = palletOn ? '#1F7A2E' : '#3A4248'; g.fillRect(0, 0, W, H);
     g.fillStyle = '#fff'; g.font = `800 ${H * .34}px Inter, Arial`; g.textAlign = 'center'; g.textBaseline = 'middle';
     g.fillText(palletOn ? 'RTV · TRACKED' : 'RTV', W / 2, H * .52);
   }, { face: 's', glow: true });
-  pSign.position.x -= 1.4;
-  // checkpoint arch + boom (rises out of the ground in beat 3)
-  const cpA = ctx.assembly();
-  for (const z of [0, 4]) for (let y = 0; y < 12; y += 3) cpA.brick(0, y, z, 1, 1, (y / 3) % 2 ? C.black : C.yellow, { studs: false });
-  cpA.plates(0, 12, 0, 1, 5, C.yellow); cpA.tiles(0, 13, 0, 1, 5, C.black);
-  cpA.print(-.01, 9.3, .6, 3.8, .7, (g, W, H) => { g.fillStyle = C.yellow; g.fillRect(0, 0, W, H); g.fillStyle = '#111'; g.font = `800 ${H * .62}px Inter, Arial`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('RTV CHECK', W / 2, H * .55); }, { face: 'w' });
-  const scanMat = new THREE.MeshBasicMaterial({ color: '#334', toneMapped: false });
-  const scan = new THREE.Mesh(new THREE.BoxGeometry(.3, .18, 4), scanMat); scan.position.set(.5, 12 * PH - .1, 2.5); cpA.mesh(scan);
-  const checkpoint = cpA.finish(); checkpoint.position.set(77, -6, -9); group.add(checkpoint);
-  const beaconMat = new THREE.MeshBasicMaterial({ color: '#552', toneMapped: false });
-  const beacon = new THREE.Mesh(new THREE.CylinderGeometry(.42, .42, .7, 14), beaconMat); beacon.position.set(72.5, 4.4 * 1.2 + .4, -8.9);
-  group.add(beacon); b.brick(72, 12, -9.4, 1, 1, C.darkGray, { h: 1, studs: false });
-  // return crates (instanced): 6 leaking + 6 tracked
-  const crA = ctx.assembly();
-  crA.brick(0, 0, 0, 2, 2, C.azure, { h: 3, studs: false }); crA.tile(0, 3, 0, 2, 2, C.darkBlue);
-  const crG = crA.finish(), crMeshes = []; crG.traverse(o => { if (o.isMesh) { o.geometry.translate(-1, 0, -1); crMeshes.push(o); } });
-  const NC = 12, CR = crMeshes.map(m => { const im = new THREE.InstancedMesh(m.geometry, m.material, NC); im.castShadow = true; im.receiveShadow = true; im.frustumCulled = false; group.add(im); return im; });
-  const setCrate = (i, x, y, z, s, rz) => {
-    dummy.position.set(x, y, z); dummy.rotation.set(0, 0, rz); dummy.scale.setScalar(s); dummy.updateMatrix();
-    for (const im of CR) im.setMatrixAt(i, dummy.matrix);
-  };
 
   /* ---------------------------------------------------------------- the live dashboard (22 cities) */
   let dots = 0, rtvOn = 0, dashDrawn = -1;
@@ -272,40 +276,38 @@ export async function build(ctx) {
     g.fillStyle = '#0A1A26'; g.fillRect(0, 0, W, H);
     g.fillStyle = GREEN; g.fillRect(0, 0, W, H * .12);
     g.fillStyle = '#fff'; g.font = `800 ${H * .075}px Inter, Arial`; g.textAlign = 'left'; g.textBaseline = 'middle';
-    g.fillText('LIVE WRITE-OFF  ·  22 CITIES', W * .025, H * .062);
-    g.textAlign = 'right'; g.fillText(dots >= 22 ? '● LIVE' : '● 2-DAY LAG', W * .975, H * .062);
-    // map
+    g.fillText('WRITE-OFF  ·  22 CITIES', W * .025, H * .062);
+    g.textAlign = 'right'; g.fillText(dots >= 22 ? '● LIVE, SAME DAY' : '● 2-DAY LAG', W * .975, H * .062);
     const mx = W * .03, my = H * .17, mw = H * .78 * .98, mh = H * .78;
     g.beginPath(); INDIA.forEach(([a, c], i) => { const px = mx + lon(a) * mw, py = my + lat(c) * mh; i ? g.lineTo(px, py) : g.moveTo(px, py); }); g.closePath();
     g.fillStyle = '#163548'; g.fill(); g.strokeStyle = '#2E6A86'; g.lineWidth = 3; g.stroke();
     CITY.forEach(([a, c], i) => {
       const px = mx + lon(a) * mw, py = my + lat(c) * mh, on = i < dots;
-      if (on) { g.fillStyle = 'rgba(140,240,90,.28)'; g.beginPath(); g.arc(px, py, H * .035, 0, 7); g.fill(); }
-      g.fillStyle = on ? '#9BF05A' : '#4A5A64'; g.beginPath(); g.arc(px, py, H * .017, 0, 7); g.fill();
+      if (on) { g.fillStyle = 'rgba(140,240,90,.3)'; g.beginPath(); g.arc(px, py, H * .04, 0, 7); g.fill(); }
+      g.fillStyle = on ? '#9BF05A' : '#4A5A64'; g.beginPath(); g.arc(px, py, H * .018, 0, 7); g.fill();
     });
-    // right panel: write-off trend and RTV status
     const rx = W * .5, rw = W * .46;
-    g.fillStyle = '#9FB7C4'; g.textAlign = 'left'; g.font = `700 ${H * .06}px Inter, Arial`;
-    g.fillText(`${dots} / 22 cities reporting`, rx, H * .22);
-    g.strokeStyle = '#2A4A5A'; g.lineWidth = 2; for (let i = 0; i < 4; i++) { g.beginPath(); g.moveTo(rx, H * (.32 + i * .09)); g.lineTo(rx + rw, H * (.32 + i * .09)); g.stroke(); }
+    g.fillStyle = '#C8DCE6'; g.textAlign = 'left'; g.font = `800 ${H * .085}px Inter, Arial`;
+    g.fillText(`${dots} / 22 cities`, rx, H * .23);
+    g.strokeStyle = '#2A4A5A'; g.lineWidth = 2; for (let i = 0; i < 4; i++) { g.beginPath(); g.moveTo(rx, H * (.34 + i * .09)); g.lineTo(rx + rw, H * (.34 + i * .09)); g.stroke(); }
+    const n = Math.max(1, Math.round(dots / 2.2));
     g.strokeStyle = '#8EE35A'; g.lineWidth = 5; g.beginPath();
-    for (let i = 0; i <= 10; i++) { const v = 1.21 - (1.21 - .88) * (i / 10) + Math.sin(i * 2.1) * .025; const px = rx + rw * i / 10, py = H * .32 + (1.25 - v) / .45 * H * .27; i ? g.lineTo(px, py) : g.moveTo(px, py); }
+    for (let i = 0; i <= n; i++) { const v = 1.21 - (1.21 - .88) * (i / 10) + Math.sin(i * 2.1) * .025; const px = rx + rw * i / 10, py = H * .34 + (1.25 - v) / .45 * H * .27; i ? g.lineTo(px, py) : g.moveTo(px, py); }
     g.stroke();
-    g.fillStyle = rtvOn ? '#1F7A2E' : '#7A1F1F'; g.fillRect(rx, H * .7, rw, H * .2);
+    g.fillStyle = rtvOn ? '#1F7A2E' : '#7A1F1F'; g.fillRect(rx, H * .72, rw, H * .18);
     g.fillStyle = '#fff'; g.font = `800 ${H * .07}px Inter, Arial`; g.textAlign = 'center';
-    g.fillText(rtvOn ? 'RETURNS (RTV): TRACKED DAILY' : 'RETURNS (RTV): NOT TRACKED', rx + rw / 2, H * .8);
+    g.fillText(rtvOn ? 'RETURNS: TRACKED DAILY' : 'RETURNS: NOT TRACKED', rx + rw / 2, H * .81);
   };
   b.fill(73, 14, -24, 12, 15, 1, C.black);
   for (const x of [74, 83]) for (let y = 0; y < 14; y += 3) b.brick(x, y, -24, 1, 1, C.darkGray, { studs: false });
   const dash = b.print(73.2, 14.3, -23, 11.6, 5.75, drawDash, { face: 's', glow: true, px: 90 });
 
-  /* ---------------------------------------------------------------- dock: van, scooters, chargers */
+  /* ---------------------------------------------------------------- vehicles: van, scooters */
   const WHEEL_G = new THREE.CylinderGeometry(.75, .75, .6, low ? 10 : 18); WHEEL_G.rotateX(Math.PI / 2);
   const WHEEL_M = new THREE.MeshStandardMaterial({ color: '#1a1c1e', roughness: .8 });
   const HUB_G = new THREE.CylinderGeometry(.36, .36, .64, 10); HUB_G.rotateX(Math.PI / 2);
   const HUB_M = new THREE.MeshStandardMaterial({ color: '#c8ccd2', roughness: .3, metalness: .6 });
   const wheel = (a, x, y, z, r = 1) => { const w = new THREE.Mesh(WHEEL_G, WHEEL_M); w.scale.set(r, r, 1); w.position.set(x, y, z); w.castShadow = true; a.mesh(w); const h = new THREE.Mesh(HUB_G, HUB_M); h.scale.set(r, r, 1); h.position.set(x, y, z); a.mesh(h); };
-  // van: rear doors face west (into the dock door), cab east
   const vA = ctx.assembly();
   vA.fill(0, 2, 0, 10, 1, 5, C.darkGray, { kind: 'plate' });
   vA.fill(0, 3, 0, 7, 12, 5, C.white);
@@ -315,11 +317,10 @@ export async function build(ctx) {
   vA.brick(7, 9, 0, 1, 5, C.white, { h: 3, studs: false }); vA.brick(7, 12, 0, 1, 5, C.white, { h: 3 });
   vA.tiles(0, 15, 0, 7, 5, GREEN);
   vA.brick(9, 5, 0, 1, 1, C.tYellow, { h: 1, mat: 'trans', studs: false }); vA.brick(9, 5, 4, 1, 1, C.tYellow, { h: 1, mat: 'trans', studs: false });
-  vA.print(.5, 7, 5, 6, 1.4, (g, W, H) => { g.fillStyle = '#fff'; g.fillRect(0, 0, W, H); g.fillStyle = '#2F3640'; g.font = `800 ${H * .5}px Inter, Arial`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('Fresh delivery', W / 2, H * .55); }, { face: 's' });
-  vA.print(.5, 7, 0, 6, 1.4, (g, W, H) => { g.fillStyle = '#fff'; g.fillRect(0, 0, W, H); g.fillStyle = '#2F3640'; g.font = `800 ${H * .5}px Inter, Arial`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('Fresh delivery', W / 2, H * .55); }, { face: 'n' });
+  for (const f of ['s', 'n']) vA.print(.5, 7, f === 's' ? 5 : 0, 6, 1.4, (g, W, H) => { g.fillStyle = '#fff'; g.fillRect(0, 0, W, H); g.fillStyle = '#2F3640'; g.font = `800 ${H * .5}px Inter, Arial`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('Fresh delivery', W / 2, H * .55); }, { face: f });
   for (const z of [-.3, 5.3]) { wheel(vA, 2, .75, z); wheel(vA, 8, .75, z); }
-  const van = vA.finish(); van.position.set(73, 0, -19.5); group.add(van);
-  // scooter (built once, cloned)
+  const van = vA.finish(); van.position.set(73, 0, -20.1); group.add(van);
+  // scooter: local +x is forward; delivery box at the back
   const sA = ctx.assembly();
   sA.plate(0, 2, 0, 4, 1, C.black); sA.brick(0, 3, 0, 1, 1, GREEN, { h: 2 }); sA.plate(0, 5, 0, 2, 1, C.black);
   sA.brick(3, 3, 0, 1, 1, GREEN, { h: 3, studs: false }); sA.brick(3, 6, 0, 1, 1, GREEN, { h: 3, studs: false });
@@ -327,11 +328,38 @@ export async function build(ctx) {
   sA.brick(-1, 6, -.5, 2, 2, GREEN, { h: 6 }); sA.tile(-1, 12, -.5, 2, 2, C.white);
   sA.brick(3.6, 7, .25, .5, .5, C.tYellow, { h: 1, mat: 'trans', studs: false });
   wheel(sA, .4, .6, .5, .8); wheel(sA, 3.6, .6, .5, .8);
-  const scooter = sA.finish();
+  const rider = sA.finish(); rider.position.set(74.5, .4, -12.6); group.add(rider);
   const parked = [];
-  for (let i = 0; i < (low ? 2 : 3); i++) { const s = i ? scooter.clone() : scooter; s.position.set(75.5, .4, 0 + i * 3); s.rotation.y = 0; group.add(s); parked.push(s); }
-  if (hi) for (let i = 0; i < 3; i++) { b.brick(73, 1, -.5 + i * 3, 1, 1, C.white, { h: 9, studs: false }); b.tile(73, 10, -.5 + i * 3, 1, 1, GREEN); b.print(73.99, 6, -.5 + i * 3, 1, .5, (g, W, H) => { g.fillStyle = '#0a1a26'; g.fillRect(0, 0, W, H); g.fillStyle = '#8EE35A'; g.fillRect(W * .15, H * .3, W * .7 * (.4 + .2 * i), H * .4); }, { face: 'e', glow: true }); }
-  const rider = scooter.clone(); group.add(rider);
+  for (let i = 0; i < (low ? 1 : 2); i++) { const s = rider.clone(); s.position.set(79.6, .4, -12.8 + i * 2.4); group.add(s); parked.push(s); }
+  if (false) for (let i = 0; i < 2; i++) { b.brick(76 + i * 4, 1, -3.4, 1, 1, C.white, { h: 9, studs: false }); b.tile(76 + i * 4, 10, -3.4, 1, 1, GREEN); b.print(76 + i * 4, 6, -2.4, 1, .5, (g, W, H) => { g.fillStyle = '#0a1a26'; g.fillRect(0, 0, W, H); g.fillStyle = '#8EE35A'; g.fillRect(W * .15, H * .3, W * .7 * (.5 + .3 * i), H * .4); }, { face: 's', glow: true }); }
+  // the delivery bag the rider loads
+  const bagA = ctx.assembly(); bagA.brick(0, 0, 0, 1, 1, C.tan, { h: 3, studs: false }); bagA.plate(0, 3, .3, 1, .4, GREEN_D, { studs: false });
+  const bag = bagA.finish(); bag.traverse(o => { if (o.isMesh) o.geometry.translate(-.5, 0, -.5); }); group.add(bag);
+
+  /* ---------------------------------------------------------------- crates (instanced): inward produce crates + return crates */
+  const instOf = (a, N, ox, oz) => { const g = a.finish(), out = []; g.traverse(o => { if (o.isMesh) { o.geometry.translate(ox, 0, oz); const im = new THREE.InstancedMesh(o.geometry, o.material, N); im.castShadow = true; im.receiveShadow = true; im.frustumCulled = false; group.add(im); out.push(im); } }); return out; };
+  const dummy2 = new THREE.Object3D();
+  const putI = (ims, i, x, y, z, s, ry, rz) => { dummy2.position.set(x, y, z); dummy2.rotation.set(0, ry, rz); dummy2.scale.setScalar(s); dummy2.updateMatrix(); for (const im of ims) im.setMatrixAt(i, dummy2.matrix); };
+  const inA = ctx.assembly();
+  inA.brick(0, 0, 0, 2, 2, GREEN, { h: 3, studs: false });
+  inA.round(0, 3, 0, C.red, { h: 1 }); inA.round(1, 3, 0, C.orange, { h: 1 }); inA.round(0, 3, 1, C.lime, { h: 1 }); inA.round(1, 3, 1, C.red, { h: 1 });
+  const NIN = 7, INC = instOf(inA, NIN, -1, -1);
+  const rtA = ctx.assembly(); rtA.brick(0, 0, 0, 2, 2, C.white, { h: 3, studs: false }); rtA.tile(0, 3, 0, 2, 2, C.lightGray);
+  const NRT = 12, RTC = instOf(rtA, NRT, -1, -1);
+  const RTCOL = [C.azure, C.blue, C.yellow, C.white, C.azure, C.red, C.blue, C.orange, C.azure, C.yellow, C.white, C.blue];
+  for (let i = 0; i < NRT; i++) { tc.set(RTCOL[i]); RTC.forEach(im => im.setColorAt(i, tc)); }
+  const rtTag = new THREE.InstancedMesh(new THREE.BoxGeometry(.9, .12, .5), new THREE.MeshBasicMaterial({ color: '#40FF60', toneMapped: false }), NRT);
+  rtTag.frustumCulled = false; group.add(rtTag);
+  // the jumbled pile in the cage (11 crates; the 12th is carried in by a colleague) and the neat pallet slots
+  const PILE = [[79.2, 0, 1.4, .2], [81.4, 0, 1.2, -.15], [79, 0, 3.6, -.25], [81.5, 0, 3.7, .3], [80.2, 0, 5.2, .1],
+    [80.3, 1, 2.3, -.35], [81.6, 1, 4.2, .2], [79.3, 1, 4.5, .45], [80.6, 2, 3.2, -.1], [81.2, 2, 1.9, .55], [79.7, 3, 3.6, .3], [80.9, 3, 2.6, -.4]];
+  const SLOT = i => [73 + (i % 2) * 2, Math.floor(i / 4), 9 + (Math.floor(i / 2) % 2) * 2];
+  const pileY = l => PH * 2 + l * 1.18;
+  // shot-3 scan beam from the tablet to the crate
+  const beamM = new THREE.MeshBasicMaterial({ color: '#7CFF6A', toneMapped: false, transparent: true, opacity: .8 });
+  const beam = new THREE.Mesh(new THREE.BoxGeometry(.08, .08, 1), beamM); beam.visible = false; group.add(beam);
+  const tablet = new THREE.Mesh(new THREE.BoxGeometry(.9, .6, .08), new THREE.MeshBasicMaterial({ color: '#9EF0FF', toneMapped: false })); tablet.visible = false; group.add(tablet);
+  const BT = new THREE.Vector3();
 
   /* ---------------------------------------------------------------- forecourt: fruit crates, trolleys, lamps */
   for (const [x0, x1] of [[42, 50], [62, 70]]) for (let x = x0; x < x1; x += 2) {
@@ -342,35 +370,37 @@ export async function build(ctx) {
     for (let a = 0; a < 2; a++) for (let c = 0; c < 3; c++) { if (tier && c === 0) continue; (x % 6 === 4) ? greens(x + a, 5, 13 + c) : product(x + a, 5, 13 + c, k); }
     if (hi) sign(x + .1, 1, 16, 1.8, .55, ['₹', 'FRESH', 'DAILY', 'NEW'][(x / 2) % 4], { bg: C.white, fg: GREEN_D, size: .62 });
   }
-  // trolley model (cloned)
   const tA = ctx.assembly();
   tA.plate(0, 1, 0, 3, 2, C.silver, { mat: 'metal' });
   for (const [x, z] of [[0, 0], [0, 1], [2, 0], [2, 1]]) tA.brick(x, 2, z, 1, 1, C.tClear, { h: 3, mat: 'trans', studs: false });
   tA.plate(0, 5, 0, 3, 2, GREEN, { studs: false }); tA.brick(-1, 3, 0, 1, 2, C.silver, { h: 4, mat: 'metal', studs: false });
   tA.round(0, 0, 0, C.black, { h: 1, studs: false }); tA.round(2, 0, 1, C.black, { h: 1, studs: false });
   const trolley = tA.finish(); trolley.traverse(o => { if (o.isMesh) o.geometry.translate(-1.5, 0, -1); });
-  if (hi) for (let i = 0; i < 3; i++) { const t = trolley.clone(); t.position.set(78 + i * .9, .4, 15); t.rotation.y = Math.PI / 2; group.add(t); }
   const pushT = trolley.clone(); group.add(pushT);
-  // lamps, bollards, bench, bike rack, pylon sign
   if (hi) {
-    for (const x of [39, 77, 84]) { for (let y = 1; y < 22; y += 3) b.round(x, y, 18, C.darkGray, { h: 3, studs: false }); b.plate(x - 1, 22, 17, 3, 3, C.darkGray, { studs: false }); b.round(x, 23, 18, C.tYellow, { h: 2, mat: 'glow', studs: false }); }
+    for (const x of [39, 74, 47]) { for (let y = 1; y < 22; y += 3) b.round(x, y, 18, C.darkGray, { h: 3, studs: false }); b.plate(x - 1, 22, 17, 3, 3, C.darkGray, { studs: false }); b.round(x, 23, 18, C.tYellow, { h: 2, mat: 'glow', studs: false }); }
     for (const x of [52, 55, 58]) b.round(x, 1, 19, C.yellow, { h: 4 });
     b.brick(64, 1, 18.2, 1, 1, C.darkGray, { h: 2, studs: false }); b.brick(67, 1, 18.2, 1, 1, C.darkGray, { h: 2, studs: false }); b.plate(63.5, 3, 18, 5, 1, C.reddishBrown); b.brick(63.5, 4, 18.9, 5, .4, C.reddishBrown, { h: 3, studs: false });
-    for (let y = 1; y < 33; y += 3) b.round(73, y, 13, C.white, { h: 3, studs: false });
   }
 
   /* ---------------------------------------------------------------- figures */
   const F = [];
   const fig = o => { const f = crowd.add(o); if (f) F.push(f); return f; };
-  const FY = PH;           // standing on floor tiles
-  const staff = fig({ x: 61.2, y: FY, z: 4.2, ry: -Math.PI / 2, pose: 'idle', shirt: C.white, vest: GREEN, pants: C.darkBlue, hair: 'cap', hatColor: GREEN });
-  const hero = ctx.hero({ x: 49.5, y: FY, z: 5.5, ry: .9, pose: 'point' }); if (hero) F.push(hero);
+  const FY = PH;
+  const VEST = { shirt: C.white, vest: GREEN, pants: C.darkBlue };
+  // Pratham in shirt sleeves: white shirt, orange tie, no jacket
+  const hero = ctx.hero({ x: 70, y: FY, z: -9.6, ry: Math.PI, pose: 'idle', shirt: C.white, pants: '#2B2F36' }); if (hero) F.push(hero);
+  const mate = fig(Object.assign({ x: 68, y: FY, z: -9.6, ry: Math.PI, pose: 'idle', hair: 'cap', hatColor: GREEN }, VEST));
+  const docker = fig({ x: 72.3, y: FY, z: -13.6, ry: .9, pose: 'type', stand: true, shirt: C.darkGray, vest: C.orange, hair: 'helmet', hatColor: C.yellow });
+  const riderF = fig({ x: 74, y: FY, z: -7.2, ry: Math.PI, pose: 'idle', shirt: GREEN, pants: C.darkGray, hair: 'helmet', hatColor: GREEN });
+  const staff = fig(Object.assign({ x: 50.2, y: FY, z: 4.8, ry: Math.PI / 2, pose: 'idle', hair: 'bun' }, VEST));
+  const picker = low ? null : fig(Object.assign({ x: 52, y: FY, z: -5, ry: Math.PI / 2, pose: 'carry', moving: true, hair: 'short' }, VEST));
   fig({ x: 66, y: FY, z: 7.5, ry: -Math.PI / 2, pose: 'type', stand: true, shirt: GREEN, hair: 'bun' });
-  fig({ x: 70, y: FY, z: 7.5, ry: -Math.PI / 2, pose: 'type', stand: true, shirt: GREEN, hair: 'short' });
+  if (hi) fig({ x: 70, y: FY, z: 7.5, ry: -Math.PI / 2, pose: 'type', stand: true, shirt: GREEN, hair: 'short' });
   const shopIn = [
     fig({ x: 64, y: FY, z: 11, ry: Math.PI, pose: 'idle', hair: 'long', shirt: C.magenta }),
     fig({ x: 45.8, y: FY, z: 2.5, ry: -Math.PI / 2, pose: 'point', hair: 'short', shirt: C.yellow }),
-    fig({ x: 46, y: FY, z: 10, ry: Math.PI, pose: 'carry', hair: 'long', shirt: C.azure }),
+    hi ? fig({ x: 46, y: FY, z: 10, ry: Math.PI, pose: 'carry', hair: 'long', shirt: C.azure }) : null,
   ];
   const walkers = low ? [] : [
     fig({ x: 44, y: FY, z: 17, pose: 'walk', shirt: C.red, hair: 'long', speed: 1 }),
@@ -378,127 +408,229 @@ export async function build(ctx) {
     fig({ x: 70, y: FY, z: 18.5, pose: 'walk', shirt: C.orange, hair: 'bun', speed: .9 }),
   ];
   const pusher = fig({ x: 54, y: FY, z: 15, ry: 0, pose: 'carry', moving: true, shirt: C.coral, hair: 'short' });
-  const picker = low ? null : fig({ x: 52, y: FY, z: -5, ry: Math.PI / 2, pose: 'carry', moving: true, shirt: C.white, vest: GREEN, hair: 'cap', hatColor: GREEN });
-  const docker = fig({ x: 70, y: FY, z: -10, ry: Math.PI / 2, pose: 'idle', shirt: C.darkGray, vest: C.orange, hair: 'helmet', hatColor: C.yellow });
-  const riderF = fig({ x: 0, y: 0, z: 0, pose: 'sit', shirt: GREEN, pants: C.darkGray, hair: 'helmet', hatColor: GREEN, parent: rider });
-  if (riderF) { riderF.x = 1.4; riderF.y = 2.2; riderF.z = .5; riderF.ry = Math.PI / 2; }
+  // the team for the last shot (reuses floor people)
+  const TEAM = [[mate, 75.4, -13.2, 2.75], [docker, 77.8, -12.4, 3.0], [staff, 80.4, -12.8, -3.0], [picker, 82, -13.2, -2.7]];
 
-  // clickables: honk the van
   const clickables = [{ object: van, onClick() { sfx && sfx.play('horn'); vanBump = 1; } }];
   let vanBump = 0;
 
-  /* ---------------------------------------------------------------- beats */
+  /* ---------------------------------------------------------------- shots */
   const beats = [
-    { cam: { pos: [60, 21, 48], look: [56, 4, 5], fov: 30, aperture: .0010 },
-      title: { kicker: 'BigBasket · 2026', big: '~₹20 L', small: 'of losses stopped' }, hold: 9 },
-    { cam: { pos: [61, 7.6, 18.5], look: [56, 5, 3], fov: 34, aperture: .0016 },
-      title: { big: '1.21% → 0.88%', small: 'write-off, % of sales' }, hold: 9 },
-    { cam: { pos: [100, 20, 12], look: [77.5, 4.5, -11], fov: 32, aperture: .0013 },
-      title: { big: '−60%', small: 'hidden returns loss' }, hold: 10 },
+    { cam: { pos: [91, 7, -7.5], look: [67.2, 3, -7.4], fov: 30, aperture: .0012 }, mood: 'morning', hold: 7.5,
+      title: { kicker: 'BigBasket · summer 2026', big: 'Day one on the floor.', small: 'Stacking, GRN and bin audits, firsthand' } },
+    { cam: { pos: [60.5, 8.6, 20.5], look: [56, 4.6, 3.5], fov: 32, aperture: .0014 }, mood: 'day', hold: 8,
+      title: { big: 'First to expire, first out.', small: 'Write-off 1.21% → 0.88% of sales' } },
+    { cam: { pos: [86, 12.5, 28], look: [78, 3.4, 4.5], fov: 32, aperture: .0012 }, mood: 'day', hold: 8,
+      title: { big: 'The leak nobody tracked.', small: 'Return-to-vendor loss down 60%' } },
+    { cam: { pos: [75, 13.5, 3], look: [80, 6.2, -18], fov: 38, aperture: .0009 }, mood: 'dusk', hold: 8,
+      title: { big: '22 cities, every day.', small: '~₹20 L of losses stopped' } },
   ];
 
-  let mode = 0, lastFixSfx = -1, beepDone = false;
-  const T_FIX = 3.6;
+  /* ---------------------------------------------------------------- shot timelines (pure functions of time since the shot began) */
+  // shot 1: two carriers move crates from the inward pallet to the stack
+  const SRC = s => [68 + (s % 2) * 2, PH * 3 + Math.floor(s / 2) * 1.2, -12];
+  const DST = k => [63 + (k % 2) * 2, PH * 3 + Math.floor(k / 2) * 1.2, -8];
+  const PICK = [[70, -9.6], [68, -9.6]], DROP = [[65, -5.4], [63, -5.4]];
+  const TRIP = 3.9, T0 = .4, OFF = 1.95;
+  const carrierAt = (f, c, S, stopWave) => {
+    if (!f) return;
+    const u = S - (T0 + c * OFF), P = PICK[c], D = DROP[c];
+    f.y = FY;
+    if (u < 0) { f.x = P[0]; f.z = P[1]; f.ry = Math.PI; f.pose = 'idle'; return; }
+    const n = Math.min(2, Math.floor(u / TRIP)), v = u - n * TRIP;
+    if (v < .3) { f.x = P[0]; f.z = P[1]; f.ry = Math.PI; f.pose = 'carry'; f.moving = false; }
+    else if (v < 2.0) { const k = (v - .3) / 1.7; f.x = P[0] + (D[0] - P[0]) * k; f.z = P[1] + (D[1] - P[1]) * k; f.ry = Math.atan2(D[0] - P[0], D[1] - P[1]); f.pose = 'carry'; f.moving = true; }
+    else if (v < 2.3) { f.x = D[0]; f.z = D[1]; f.ry = Math.PI; f.pose = 'carry'; f.moving = false; }
+    else if (n === 2 || (stopWave && S > 6.6)) { f.x = D[0]; f.z = D[1]; f.ry = .9; f.pose = stopWave ? 'wave' : 'idle'; }
+    else { const k = (v - 2.3) / 1.6; f.x = D[0] + (P[0] - D[0]) * k; f.z = D[1] + (P[1] - D[1]) * k; f.ry = Math.atan2(P[0] - D[0], P[1] - D[1]); f.pose = 'walk'; }
+  };
+  const handX = f => f.x + Math.sin(f.ry) * 1.25, handZ = f => f.z + Math.cos(f.ry) * 1.25;
+  function shot1(S) {
+    const heroStop = hero && S > 6.6;     // Pratham finishes his second trip and waves at the camera
+    for (let j = 0; j < 6; j++) {
+      const c = j % 2, n = j >> 1, u = S - (T0 + c * OFF + n * TRIP), f = c ? mate : hero;
+      const s0 = SRC(5 - j), d0 = DST(j + 1);
+      if (u < 0 || !f || (c === 0 && heroStop && n === 2)) { putI(INC, j, s0[0], s0[1], s0[2], 1, 0, 0); continue; }
+      if (u < .3) { const k = u / .3, hx = PICK[c][0], hz = PICK[c][1] - 1.25; putI(INC, j, s0[0] + (hx - s0[0]) * k, s0[1] + (FY + 2.1 - s0[1]) * k + Math.sin(k * Math.PI) * .4, s0[2] + (hz - s0[2]) * k, 1, 0, 0); }
+      else if (u < 2.0) putI(INC, j, handX(f), FY + 2.1, handZ(f), 1, f.ry, 0);
+      else if (u < 2.3) { const k = (u - 2.0) / .3, hx = DROP[c][0], hz = DROP[c][1] - 1.25; putI(INC, j, hx + (d0[0] - hx) * k, FY + 2.1 + (d0[1] - FY - 2.1) * k + Math.sin(k * Math.PI) * .5, hz + (d0[2] - hz) * k, 1, 0, 0); }
+      else putI(INC, j, d0[0], d0[1], d0[2], 1, 0, 0);
+    }
+    const dd = DST(0); putI(INC, 6, dd[0], dd[1], dd[2], 1, 0, 0);
+    for (const im of INC) im.instanceMatrix.needsUpdate = true;
+    carrierAt(hero, 0, heroStop ? Math.min(S, 6.6) : S, false);
+    if (heroStop && hero) { hero.ry = .9; hero.pose = 'wave'; }
+    carrierAt(mate, 1, S, false);
+    // the rider picks up a bag, loads the box, rides out through the gate
+    if (riderF) {
+      const RX = 74.5, RZ = -12.6;
+      bag.visible = true; rider.visible = true; rider.rotation.y = 0;
+      if (S < 1.5) {
+        riderF.parent = null; riderF.y = FY;
+        if (S < .6) { const k = S / .6; riderF.x = 74.5; riderF.z = -14.4; riderF.ry = 0; riderF.pose = 'carry'; riderF.moving = false; bag.position.set(74.5, FY + 2.2 + Math.sin(k * Math.PI) * 2.2 + k * 2.4, -13.15 + k * .75); }
+        else { const k = clamp01((S - .6) / .6); bag.position.set(78.5, -5, -5); riderF.x = 74.5 + 1.4 * k; riderF.z = -14.4 + 1.1 * k; riderF.ry = Math.PI / 2; riderF.pose = k < 1 ? 'walk' : 'idle'; }
+        rider.position.set(RX, .4, RZ);
+      } else {
+        bag.position.set(78.5, -5, -5);
+        const u = S - 1.5, x = RX + (u < 1.2 ? 2.2 * u * u : 3.168 + 5.28 * (u - 1.2));
+        rider.position.set(x, .4, RZ); rider.visible = x < 99;
+        riderF.parent = rider; riderF.x = 1.4; riderF.y = 2.2; riderF.z = .5; riderF.ry = Math.PI / 2; riderF.pose = 'sit'; riderF.visible = x < 99;
+      }
+    }
+    if (docker) { docker.parent = null; docker.x = 72.3; docker.z = -16.2; docker.ry = Math.floor(S / 2.5) % 2 ? .4 : 1.2; docker.pose = 'type'; docker.stand = true; }
+    if (staff) { staff.x = 50.2; staff.z = 4.8; staff.ry = Math.PI / 2; staff.pose = 'idle'; }
+  }
+
+  // shot 2: two expired items slide into the waste bin, then Pratham walks the shelf putting the nearest dates in front
+  const REDI = [2, 5], DROPT = [.5, 1.9], SH0 = 3.7, SHJ = .42;
+  function shot2(S) {
+    let fill = .45;
+    for (let r = 0; r < 2; r++) fill += .13 * sm((S - DROPT[r] - 1.55) / .3);
+    const kc = sm((S - 3.4) / .8);
+    chute.position.y = 4.0 - kc * 4.6;
+    for (let i = 0; i < 8; i++) {
+      const j = 7 - i, p = sm((S - SH0 - j * SHJ) / .45), r = REDI.indexOf(i);
+      if (r >= 0) {
+        const u = S - DROPT[r];
+        if (u < 0) { setItem(i, slotX(i), SY, BZ, 1, 0); }
+        else if (u < .5) { const k = u / .5; setItem(i, slotX(i), SY + Math.sin(k * Math.PI) * 1.0, BZ + k * 1.7, 1, 0); }
+        else if (u < 1.4) { const k = (u - .5) / .9, d = .2 + k * 3.8; setItem(i, slotX(i), 4.45 - Math.sin(CH_A) * d, 3.0 + Math.cos(CH_A) * d, 1, k * 2.4); }
+        else if (u < 1.7) { const k = (u - 1.4) / .3, top = -2.4 + fill * 4.3 + 1.6; setItem(i, slotX(i), 3.0 + (top - 3.0) * k, 6.6 + 1.2 * k, 1 - k * .5, 2.4 + k); }
+        else setItem(i, slotX(i), SY, BZ, .001, 0);
+        setTag(i, TAG.red);
+        setItem(8 + i, slotX(i), SY, FZ, 1, 0); setTag(8 + i, TAG.green);
+        continue;
+      }
+      setItem(i, slotX(i), SY + Math.sin(p * Math.PI) * 1.05, BZ + p, 1, 0); setTag(i, TAG.amber);
+      setItem(8 + i, slotX(i), SY + Math.sin(p * Math.PI) * .25, FZ - p, 1, 0); setTag(8 + i, TAG.green);
+    }
+    pile.position.y = -2.4 + fill * 4.3;
+    gaugeV = 1.21 - (1.21 - .88) * sm((S - 4.2) / 3.4);
+    if (hero) {
+      hero.parent = null; hero.y = FY;
+      const w = clamp01((S - SH0 + .2) / (7 * SHJ + .5));
+      if (S < SH0 - .5) { hero.x = 60.2; hero.z = 4.5; hero.ry = -1.9; hero.pose = S < 2.6 ? 'point' : 'idle'; }
+      else if (w < 1) { hero.x = 60.2 - w * 7.2; hero.z = 4.5; hero.ry = -Math.PI / 2 - .35; hero.pose = 'carry'; hero.moving = true; }
+      else { hero.x = 53; hero.z = 4.6; hero.ry = .55; hero.pose = S > 7 ? 'talk' : 'idle'; }
+    }
+    if (staff) { staff.x = 51.6; staff.z = 4.8; staff.ry = Math.PI / 2 - .3; staff.pose = S < 2.8 ? 'point' : S > 6.6 ? 'clap' : 'idle'; }
+  }
+  function shelfAfter() {
+    for (let i = 0; i < 8; i++) {
+      const red = REDI.indexOf(i) >= 0;
+      setItem(i, slotX(i), SY, red ? BZ : FZ, red ? .001 : 1, 0); setTag(i, red ? TAG.red : TAG.amber);
+      setItem(8 + i, slotX(i), SY, red ? FZ : BZ, 1, 0); setTag(8 + i, TAG.green);
+    }
+    chute.position.y = -.6; pile.position.y = -2.4 + .71 * 4.3; gaugeV = .88;
+  }
+  function shelfBefore() {
+    for (let i = 0; i < 8; i++) { setItem(i, slotX(i), SY, BZ, 1, 0); setTag(i, REDI.indexOf(i) >= 0 ? TAG.red : TAG.amber); setItem(8 + i, slotX(i), SY, FZ, 1, 0); setTag(8 + i, TAG.green); }
+    chute.position.y = 4.0; pile.position.y = -2.4 + .45 * 4.3; gaugeV = 1.21;
+  }
+
+  // shot 3: a colleague adds one more crate to the untracked pile; Pratham tags each crate and it moves to the tracked pallet
+  const SC0 = 2.1, SCJ = .48, NPILE = 11;
+  const pileAt = (i) => PILE[i];
+  function shot3(S) {
+    let lastScan = -1;
+    for (let i = 0; i < NRT; i++) {
+      const order = NRT - 1 - i, ts = SC0 + order * SCJ, u = S - ts, pp = pileAt(i), sl = SLOT(order);
+      const px = pp[0], py = pileY(pp[1]), pz = pp[2], pr = pp[3];
+      let x = px, y = py, z = pz, ry = pr, show = 1;
+      if (i === NPILE) {        // the crate carried in by the colleague
+        if (S < 1.3) { x = docker ? handX(docker) : px; y = FY + 2.1; z = docker ? handZ(docker) : pz; ry = docker ? docker.ry : 0; }
+        else if (S < 1.75) { const k = (S - 1.3) / .45, hx = 80.9, hz = -1.95; x = hx + (px - hx) * k; y = FY + 2.1 + (py - FY - 2.1) * k + Math.sin(k * Math.PI) * 3.0; z = hz + (pz - hz) * k; ry = pr * k; }
+      }
+      let tagged = 0;
+      if (u >= 0) {
+        tagged = 1; lastScan = i;
+        if (u >= .25) {
+          const k = sm((u - .25) / .7);
+          const tx = sl[0], ty = PH * 3 + sl[1] * 1.2, tz = sl[2];
+          x = px + (tx - px) * k; y = py + (ty - py) * k + Math.sin(k * Math.PI) * 3.2; z = pz + (tz - pz) * k; ry = pr * (1 - k);
+        }
+      }
+      putI(RTC, i, x, y, z, show, ry, 0);
+      dummy2.position.set(x, y + 1.25, z + .55); dummy2.rotation.set(0, ry, 0); dummy2.scale.setScalar(tagged ? 1 : .001); dummy2.updateMatrix(); rtTag.setMatrixAt(i, dummy2.matrix);
+    }
+    for (const im of RTC) im.instanceMatrix.needsUpdate = true; rtTag.instanceMatrix.needsUpdate = true;
+    // Pratham walks in and scans
+    if (hero) {
+      hero.parent = null; hero.y = FY;
+      if (S < 1.4) { const k = S / 1.4; hero.x = 78 - 2.6 * k; hero.z = 11 - 6 * k; hero.ry = -2.73; hero.pose = 'walk'; hero.stand = false; tablet.visible = false; }
+      else { hero.x = 75.4; hero.z = 5; hero.ry = 1.35; hero.pose = 'type'; hero.stand = true; tablet.visible = true; }
+      if (tablet.visible) { tablet.position.set(hero.x + Math.sin(hero.ry) * 1.15, FY + 3.0, hero.z + Math.cos(hero.ry) * 1.15); tablet.rotation.set(-.5, hero.ry, 0, 'YXZ'); }
+    }
+    // the scan beam: on for the first quarter second of each tag
+    const ui = lastScan >= 0 ? S - (SC0 + (NRT - 1 - lastScan) * SCJ) : 9;
+    if (hero && ui < .25) {
+      const pp = pileAt(lastScan); BT.set(pp[0], pileY(pp[1]) + 1.2, pp[2]);
+      beam.visible = true; beam.position.copy(tablet.position).add(BT).multiplyScalar(.5); beam.lookAt(BT); beam.scale.set(1, 1, tablet.position.distanceTo(BT));
+    } else beam.visible = false;
+    if (docker) {
+      docker.parent = null; docker.y = FY; docker.stand = false;
+      if (S < 1.3) { const k = S / 1.3; docker.x = 80.9; docker.z = -6.4 + 3.2 * k; docker.ry = 0; docker.pose = 'carry'; docker.moving = true; }
+      else { docker.x = 80.9; docker.z = -3.2; docker.ry = S < 2.4 ? 0 : -.5; docker.pose = S < 2.4 ? 'idle' : S > 6 ? 'clap' : 'idle'; }
+    }
+    const np = S > SC0 ? 1 : 0;
+    if (np !== palletOn) { palletOn = np; pSign.userData.redraw(); }
+  }
+  function returnsState(done) {
+    for (let i = 0; i < NRT; i++) {
+      const order = NRT - 1 - i, pp = pileAt(i), sl = SLOT(order);
+      if (done) putI(RTC, i, sl[0], PH * 3 + sl[1] * 1.2, sl[2], 1, 0, 0); else putI(RTC, i, pp[0], pileY(pp[1]), pp[2], i === NPILE ? .001 : 1, pp[3], 0);
+      dummy2.position.set(sl[0], PH * 3 + sl[1] * 1.2 + 1.25, sl[2] + .55); dummy2.rotation.set(0, 0, 0); dummy2.scale.setScalar(done ? 1 : .001); dummy2.updateMatrix(); rtTag.setMatrixAt(i, dummy2.matrix);
+    }
+    for (const im of RTC) im.instanceMatrix.needsUpdate = true; rtTag.instanceMatrix.needsUpdate = true;
+    beam.visible = false; tablet.visible = false;
+    if ((done ? 1 : 0) !== palletOn) { palletOn = done ? 1 : 0; pSign.userData.redraw(); }
+  }
+
+  // shot 4: the dashboard lights city by city while the team watches and Pratham explains
+  function shot4(S) {
+    for (let q = 0; q < TEAM.length; q++) {
+      const e = TEAM[q], f = e[0], ry = e[3];
+      if (!f) continue;
+      f.parent = null; f.x = e[1]; f.z = e[2]; f.y = FY; f.ry = ry; f.stand = false; f.moving = false;
+      f.pose = S > 6.4 ? (f === docker || f === picker ? 'cheer' : 'clap') : 'idle';
+    }
+    if (hero) {
+      hero.parent = null; hero.x = 84.2; hero.z = -19.6; hero.y = FY;
+      const toScreen = Math.floor(S / 1.8) % 2 === 1 && S < 6.4;
+      hero.ry = toScreen ? -2.3 : -.74; hero.pose = toScreen ? 'point' : S > 6.4 ? 'wave' : 'talk';
+    }
+  }
+
+  /* ---------------------------------------------------------------- update */
+  let mode = 0, chimed = -1;
   function update(dt, t, s) {
     if (!s.here) return;
     if (s.beat >= 0) mode = s.beat;
     const S = s.beat >= 0 ? s.since : 99;
     const T = Math.floor(t * 12) / 12, ST = Math.floor(S * 12) / 12;
+    van.visible = mode !== 3;
+    for (const p of parked) p.visible = mode === 1 || mode === 2;
+    if (mode !== 0) { rider.visible = false; bag.visible = false; if (riderF) riderF.visible = false; }
+    else if (riderF) riderF.visible = true;
 
-    /* --- shelf stock, chute, bin, gauge --- */
-    let fill;
-    if (mode === 0) {
-      fill = Math.min(.96, .4 + S * .06);
-      chute.position.y = 4.0; chute.rotation.x = CH_A;
-      for (let i = 0; i < 8; i++) {
-        const L = 7.2, u = (((T - i * .9) % L) + L) % L;
-        const ci = i;               // back row item
-        if (u < 3.2) { setItem(ci, slotX(i), SY, BZ, 1, 0); setTag(ci, u < 2 ? TAG.amber : TAG.red); }
-        else if (u < 3.7) { const k = (u - 3.2) / .5; setItem(ci, slotX(i), SY + Math.sin(k * Math.PI) * 1.0, BZ + k * 1.7, 1, 0); setTag(ci, TAG.red); }
-        else if (u < 4.6) {
-          const k = (u - 3.7) / .9, d = .2 + k * 3.8;
-          setItem(ci, 52.4 + i * .95 + .1, 4.0 + .4 - Math.sin(CH_A) * d + .05, 3.0 + Math.cos(CH_A) * d, 1, k * 2.4); setTag(ci, TAG.red);
-        } else if (u < 4.9) { const k = (u - 4.6) / .3, top = -2.4 + fill * 4.3 + 1.5; setItem(ci, 52.6 + i * .95, 3.0 + (top - 3.0) * k, 6.8 + 1.2 * k, 1 - k * .6, 2.4 + k); setTag(ci, TAG.red); }
-        else if (u < 5.6) setItem(ci, slotX(i), SY, BZ, 0.001, 0);
-        else if (u < 6.0) { setItem(ci, slotX(i), SY, BZ, (u - 5.6) / .4, 0); setTag(ci, TAG.amber); }
-        else { setItem(ci, slotX(i), SY, BZ, 1, 0); setTag(ci, TAG.amber); }
-        setItem(8 + i, slotX(i), SY, FZ, 1, 0); setTag(8 + i, TAG.green);
-      }
-      gaugeV = 1.21;
-      if (staff) { staff.x = 61.4; staff.z = 4.4; staff.ry = -Math.PI / 2; staff.pose = 'idle'; }
-      if (hero) { hero.x = 49.4; hero.z = 5.6; hero.ry = 1.0; hero.pose = Math.floor(T / 3) % 2 ? 'point' : 'talk'; }
-    } else {
-      // FEFO: chute sinks away, staff walks the shelf moving older stock to the front, bin drains
-      const S1 = mode === 1 ? ST : 99;
-      const kc = sm((S1 - .3) / .8);
-      chute.position.y = 4.0 - kc * 4.6; chute.rotation.x = CH_A;
-      fill = mode === 1 ? Math.max(.04, .96 - Math.max(0, S1 - 1.8) * .23) : .04;
-      for (let j = 0; j < 8; j++) {
-        const i = 7 - j, p = sm((S1 - 1.4 - j * .42) / .5);
-        setItem(i, slotX(i), SY + Math.sin(p * Math.PI) * 1.05, BZ + p, 1, 0); setTag(i, TAG.amber);
-        setItem(8 + i, slotX(i), SY + Math.sin(p * Math.PI) * .25, FZ - p, 1, 0); setTag(8 + i, TAG.green);
-      }
-      const kg = sm((S1 - 1.6) / 4.2); gaugeV = 1.21 - (1.21 - .88) * kg;
-      if (staff) {
-        const w = clamp01((S1 - 1.0) / (8 * .42 + .4));
-        staff.x = 60.2 - w * 7.6; staff.z = 4.5; staff.ry = Math.PI; staff.pose = S1 < 1 ? 'walk' : w < 1 ? 'carry' : 'wave';
-        if (S1 < 1) { staff.x = 61.5 - S1 * 1.3; staff.ry = -Math.PI / 2; }
-        if (w >= 1) { staff.ry = .6; }
-      }
-      if (hero && mode === 1) { hero.x = 61.8; hero.z = 3.6; hero.ry = -1.75; hero.pose = S1 > 5.5 ? 'clap' : 'point'; }
-    }
-    pile.position.y = -2.4 + fill * 4.3;
+    if (mode === 0) { shot1(ST); shelfBefore(); returnsState(false); }
+    else if (mode === 1) { shot2(ST); returnsState(false); }
+    else if (mode === 2) { shelfAfter(); shot3(ST); }
+    else { shelfAfter(); returnsState(true); shot4(ST); }
+    if (mode !== 0) { for (let j = 0; j < 7; j++) { const d = DST(j); putI(INC, j, d[0], d[1], d[2], 1, 0, 0); } for (const im of INC) im.instanceMatrix.needsUpdate = true; }
+    if (mode === 1 || mode === 2) { if (docker && mode === 1) { docker.parent = null; docker.x = 72.4; docker.z = -13.4; docker.pose = 'type'; docker.stand = true; } if (mate) { mate.x = 63; mate.z = -5.4; mate.ry = .9; mate.pose = 'idle'; } if (staff && mode === 2) { staff.x = 50.2; staff.z = 4.8; staff.ry = Math.PI / 2; staff.pose = 'idle'; } }
     flush();
     if (Math.abs(gaugeV - gaugeDrawn) > .004) { gaugeDrawn = gaugeV; gauge.userData.redraw(); }
 
-    /* --- returns leak / checkpoint / dashboard --- */
-    const S3 = mode === 2 ? ST : -1, fixed = S3 >= T_FIX;
-    const fixT = mode === 2 ? S3 : -1e9, tl = mode === 2 ? S3 : T;
-    // leaking crates (6 slots)
-    for (let m = 0; m < 6; m++) {
-      const P = 7.8, u = ((((tl - m * 1.3) % P) + P) % P), spawn = tl - u;
-      if (mode === 2 && spawn >= T_FIX - .4) { setCrate(m, 0, -50, 0, .001, 0); continue; }
-      const x = 68 + u * 2.4;
-      if (x < 84.6) setCrate(m, x, 1.6, -7, 1, 0);
-      else { const k = Math.min(1, (x - 84.6) / 2.4); setCrate(m, 84.6 + k * 1.2, 1.6 - k * k * 1.8, -7, 1 - k * .99, -k * 1.4); }
-    }
-    // tracked crates (6 slots) go to the pallet after the fix
-    for (let k = 0; k < 6; k++) {
-      const st = T_FIX + .4 + k * 1.35, u = fixT - st, i = 6 + k;
-      if (u < 0) { setCrate(i, 0, -50, 0, .001, 0); continue; }
-      const px = 77 + (k % 3) * 2, py = .8 + Math.floor(k / 3) * 1.6;
-      const xa = 68 + u * 2.4;
-      if (xa < 77.5) setCrate(i, xa, 1.6, -7, 1, 0);
-      else {
-        const v = clamp01((u - (77.5 - 68) / 2.4 - .5) / .7);
-        setCrate(i, 77.5 + (px - 77.5) * v, 1.6 + (py - 1.6) * v + Math.sin(v * Math.PI) * 1.2, -7 - 3.5 * v, 1, 0);
-      }
-    }
-    for (const im of CR) im.instanceMatrix.needsUpdate = true;
-    const rise = mode === 2 ? sm((S3 - T_FIX) / .7) : 0;
-    checkpoint.position.y = -6 + Math.floor(rise * 6) / 6 * 6;
-    const on = mode === 2 && S3 >= T_FIX - .5;
-    beaconMat.color.setRGB(on ? 2.4 : .35, on ? (Math.floor(T * 3) % 2 ? .25 : .9) : .12, on ? .05 : .1);
-    beacon.scale.setScalar(on ? 1.15 : 1);
-    scanMat.color.setRGB(fixed ? .2 : .2, fixed ? 1.6 : .2, fixed ? .4 : .26);
-    if (mode === 2 && S3 >= T_FIX - .5 && !beepDone) { beepDone = true; sfx && sfx.play('beep'); }
-    if (mode !== 2) beepDone = false;
-    const nd = mode === 2 ? Math.max(0, Math.min(22, Math.floor((S3 - T_FIX - .3) / .28) + 1)) : (mode === 1 ? 0 : 0);
-    const nr = fixed ? 1 : 0, np = mode === 2 && S3 > T_FIX + 1.5 ? 1 : 0;
-    if (nd !== dots || nr !== rtvOn || dashDrawn < 0) { dots = nd; rtvOn = nr; dashDrawn = 1; dash.userData.redraw(); if (nd === 22 && mode === 2 && lastFixSfx !== 22) { lastFixSfx = 22; sfx && sfx.play('chime'); } }
-    if (np !== palletOn || palletDrawn < 0) { palletOn = np; palletDrawn = 1; pSign.userData.redraw(); }
-    if (hero && mode === 2) {
-      hero.x = 80.6; hero.z = -13.2;
-      if (S3 < 1.6) { hero.x = 83 - S3 * 1.5; hero.ry = -Math.PI / 2; hero.pose = 'walk'; }
-      else if (S3 < T_FIX + .4) { hero.ry = Math.atan2(-3, 3); hero.pose = 'point'; }
-      else { hero.ry = Math.atan2(1, 2); hero.pose = S3 > T_FIX + 7 ? 'clap' : 'talk'; }
-    }
-    if (docker) {
-      if (mode === 2 && fixed) { docker.x = 75.3; docker.z = -4.4; docker.ry = Math.PI / 2 + .3; docker.pose = 'type'; docker.stand = true; }
-      else { docker.x = 74 + Math.sin(T * .5) * 1.5; docker.z = -10.5; docker.ry = Math.cos(T * .5) > 0 ? Math.PI / 2 : -Math.PI / 2; docker.pose = 'walk'; }
-    }
+    // dashboard: dots light one by one in shot 4; returns go green once the cage is cleared
+    const nd = mode === 3 ? Math.max(0, Math.min(22, Math.floor((ST - .8) / .25) + 1)) : 0;
+    const nr = mode === 3 || (mode === 2 && ST > SC0 + NRT * SCJ) ? 1 : 0;
+    if (nd !== dots || nr !== rtvOn || dashDrawn < 0) { dots = nd; rtvOn = nr; dashDrawn = 1; dash.userData.redraw(); }
+    if (mode === 3 && nd === 22 && chimed !== 3) { chimed = 3; sfx && sfx.play('chime'); }
+    if (mode === 2 && ST > SC0 && chimed !== 2) { chimed = 2; sfx && sfx.play('beep'); }
+    if (mode !== 3 && mode !== 2) chimed = -1;
 
-    /* --- life: shoppers, trolley, picker, rider, van --- */
+    /* --- life: shoppers, trolley, picker --- */
     walkers.forEach((f, i) => {
       if (!f) return; const L = 40, sp = 2.2 * f.speed, u = ((T * sp + i * 14) % (2 * L));
       const fw = u < L; f.x = 40 + (fw ? u : 2 * L - u); f.ry = fw ? Math.PI / 2 : -Math.PI / 2; f.z = [17, 15.8, 18.6][i];
@@ -508,17 +640,8 @@ export async function build(ctx) {
       pusher.x = x - (fw ? 2.4 : -2.4); pusher.z = 17.2; pusher.ry = fw ? Math.PI / 2 : -Math.PI / 2;
       pushT.position.set(x, .4, 17.2); pushT.rotation.y = fw ? 0 : Math.PI;
     }
-    if (picker) { const u = (T * 1.4) % 30, fw = u < 15; picker.x = 44 + (fw ? u : 30 - u) * 1.5; picker.z = -4.8; picker.ry = fw ? Math.PI / 2 : -Math.PI / 2; }
+    if (picker && mode !== 3) { const u = (T * 1.4) % 20, fw = u < 10; picker.parent = null; picker.x = 44 + (fw ? u : 20 - u) * 1.4; picker.z = -5.6; picker.ry = fw ? Math.PI / 2 : -Math.PI / 2; picker.pose = 'carry'; picker.moving = true; }
     shopIn.forEach((f, i) => { if (f && i === 2) { const u = (T * .8) % 12, fw = u < 6; f.z = 11 - (fw ? u : 12 - u) * .1; } });
-    {
-      const L = 16, u = mode === 2 ? 4.8 : T % L;      // rider loops out of the yard and back (parked out of shot in beat 3)
-      let x, z, ry;
-      if (u < 4) { x = 81; z = -1 + u * 3.2; ry = 0; }
-      else if (u < 8) { x = 81 + (u - 4) * .75; z = 11.8; ry = Math.PI / 2; }
-      else if (u < 12) { x = 84; z = 11.8 - (u - 8) * 3.2; ry = Math.PI; }
-      else { x = 84 - (u - 12) * .75; z = -1; ry = -Math.PI / 2; }
-      rider.position.set(x, .4, z); rider.rotation.y = ry - Math.PI / 2;
-    }
     if (vanBump > 0) { vanBump = Math.max(0, vanBump - dt * 2.5); van.position.y = Math.abs(Math.sin(vanBump * 12)) * .15; }
   }
 
@@ -529,5 +652,5 @@ export async function build(ctx) {
   console.log('[bb] pieces', pieces, 'figures', F.length);
   window.__bbStats = { pieces, figures: F.length };
 
-  return { group, beats, update, clickables, onBeat(i) { if (i === 0) sfx && sfx.play('click'); } };
+  return { group, beats, update, clickables, onBeat(i) { sfx && sfx.play(i === 0 ? 'click' : 'snap'); } };
 }

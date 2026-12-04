@@ -166,7 +166,22 @@ export async function build(ctx) {
   const pStreets = tb.stats().pieces - p0;
 
   /* ---------------- street furniture ---------------- */
+  // a post standing between a shot's camera and its subject would fill the frame: skip it.
+  // Street cells are in studs; cameras in world units (1 stud = 1 unit), cell centre = +.5
+  const CAMS = ctx.cams || [];
+  const inShot = (x, z) => {
+    const px = x + .5, pz = z + .5;
+    for (const c of CAMS) {
+      const ax = c.pos[0], az = c.pos[2], bx = c.look[0], bz = c.look[2];
+      const vx = bx - ax, vz = bz - az, L2 = vx * vx + vz * vz || 1;
+      const t = Math.max(0, Math.min(.85, ((px - ax) * vx + (pz - az) * vz) / L2));
+      const dx = px - (ax + vx * t), dz = pz - (az + vz * t);
+      if (dx * dx + dz * dz < 3.2 * 3.2 + t * 9) return true;   // a corridor that widens toward the subject
+    }
+    return false;
+  };
   function lamp(x, z, dx, dz) {               // post on a kerb cell, arm towards the road
+    if (inShot(x, z)) return;
     tb.round(x, 2, z, C.darkGray, { h: 18, studs: false });
     const ax = dx ? (dx > 0 ? x : x - 2) : x, az = dz ? (dz > 0 ? z : z - 2) : z;
     tb.plate(ax, 20, az, dx ? 3 : 1, dz ? 3 : 1, C.darkGray);
@@ -181,7 +196,7 @@ export async function build(ctx) {
       else { const z = side < 0 ? s.c - 6 : s.c + 5; if (get(a, z) === KERB || get(a, z) === WALK) lamp(a, z, 0, side < 0 ? 1 : -1); }
       if (hi && k % 4 === 2) {                 // bins between lamps
         const bx = s.ax === 'v' ? (side < 0 ? s.c + 5 : s.c - 6) : a + 3, bz = s.ax === 'v' ? a + 3 : (side < 0 ? s.c + 5 : s.c - 6);
-        if (get(bx, bz) === KERB) { tb.round(bx, 2, bz, (k & 2) ? C.green : C.blue, { h: 3, studs: false }); tb.round(bx, 5, bz, C.darkGray, { h: 1 }); }
+        if (get(bx, bz) === KERB && !inShot(bx, bz)) { tb.round(bx, 2, bz, (k & 2) ? C.green : C.blue, { h: 3, studs: false }); tb.round(bx, 5, bz, C.darkGray, { h: 1 }); }
       }
     }
   }

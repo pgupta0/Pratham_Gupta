@@ -483,10 +483,10 @@ export async function build(ctx) {
   const B2 = { pos: [46, 9.0, 78.8], look: [48, 4.2, 63.5], fov: 48, aperture: .0012 };
   const beats = [
     { cam: { pos: [93, 17, 101], look: [76.5, 3.8, 64.5], fov: 32, aperture: .0010 },
-      title: { kicker: 'Six Sigma · 2026', big: 'Green Belt', small: 'certified' }, hold: 9 },
-    { cam: B2, title: { big: 'D·M·A·I·C', small: 'measure, then fix the cause' }, hold: 12.5 },
+      title: { kicker: 'Six Sigma · 2026', big: 'Learning the method.', small: 'Lean Six Sigma Green Belt' }, mood: 'day', hold: 7.5 },
+    { cam: B2, title: { big: 'Measure, then fix.', small: 'Define · Measure · Analyse · Improve · Control' }, mood: 'day', hold: 10 },
     { cam: { pos: [62.5, 7.2, 100], look: [71, 4.6, 81.5], fov: 30, aperture: .0016 },
-      title: { big: '3', small: 'certifications earned' }, hold: 9 },
+      title: { big: 'Still learning.', small: 'Google data analytics · Wharton marketing and business foundations' }, mood: 'golden', hold: 7.5 },
   ];
   // the tracking dolly of beat 2: move between stations, hold while each lights
   const STOPS = [48, 54, 60, 66, 72, 78.5], STOP_T = [...T_ST, T_GATE];

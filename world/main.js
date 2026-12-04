@@ -67,7 +67,9 @@ async function start() {
   }
   // the streets and town around the scenes (optional module)
   if (!only || only.includes('town')) {
-    try { const mod = await townMod; const res = await mod.build(Object.assign({}, ctxBase, { rng: rng(99), CENTRES, PLOT, PITCH })); if (res.group) scene.add(res.group); if (res.update) scenes.__town = { id: '__town', beats: [], update: res.update }; }
+    try { const mod = await townMod; // every shot's camera, so the town keeps lamps and bins out of the line of sight
+      const cams = []; for (const id of ids) for (const bt of (scenes[id].beats || [])) if (bt.cam && bt.cam.pos && bt.cam.look) cams.push({ pos: bt.cam.pos.slice(), look: bt.cam.look.slice() });
+      const res = await mod.build(Object.assign({}, ctxBase, { rng: rng(99), CENTRES, PLOT, PITCH, cams })); if (res.group) scene.add(res.group); if (res.update) scenes.__town = { id: '__town', beats: [], update: res.update }; }
     catch (e) { console.warn('[film] town not built:', e); }
   }
   progress(.85, 'Snapping the last bricks');

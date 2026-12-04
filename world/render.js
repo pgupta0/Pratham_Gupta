@@ -86,7 +86,8 @@ export async function createRenderer({ canvas, quality }) {
   sun.shadow.bias = -.00025; sun.shadow.normalBias = .02; sun.shadow.radius = hi ? 2.5 : 1;
   scene.add(sun, sun.target);
   const texel = EXT * 2 / SH;
-  const aim = (x, z) => { const X = Math.round(x / texel) * texel, Z = Math.round(z / texel) * texel; sun.target.position.set(X, 0, Z); sun.position.set(X + SUN.x * 220, SUN.y * 220, Z + SUN.z * 220); sun.target.updateMatrixWorld(); };
+  const sunDir = SUN.clone();
+  const aim = (x, z) => { const X = Math.round(x / texel) * texel, Z = Math.round(z / texel) * texel; sun.target.position.set(X, 0, Z); sun.position.set(X + sunDir.x * 220, sunDir.y * 220, Z + sunDir.z * 220); sun.target.updateMatrixWorld(); };
   aim(0, 0);
   // soft fill from the sky side so shadows stay luminous, like a bright overcast bounce
   const fill = new THREE.DirectionalLight('#cfe2ff', .35); fill.position.set(60, 80, -80); scene.add(fill);
@@ -117,8 +118,35 @@ export async function createRenderer({ canvas, quality }) {
   // shadows: static scenery dominates, so the shadow map can refresh less often when the GPU is busy
   renderer.shadowMap.autoUpdate = false;
   let shadowEvery = 1, frame = 0, level = 0;
+  // time of day. Each shot can ask for a mood; the director blends between them during flights.
+  const MOODS = {
+    day:     { sun: '#ffe9cc', si: 3.2, el: .62, az: 0,   env: .85, bg: .9,  fog: '#cfe3ee', fill: .35, exp: 1.0,  warm: .04, bloom: .22, night: 0 },
+    dawn:    { sun: '#ffc6a0', si: .9,  el: .08, az: -1.2, env: .3, bg: .3,  fog: '#7e8fb0', fill: .45, exp: 1.08, warm: -.02, bloom: .36, night: .75 },
+    morning: { sun: '#ffe2c0', si: 2.7, el: .34, az: -.9, env: .75, bg: .85, fog: '#dbe6ee', fill: .4,  exp: 1.0,  warm: .02, bloom: .24, night: 0 },
+    golden:  { sun: '#ffb36b', si: 3.0, el: .2,  az: .5,  env: .6,  bg: .7,  fog: '#f0d2b0', fill: .25, exp: 1.02, warm: .12, bloom: .3,  night: .15 },
+    dusk:    { sun: '#ff8a5c', si: 1.3, el: .1,  az: .75, env: .32, bg: .32, fog: '#6d6a8a', fill: .3,  exp: 1.05, warm: .06, bloom: .32, night: .65 },
+    night:   { sun: '#9db8ff', si: .55, el: .45, az: 2.2, env: .14, bg: .1,  fog: '#18213a', fill: .22, exp: 1.1,  warm: -.04, bloom: .42, night: 1 },
+  };
+  const ca = new THREE.Color(), cb = new THREE.Color(), up = new THREE.Vector3(0, 1, 0);
+  const lerp = (a, b, k) => a + (b - a) * k;
+  let night = 0;
   const R = {
     renderer, scene, camera, sun, composer, quality, ready,
+    get night() { return night; },
+    // blend mood a -> b by k (0..1). Unknown names fall back to day.
+    mood(a, b = a, k = 1) {
+      const A = MOODS[a] || MOODS.day, B = MOODS[b] || MOODS.day, m = (key) => lerp(A[key], B[key], k);
+      sun.color.copy(ca.set(A.sun)).lerp(cb.set(B.sun), k); sun.intensity = m('si');
+      const el = m('el'), az = m('az');
+      sunDir.copy(SUN).setY(0).normalize().applyAxisAngle(up, az).multiplyScalar(Math.cos(Math.asin(Math.min(.99, el)))).setY(el).normalize();
+      scene.environmentIntensity = m('env'); scene.backgroundIntensity = m('bg');
+      scene.fog.color.copy(ca.set(A.fog)).lerp(cb.set(B.fog), k);
+      if (scene.background && scene.background.isColor) scene.background.copy(scene.fog.color);
+      fill.intensity = m('fill'); renderer.toneMappingExposure = m('exp');
+      if (grade) grade.uniforms.warmth.value = m('warm');
+      if (bloom) bloom.strength = m('bloom');
+      night = m('night');
+    },
     aim,
     get level() { return level; }, _dof: () => dof,
     // focus distance in world units (camera to subject); aperture: bigger = more macro blur
