@@ -9,7 +9,10 @@ import { sfx } from './sfx.js';
 import { Director } from './director.js';
 import * as content from './content.js';
 
-export const ORDER = ['dtu', 'htl', 'lss', 'bb', 'bitsom', 'lead', 'ailab', 'curious', 'team'];
+// the order the film plays comes from story.js; SEEDS keeps each scene's random details as they were built
+import { ORDER as STORY_ORDER } from './story.js';
+const SEEDS = ['dtu', 'htl', 'lss', 'bb', 'bitsom', 'lead', 'ailab', 'curious', 'team'];
+export const ORDER = STORY_ORDER;
 export const PLOT = 48, PITCH = 62;
 export const CENTRES = {
   dtu: [-62, 62], htl: [0, 62], lss: [62, 62],
@@ -55,7 +58,7 @@ async function start() {
     const plot = { id, cx, cz, x0: cx - PLOT / 2, z0: cz - PLOT / 2, size: PLOT };
     try {
       const mod = await mods[id];
-      const res = await mod.build(Object.assign({}, ctxBase, { plot, rng: rng(ORDER.indexOf(id) + 7) }));
+      const res = await mod.build(Object.assign({}, ctxBase, { plot, rng: rng(SEEDS.indexOf(id) + 7) }));
       if (res.group) { res.group.name = id; scene.add(res.group); }
       scenes[id] = Object.assign({ id, plot }, res);
     } catch (e) {

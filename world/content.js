@@ -8,7 +8,7 @@ export const PERSON = {
   first: 'Pratham',
   line: 'I find the friction. Then I fix it.',
   sub: 'MBA 2027 at BITSoM. Strategy, marketing and operations. I grew a bus business, stopped a warehouse leak and now build AI products.',
-  status: 'Open to roles',
+  status: 'Say hello',
   email: 'prathamg329@gmail.com',
   phone: '+91 80768 78652',
   tel: '+918076878652',
@@ -387,13 +387,13 @@ export const PLACES = [
 
   /* ------------------------------------------------------------------ */
   {
-    id: 'team', name: 'Your Team', label: 'Contact', color: '#FF5A1F', icon: 'send',
-    kicker: 'Next stop', role: 'Strategy, marketing & operations',
+    id: 'team', name: 'Say hello', label: 'Contact', color: '#FF5A1F', icon: 'send',
+    kicker: 'Thanks for watching', role: 'Strategy, marketing & operations',
     spots: [
       {
-        id: 'main', title: 'Your team.',
+        id: 'main', title: 'Say hello.',
         object: 'The tallest building in town: a slim glass office tower with an empty top floor lit up, and a sign "Your team?" at the entrance',
-        lead: 'Bring the messy problem. I’ll find the friction. Email is fastest.',
+        lead: 'Thanks for watching. If something here made you curious, or you just want to say hello, I’d love to hear from you.',
         contact: true,
       },
     ],

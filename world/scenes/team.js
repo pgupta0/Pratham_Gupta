@@ -1,4 +1,4 @@
-/* team.js: THE FINALE. "Your team?"
+/* team.js: THE FINALE. "That's me, so far." then "Say hello"
    The tallest building in town: a slim, elegant glass office tower (white columns, clear and light-blue glass,
    a lit glass crown and a spire), standing over a welcoming plaza with planters, a fountain and people
    arriving for work. On the top floor an open office glows warmly: the team at their desks, and ONE empty
@@ -113,7 +113,7 @@ export async function build(ctx) {
   for (const x of [-5, 4]) for (let y = 0; y < 12; y += 3) L.round(x, y, -5, C.silver, { h: 3, mat: 'metal', studs: false });
   L.print(-4.8, 13.15, -4, 9.6, 1.1, (g, W, H) => {
     g.fillStyle = '#1E2226'; g.fillRect(0, 0, W, H); g.fillStyle = ORANGE; g.fillRect(0, H * .86, W, H * .14);
-    g.fillStyle = '#fff'; g.textAlign = 'center'; g.textBaseline = 'middle'; fitText(g, 'Your team?', W / 2, H * .46, W * .8, H * .62, 800);
+    g.fillStyle = '#fff'; g.textAlign = 'center'; g.textBaseline = 'middle'; fitText(g, 'Say hello', W / 2, H * .46, W * .8, H * .62, 800);
   }, { face: 's', px: 80 });
 
   // office floors
@@ -175,7 +175,7 @@ export async function build(ctx) {
   L.brick(-3.95, FL + 5, -12.55, 2.6, .5, '#1E2226', { h: 2.2, studs: false });
   L.print(-3.9, FL + 5.08, -12.04, 2.5, .8, (g, W, H) => {
     g.fillStyle = '#1E2226'; g.fillRect(0, 0, W, H); g.fillStyle = ORANGE; g.fillRect(0, H * .84, W, H * .16);
-    g.fillStyle = '#fff'; g.textAlign = 'center'; g.textBaseline = 'middle'; fitText(g, 'Your team?', W / 2, H * .44, W * .9, H * .62, 800);
+    g.fillStyle = '#fff'; g.textAlign = 'center'; g.textBaseline = 'middle'; fitText(g, 'Say hello', W / 2, H * .44, W * .9, H * .62, 800);
   }, { face: 's', px: 160 });
   // mug, notebook, plant on the desk
   L.round(-3.7, FL + 5, -13.9, ORANGE, { h: 2, studs: false });
@@ -310,7 +310,7 @@ export async function build(ctx) {
   };
   fitBeat2(); addEventListener('resize', fitBeat2);
   const beats = [
-    { cam: B1, title: { kicker: 'Next stop', big: 'Your team?', small: '' }, mood: 'golden', hold: 8 },
+    { cam: B1, title: { kicker: 'The end, for now', big: "That's me, so far.", small: 'Thanks for watching.' }, mood: 'golden', hold: 8 },
     { cam: B2, title: { big: '', small: '', cta: true }, mood: 'golden', hold: 30 },
   ];
 

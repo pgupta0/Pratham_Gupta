@@ -2,6 +2,8 @@
    a lifted arc like a drone; at a beat it breathes (slow push-in and drift). Input: scroll/wheel,
    swipe, arrow keys/space, the progress rail, or autoplay. Shows the title card for each beat. */
 import * as THREE from 'three';
+import { OPENING, chapterById } from './story.js';
+import { Narrator } from './narrator.js';
 
 const V = (a, out = new THREE.Vector3()) => out.set(a[0], a[1], a[2]);
 const _a = new THREE.Vector3(), _b = new THREE.Vector3(), _c = new THREE.Vector3(), _d = new THREE.Vector3(), _e = new THREE.Vector3(), UP = new THREE.Vector3(0, 1, 0);
@@ -15,8 +17,10 @@ export class Director {
     this.R = R; this.sfx = sfx; this.scenes = scenes; this.content = content;
     this.reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
     // the beat list: an aerial opening, then every scene's beats in story order
-    this.beats = [{ scene: null, i: 0, cam: { pos: [26, 175, 215], look: [0, 0, 6], fov: 34, aperture: .0002 }, title: { kicker: 'Pratham Gupta · MBA 2027', big: 'I find the friction.', small: 'Then I fix it.', opening: true } }];
-    for (const id of order) (scenes[id].beats || []).forEach((bt, i) => this.beats.push(Object.assign({ scene: id, i }, bt)));
+    this.beats = [{ scene: null, i: 0, key: 'opening', say: OPENING, cam: { pos: [26, 175, 215], look: [0, 0, 6], fov: 34, aperture: .0002 }, title: { kicker: 'Pratham Gupta', big: "Hi, I'm Pratham.", small: 'My story so far, built brick by brick.', opening: true } }];
+    // every shot gets its line of the story (story.js); a scene with more shots than lines stays quiet on the extras
+    for (const id of order) { const ch = chapterById(id); (scenes[id].beats || []).forEach((bt, i) => this.beats.push(Object.assign({ scene: id, i, key: `${id}-${i}`, say: ch && ch.lines[i] }, bt))); }
+    this.narr = new Narrator(sfx);
     this.cur = 0; this.from = 0; this.to = 0; this.k = 1; this.dur = 1; this.since = 0; this.autoplay = false;
     this.hold = 7.5; this.idle = 0; this.cam = R.camera; this._st = {}; this._cta = false;
     this.pos = new THREE.Vector3(), this.look = new THREE.Vector3();
@@ -62,13 +66,40 @@ export class Director {
     const a = V(this.beats[this.from].cam.pos, _a), b = V(this.beats[n].cam.pos, _b);
     this.dur = Math.max(1.5, Math.min(3.4, 1.2 + a.distanceTo(b) / 90));
     this.since = 0; this.idle = 0; this._fired = false;
-    this.sfx.play('whoosh');
+    this.sfx.play('whoosh'); this.narr.stop(); this._sub(null);
+    // entering a new chapter: a chapter card plays over the flight
+    const B = this.beats[n], A = this.beats[this.from];
+    if (B.scene && B.scene !== A.scene) this._chapter(B.scene); else this._chapter(null);
     this._title(n);
   }
   next(user = true) { if (this.to < this.beats.length - 1) this.go(this.to + 1, user); else if (!user) { this.autoplay = false; this._syncPlay(); } }
   prev() { this.go(this.to - 1); }
   jump(id, beat = 0) { const n = this.beats.findIndex(b => b.scene === id && b.i === beat); if (n >= 0) { this.from = this.to = n; this.k = 1; this.since = 0; this._title(n, true); this._fire(); } }
-  _fire() { const bt = this.beats[this.to]; const sc = bt.scene && this.scenes[bt.scene]; if (sc && sc.onBeat) try { sc.onBeat(bt.i); } catch (e) { console.warn(e); } this._fired = true; }
+  _fire() {
+    const bt = this.beats[this.to]; const sc = bt.scene && this.scenes[bt.scene]; if (sc && sc.onBeat) try { sc.onBeat(bt.i); } catch (e) { console.warn(e); } this._fired = true;
+    this._chapter(null);
+    if (bt.say && this.started) { this._sub(bt.say); this.narr.say(bt.say, bt.key); }
+  }
+  // begin: called when the visitor presses play (speech needs a user gesture); says the current shot's line
+  begin() { this.started = true; const bt = this.beats[this.to]; if (this.k >= 1 && bt.say) { this.since = 0; this._sub(bt.say); this.narr.say(bt.say, bt.key); } }
+  _sub(text) {
+    const el = $('#sub'); if (!el) return;
+    clearTimeout(this._subT);
+    if (!text) { el.classList.remove('in'); return; }
+    el.classList.remove('in');
+    this._subT = setTimeout(() => { el.textContent = text; el.classList.add('in'); }, 250);
+  }
+  _chapter(id) {
+    const el = $('#chapcard'); if (!el) return;
+    document.body.classList.toggle('inchap', !!id);
+    if (!id) { el.classList.remove('in'); return; }
+    const ci = this.chapters ? this.chapters.findIndex(c => c.id === id) : -1, ch = chapterById(id), pl = this.content.placeById(id);
+    el.style.setProperty('--c', pl ? pl.color : '#FF6A2B');
+    el.querySelector('.cn').textContent = 'Chapter ' + String(ci + 1).padStart(2, '0');
+    el.querySelector('.ct').textContent = ch ? ch.title : (pl ? pl.name : '');
+    el.querySelector('.cw').textContent = ch ? ch.when : '';
+    el.classList.add('in');
+  }
   update(dt, t) {
     const B = this.beats[this.to];
     if (this.k < 1) {
@@ -84,10 +115,12 @@ export class Director {
     } else {
       if (!this._fired) this._fire();
       this.since += dt; this._place(B, this.since);
-      if (this.autoplay && this.since > (B.hold || this.hold)) this.next(false);
+      // hold until the shot's own time has passed and its line has been said
+      if (this.autoplay && this.since > (B.hold || this.hold) && this.narr.idle()) this.next(false);
     }
     this.cam.position.copy(this.pos); this.cam.lookAt(this.look); this.cam.updateProjectionMatrix();
     if (this.k < 1) this.R.mood(this.beats[this.from].mood || 'day', B.mood || 'day', ease(this.k)); else this.R.mood(B.mood || 'day');
+    this.sfx.night(this.R.night);
     this.R.focus(this.pos.distanceTo(this.look), (B.cam.aperture ?? .001) * (this.k < 1 ? .3 : 1));
     // aerial shots see the whole town; street shots stop at ~560 units so far blocks aren't drawn
     { const fa = this.beats[this.from].scene ? 560 : 1150, fb = B.scene ? 560 : 1150, e = this.k < 1 ? ease(this.k) : 1; this.R.range(fa + (fb - fa) * e); }
@@ -102,7 +135,7 @@ export class Director {
     this.beats.forEach((bt, n) => { if (bt.scene && !this.chapters.find(c => c.id === bt.scene)) this.chapters.push({ id: bt.scene, n, place: this.content.placeById(bt.scene) }); });
     const list = $('#chaplist'), menu = $('#chapmenu');
     if (list) {
-      list.innerHTML = this.chapters.map((c, i) => `<li><button type="button" data-n="${c.n}" style="--c:${c.place ? c.place.color : '#FF6A2B'}"><span class="n">${String(i + 1).padStart(2, '0')}</span><span class="t">${c.place ? c.place.name : c.id}</span><span class="y">${c.place ? (c.place.kicker || '') : ''}</span></button></li>`).join('');
+      list.innerHTML = this.chapters.map((c, i) => `<li><button type="button" data-n="${c.n}" style="--c:${c.place ? c.place.color : '#FF6A2B'}"><span class="n">${String(i + 1).padStart(2, '0')}</span><span class="t">${(chapterById(c.id) || {}).title || (c.place ? c.place.name : c.id)}</span><span class="y">${(chapterById(c.id) || {}).when || ''}</span></button></li>`).join('');
       list.addEventListener('click', e => { const b = e.target.closest('button[data-n]'); if (b) { this._menu(false); this.go(+b.dataset.n); } });
     }
     $('#chapters') && $('#chapters').addEventListener('click', () => this._menu(true));
@@ -139,7 +172,7 @@ export class Director {
     const ci = this.chapters ? this.chapters.findIndex(c => c.id === bt.scene) : -1, hud = $('.hud');
     if (hud) hud.style.setProperty('--c', col);
     if ($('#chapn')) $('#chapn').textContent = ci >= 0 ? String(ci + 1).padStart(2, '0') : '';
-    if ($('#chapt')) $('#chapt').textContent = pl ? pl.name : 'Pratham Gupta';
+    if ($('#chapt')) $('#chapt').textContent = bt.scene ? ((chapterById(bt.scene) || {}).title || (pl && pl.name)) : 'Pratham Gupta';
     if ($('#progbar')) $('#progbar').style.width = (n / Math.max(1, this.beats.length - 1) * 100).toFixed(2) + '%';
     if (n > 0) document.body.classList.add('moved');
     if (!card) return;

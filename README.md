@@ -1,9 +1,10 @@
-# Pratham Gupta: the brick film
+# Pratham Gupta: my story so far
 
-Personal portfolio as a short animated film built from modelled toy bricks. The camera flies
-through a little brick city; each block is a chapter of Pratham's career and plays its own scene.
-Visitors press Play and watch, or scroll, swipe or use the arrow keys to move between shots.
-A **Details** button shows the same story as plain text (for recruiters and screen readers).
+A personal introduction told as a short, narrated brick film. The loading screen builds Pratham's
+portrait out of bricks; then the camera flies through a little brick city where each block is a
+chapter of his life, played as small moments with narration, subtitles and a soft soundscape.
+Visitors press Play and watch, or scroll, swipe, click or use the arrow keys; a Chapters menu jumps
+anywhere. **Details** shows the same story as plain text.
 
 **Live:** https://prathamgupta.vercel.app
 
@@ -15,7 +16,10 @@ the jsDelivr CDN. Hosted on Vercel; every push to `main` redeploys.
 | Path | What it is |
 |---|---|
 | `index.html` | The page: loader, top bar, title card, scene rail, contact card, text view |
+| `world/story.js` | **The chapters and the narration.** One line per shot; spoken and shown as subtitles |
 | `world/content.js` | **All facts and numbers.** The scenes and the text view read from here |
+| `world/narrator.js` | Speaks the lines (your recordings if present, otherwise the browser's voice) |
+| `world/mosaic.js` | The brick portrait on the loading screen |
 | `world/main.js` | Boot, quality tiers (phone vs desktop), render loop |
 | `world/director.js` | The camera: the list of shots, flights between them, autoplay, input |
 | `world/render.js` | Renderer, lighting, sky (HDRI), depth of field and colour grade |
@@ -24,13 +28,19 @@ the jsDelivr CDN. Hosted on Vercel; every push to `main` redeploys.
 | `world/town.js` | Streets, traffic, the outer city, sea and sky life |
 | `world/scenes/*.js` | One file per chapter: `dtu`, `htl` bus depot, `lss` Six Sigma, `bb` store, `bitsom`, `lead`, `ailab` products, `curious`, `team` contact |
 | `world/details.js` | The text version of the story |
-| `world/sfx.js` | Sound effects (generated, no audio files) |
+| `world/sfx.js` | Sound effects and the soundscape: pad, birds by day, crickets at night (generated, no audio files) |
 | `world/film.css` | Overlay styles |
 | `world/assets/hdri-day.exr` | Sky lighting (CC0, see the licence file beside it) |
 | `images/` | Portrait, product previews; optional photos in `images/curious/` |
 | `transit-one-app.html`, `crave-command-center.html`, `chhatri.html` | Product pages linked from the AI Lab scene |
 
 ## Common edits
+
+- **Change the story:** edit the lines in `world/story.js`. Each chapter has one line per shot, in order.
+- **Narrate in your own voice:** record each line as an mp3, save it in `world/assets/voice/` named
+  `opening.mp3`, `dtu-0.mp3`, `dtu-1.mp3` … (chapter id and shot number from 0), and list the file names
+  in `VOICE_FILES` at the top of `world/story.js`. Recorded lines replace the browser voice; the rest
+  stay on the browser voice.
 
 - **Change a number or sentence:** edit `world/content.js`. Title cards for each shot are in the
   `beats` list near the end of each `world/scenes/<id>.js`.

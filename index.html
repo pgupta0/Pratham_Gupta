@@ -3,15 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Pratham Gupta · the brick film</title>
-<meta name="description" content="Pratham Gupta, MBA 2027 at BITSoM: strategy, marketing and operations. A short animated brick film of his career: a bus depot that runs on time, a store that stopped leaking, and the products he builds.">
+<title>Pratham Gupta · my story so far</title>
+<meta name="description" content="Hi, I'm Pratham Gupta. My story so far, told as a little brick film: college in Delhi, a bus depot that learned to run on time, an MBA in Mumbai, a summer on a warehouse floor, and the things I build now.">
 <meta name="author" content="Pratham Gupta">
 <link rel="canonical" href="https://prathamgupta.vercel.app/">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <meta name="theme-color" content="#0b0c0e">
 <meta property="og:type" content="website">
-<meta property="og:title" content="Pratham Gupta · the brick film">
-<meta property="og:description" content="I find the friction. Then I fix it.">
+<meta property="og:title" content="Pratham Gupta · my story so far">
+<meta property="og:description" content="My story so far, built brick by brick.">
 <meta property="og:image" content="https://prathamgupta.vercel.app/og-image.png">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -36,10 +36,12 @@
   <nav class="tools" aria-label="Film">
     <button class="tb" id="sound" type="button" aria-pressed="true" aria-label="Sound"><i data-lucide="volume-2" class="ic s-on"></i><i data-lucide="volume-x" class="ic s-off" style="display:none"></i></button>
     <button class="tb" id="details" type="button" aria-label="Details"><i data-lucide="text" class="ic"></i><span class="lbl">Details</span></button>
-    <button class="tb solid" id="contact" type="button"><i data-lucide="send" class="ic"></i><span class="lbl">Contact</span></button>
+    <button class="tb solid" id="contact" type="button"><i data-lucide="send" class="ic"></i><span class="lbl">Say hello</span></button>
   </nav>
 </header>
 
+<div class="chapcard" id="chapcard" aria-hidden="true"><span class="cn"></span><span class="ct"></span><span class="cw"></span></div>
+<p class="sub" id="sub" aria-hidden="true"></p>
 <div class="title" id="title" aria-hidden="true"><span class="k"></span><span class="b"></span><span class="s"></span></div>
 
 <div class="hud">
@@ -62,8 +64,8 @@
 </div>
 
 <aside class="cta-card" aria-label="Contact">
-  <h2>Your team?</h2>
-  <p>Bring the messy problem. I'll find the friction. Email is fastest.</p>
+  <h2>Say hello.</h2>
+  <p>Thanks for watching my story. If something here made you curious, or you just want to say hi, I'd love to hear from you.</p>
   <div class="links">
     <a class="btn" href="mailto:prathamg329@gmail.com"><i data-lucide="mail" class="ic"></i>prathamg329@gmail.com</a>
     <a class="btn ghost" href="https://www.linkedin.com/in/pgupta05" target="_blank" rel="noopener"><i data-lucide="linkedin" class="ic"></i>LinkedIn</a>
@@ -80,15 +82,24 @@
 </div>
 
 <div class="loader" id="loader">
-  <div class="box">
-    <div class="eyebrow">Pratham Gupta · MBA 2027</div>
-    <div class="lt" role="heading" aria-level="2">Built brick by brick.</div>
-    <p>A six-minute film of my career so far. Sit back, or scroll to move through it.</p>
-    <div class="bar" aria-hidden="true"><i id="lbar"></i></div>
-    <div class="stage" id="lstage" aria-live="polite">Loading</div>
-    <button class="enter" id="enter" type="button" disabled><i data-lucide="play" class="ic"></i>Play the film</button>
-    <div class="hint">Sound on · scroll, swipe or use the arrow keys</div>
-    <div class="alt">In a hurry? <button type="button" id="lquick">Read it as text</button></div>
+  <div class="lgrid">
+    <figure class="me">
+      <canvas id="mosaic" aria-label="A portrait of Pratham, built out of toy bricks" role="img"></canvas>
+      <figcaption><span id="bricks">0</span> bricks · <span class="poke">give it a poke</span></figcaption>
+    </figure>
+    <div class="box">
+      <div class="eyebrow">Pratham Gupta · MBA 2027, BITSoM</div>
+      <div class="lt" role="heading" aria-level="2">Hi, I'm Pratham.</div>
+      <p>This is my story so far, told as a little brick film. Nine chapters, about seven minutes, narrated.</p>
+      <ol class="chips" id="lchaps" aria-label="Chapters"></ol>
+      <div class="stage" aria-live="polite"><span class="bar" aria-hidden="true"><i id="lbar"></i></span><span id="lstage">Laying the first bricks</span></div>
+      <div class="go">
+        <button class="enter" id="enter" type="button" disabled><i data-lucide="headphones" class="ic"></i>Play my story</button>
+        <button class="enter ghost" id="quiet" type="button" disabled><i data-lucide="volume-x" class="ic"></i>Play without sound</button>
+      </div>
+      <div class="hint">Scroll, swipe or click to move along · subtitles are always on</div>
+      <div class="alt">Rather read? <button type="button" id="lquick">Read it as text</button></div>
+    </div>
   </div>
 </div>
 
@@ -96,6 +107,8 @@
 
 <script type="module">
 import { sfx } from './world/sfx.js';
+import { brickPortrait } from './world/mosaic.js';
+import { CHAPTERS } from './world/story.js';
 const $ = s => document.querySelector(s);
 const loader = $('#loader'), list = $('#listview'), lclose = $('#lclose');
 // while the loader or the text view is up, everything behind it is inert
@@ -108,7 +121,14 @@ const fail = () => { if (!failed) { failed = true; dispatchEvent(new CustomEvent
 let watchdog = setTimeout(fail, 30000);
 addEventListener('film:progress', () => { clearTimeout(watchdog); watchdog = setTimeout(fail, 60000); });
 addEventListener('film:ready', () => clearTimeout(watchdog));
-addEventListener('film:progress', e => { $('#lbar').style.width = Math.round(e.detail.p * 100) + '%'; if (e.detail.label) $('#lstage').textContent = e.detail.label; });
+// the brick portrait builds itself as the film loads
+const mosaic = brickPortrait($('#mosaic'), 'images/pratham.webp', { onSnap: () => {} });
+let audioOn = false;
+$('#mosaic').addEventListener('poke', () => { if (!audioOn) { sfx.unlock(); audioOn = true; } sfx.play('snap'); setTimeout(() => sfx.play('snap'), 380); setTimeout(() => sfx.play('click'), 620); });
+(function count() { const el = $('#bricks'); if (el) el.textContent = mosaic.placed; if (!loader.classList.contains('out')) requestAnimationFrame(count); })();
+$('#lchaps').innerHTML = CHAPTERS.map((c, i) => `<li><span>${String(i + 1).padStart(2, '0')}</span>${c.title}</li>`).join('');
+mosaic.progress(.04);
+addEventListener('film:progress', e => { mosaic.progress(e.detail.p); $('#lbar').style.width = Math.round(e.detail.p * 100) + '%'; if (e.detail.label) $('#lstage').textContent = e.detail.label; });
 // details (text version)
 let opener = null;
 async function openList(note) {
@@ -136,17 +156,23 @@ let wantCta = false;
 $('#contact').addEventListener('click', () => { const d = window.__film && window.__film.director; if (d) { wantCta = true; d.go(d.beats.length - 1); } });
 addEventListener('film:cta', () => { $('#live').textContent = 'Contact: email prathamg329@gmail.com, LinkedIn, or phone.'; if (wantCta) { wantCta = false; const a = $('.cta-card a'); a && a.focus({ preventScroll: true }); } });
 const snd = $('#sound');
-snd.addEventListener('click', () => { sfx.muted = !sfx.muted; snd.setAttribute('aria-pressed', String(!sfx.muted)); snd.querySelector('.s-on').style.display = sfx.muted ? 'none' : ''; snd.querySelector('.s-off').style.display = sfx.muted ? '' : 'none'; });
+const setSound = on => {
+  sfx.muted = !on; snd.setAttribute('aria-pressed', String(on)); snd.querySelector('.s-on').style.display = on ? '' : 'none'; snd.querySelector('.s-off').style.display = on ? 'none' : '';
+  const d = window.__film && window.__film.director; if (d) { d.narr.on = on; if (!on) d.narr.stop(); else if (d.started) d.begin(); }
+};
+snd.addEventListener('click', () => setSound(sfx.muted));
 addEventListener('film:fail', () => { failed = true; clearTimeout(watchdog); loader.classList.add('out'); lclose.hidden = true; openList(true); });
-addEventListener('film:ready', () => { if (failed) return; $('#lstage').textContent = 'Ready'; loader.classList.add('ready'); $('#enter').disabled = false; setTimeout(() => { if (!document.body.classList.contains('modal')) $('#enter').focus({ preventScroll: true }); }, 50); if (/[?&]shot\b/.test(location.search)) go(); });
-function go() {
+addEventListener('film:ready', () => { if (failed) return; mosaic.done(); $('#lstage').textContent = 'Ready when you are'; loader.classList.add('ready'); $('#enter').disabled = false; $('#quiet').disabled = false; setTimeout(() => { if (!document.body.classList.contains('modal')) $('#enter').focus({ preventScroll: true }); }, 50); if (/[?&]shot\b/.test(location.search)) go(false); });
+function go(withSound = true) {
   const d = window.__film && window.__film.director; if (!d) return;
   loader.classList.add('out'); document.body.classList.add('playing'); if (!document.body.classList.contains('modal')) setInert(false);
-  sfx.unlock(); sfx.ambience(true);
+  setTimeout(() => mosaic.stop(), 1200);
+  sfx.unlock(); setSound(withSound); sfx.ambience(true); d.begin();
   if (!d.reduced && !/[?&](scene|shot|still)\b/.test(location.search)) { d.autoplay = true; d.since = Math.max(0, d.since - 3); d._syncPlay(); }
   $('#film').focus({ preventScroll: true });
 }
-$('#enter').addEventListener('click', go);
+$('#enter').addEventListener('click', () => go(true));
+$('#quiet').addEventListener('click', () => go(false));
 if (window.lucide) lucide.createIcons(); else addEventListener('load', () => window.lucide && lucide.createIcons());
 </script>
 <script type="module">import('./world/main.js').catch(e => { console.error(e); dispatchEvent(new CustomEvent('film:fail', { detail: e })); });</script>

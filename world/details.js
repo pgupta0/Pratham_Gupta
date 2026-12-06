@@ -1,5 +1,6 @@
-/* details.js: the plain-text version of the story (for recruiters, screen readers and no-WebGL). */
+/* details.js: the plain-text version of the story (for screen readers, no-WebGL, and anyone who'd rather read). */
 import { PLACES, PRODUCTS, PERSON } from './content.js';
+import { CHAPTERS, OPENING } from './story.js';
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 /* ---------- panel content ---------- */
 export function spotHTML(place, spot, { inList = false } = {}) {
@@ -36,12 +37,14 @@ export function spotHTML(place, spot, { inList = false } = {}) {
 }
 
 export function listHTML() {
-  let h = `<section><div class="pk" style="--c:#FF6A2B">${esc(PERSON.status)} · MBA 2027, BITSoM</div><h2 style="margin-top:8px;font-size:30px;font-weight:800;letter-spacing:-.04em">${esc(PERSON.line)}</h2><p class="lead">${esc(PERSON.sub)}</p>
-    <div class="links"><a class="btn" href="mailto:${PERSON.email}">${PERSON.email}</a><a class="btn ghost" href="${PERSON.linkedin}" target="_blank" rel="noopener">LinkedIn</a></div></section>`;
-  for (const place of PLACES) {
-    if (place.id === 'plaza') continue;
-    for (const spot of place.spots) h += `<section class="panel-like" style="--c:${place.color}">${spotHTML(place, spot, { inList: true })}</section>`;
-  }
+  // the same story as the film: an introduction, then each chapter's story followed by its details
+  let h = `<section class="intro"><img class="me" src="${esc(PERSON.portrait)}" alt="Pratham Gupta" onerror="this.remove()"><div><div class="pk" style="--c:#FF6A2B">MBA 2027 · BITS School of Management</div><h2 style="margin-top:8px;font-size:30px;font-weight:800;letter-spacing:-.04em">Hi, I'm Pratham.</h2><p class="lead">${esc(OPENING.replace("Hi, I'm Pratham. ", '').replace('This little city', 'The film')).replace('Let me show you around.', 'Here it is as text.')}</p>
+    <div class="links"><a class="btn" href="mailto:${PERSON.email}">${PERSON.email}</a><a class="btn ghost" href="${PERSON.linkedin}" target="_blank" rel="noopener">LinkedIn</a></div></div></section>`;
+  CHAPTERS.forEach((ch, n) => {
+    const place = PLACES.find(p => p.id === ch.id); if (!place) return;
+    h += `<section class="chapter" style="--c:${place.color}"><div class="pk">Chapter ${String(n + 1).padStart(2, '0')} · ${esc(ch.when)}</div><h2 class="chtitle">${esc(ch.title)}</h2><p class="story">${ch.lines.map(esc).join(' ')}</p></section>`;
+    for (const spot of place.spots) if (!spot.contact) h += `<section class="panel-like" style="--c:${place.color}">${spotHTML(place, spot, { inList: true })}</section>`;
+    if (ch.id === 'team') h += `<section class="panel-like" style="--c:${place.color}">${spotHTML(place, place.spots[0], { inList: true })}</section>`;
+  });
   return h;
 }
-
