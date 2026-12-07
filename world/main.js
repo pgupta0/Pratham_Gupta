@@ -83,7 +83,7 @@ async function start() {
   // level of detail: studs are tiny, so only draw them near the camera (they're most of the triangles)
   const sg = studGeometry(), studMeshes = [];
   scene.traverse(o => { if (o.isInstancedMesh && o.geometry === sg) { if (!o.boundingSphere) o.computeBoundingSphere(); o.castShadow = false; studMeshes.push(o); } });
-  let STUD_FAR = low ? 60 : 90; const wp = new THREE.Vector3();
+  let STUD_FAR = low ? 42 : 66; const wp = new THREE.Vector3();
   const studLOD = () => { for (const m of studMeshes) { wp.copy(m.boundingSphere.center).applyMatrix4(m.matrixWorld); m.visible = camera.position.distanceTo(wp) - m.boundingSphere.radius < STUD_FAR; } };
   const director = new Director({ R, scenes, order: ids, content, sfx, crowd, quality });
   // warm up: compile shaders with one render before showing anything
@@ -101,7 +101,7 @@ async function start() {
     ms[mi++] = raw; if (mi < ms.length) return; mi = 0;
     const med = Float32Array.from(ms).sort()[ms.length >> 1];
     if (med > 40) R.degrade();                           // far too slow: skip a step
-    if (med > 22 && R.degrade()) { if (R.level >= 2) STUD_FAR = low ? 45 : 65; console.info('[film] quality level', R.level, 'median ms', med.toFixed(1)); }
+    if (med > 21 && R.degrade()) { if (R.level >= 2) STUD_FAR = low ? 32 : 48; console.info('[film] quality level', R.level, 'median ms', med.toFixed(1)); }
   };
   const live = Object.values(scenes);
   function frame(now) {

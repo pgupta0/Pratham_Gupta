@@ -11,6 +11,7 @@ const ease = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
 const $ = s => document.querySelector(s);
 // scenes that frame their own portrait shots; every other beat gets a wider lens on tall screens
 const SELF_PORTRAIT = new Set(['ailab', 'team']);
+const WIDE = 1.3;
 
 export class Director {
   constructor({ R, scenes, order, content, sfx, quality }) {
@@ -45,7 +46,9 @@ export class Director {
     return p.sub(l).multiplyScalar(k).add(l);
   }
   _fov(bt) {
-    const f = bt.cam.fov || 30, a = this.cam.aspect;
+    // every scene shot gets a wider lens than it was composed with, so the framing breathes
+    let f = bt.cam.fov || 30; if (bt.scene) f = Math.min(56, f * WIDE);
+    const a = this.cam.aspect;
     if (a >= .95 || SELF_PORTRAIT.has(bt.scene)) return f;
     const k = Math.min(1.45, Math.pow(.95 / a, .5));
     return Math.min(62, 2 * Math.atan(Math.tan(f * Math.PI / 360) * k) * 180 / Math.PI);
@@ -123,7 +126,7 @@ export class Director {
     this.sfx.night(this.R.night);
     this.R.focus(this.pos.distanceTo(this.look), (B.cam.aperture ?? .001) * (this.k < 1 ? .3 : 1));
     // aerial shots see the whole town; street shots stop at ~560 units so far blocks aren't drawn
-    { const fa = this.beats[this.from].scene ? 560 : 1150, fb = B.scene ? 560 : 1150, e = this.k < 1 ? ease(this.k) : 1; this.R.range(fa + (fb - fa) * e); }
+    { const fa = this.beats[this.from].scene ? 400 : 1150, fb = B.scene ? 400 : 1150, e = this.k < 1 ? ease(this.k) : 1; this.R.range(fa + (fb - fa) * e); }
     this.R.aim(this.look.x, this.look.z);
     const cta = !!(this.k >= 1 && B.title && B.title.cta);
     if (cta !== this._cta) { this._cta = cta; document.body.classList.toggle('cta', cta); if (cta) dispatchEvent(new CustomEvent('film:cta')); }

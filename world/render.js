@@ -80,7 +80,7 @@ export async function createRenderer({ canvas, quality }) {
 
   const sun = new THREE.DirectionalLight('#ffe9cc', 3.2);
   sun.castShadow = true;
-  const SH = hi ? 2048 : 1024, EXT = hi ? 64 : 52;
+  const SH = hi ? 2048 : 1024, EXT = hi ? 54 : 46;
   sun.shadow.mapSize.set(SH, SH);
   Object.assign(sun.shadow.camera, { left: -EXT, right: EXT, top: EXT, bottom: -EXT, near: 10, far: 500 });
   sun.shadow.bias = -.00025; sun.shadow.normalBias = .02; sun.shadow.radius = hi ? 2.5 : 1;
@@ -117,7 +117,7 @@ export async function createRenderer({ canvas, quality }) {
   });
   // shadows: static scenery dominates, so the shadow map can refresh less often when the GPU is busy
   renderer.shadowMap.autoUpdate = false;
-  let shadowEvery = 1, frame = 0, level = 0;
+  let shadowEvery = 2, frame = 0, level = 0;   // shadows refresh every other frame: the town is mostly still
   // time of day. Each shot can ask for a mood; the director blends between them during flights.
   const MOODS = {
     day:     { sun: '#ffe9cc', si: 3.2, el: .62, az: 0,   env: .85, bg: .9,  fog: '#cfe3ee', fill: .35, exp: 1.0,  warm: .04, bloom: .22, night: 0 },
@@ -152,14 +152,15 @@ export async function createRenderer({ canvas, quality }) {
     // focus distance in world units (camera to subject); aperture: bigger = more macro blur
     focus(dist, aperture) { if (!dof) return; dof.uniforms.focus.value = dist; if (aperture !== undefined) dof.uniforms.aperture.value = aperture; },
     // how far the camera sees (wide for the aerial, shorter in the streets so far blocks are skipped)
-    range(far) { if (Math.abs(camera.far - far) < 1) return; camera.far = far; scene.fog.far = far * .97; scene.fog.near = Math.min(260, far * .38); camera.updateProjectionMatrix(); },
+    range(far) { if (Math.abs(camera.far - far) < 1) return; camera.far = far; scene.fog.far = far * .97; scene.fog.near = Math.min(260, far * .42); camera.updateProjectionMatrix(); },
     // step quality down when frames are slow: 1 = sharper-but-cheaper resolution, no bloom; 2 = no depth of field,
     // shadows every other frame; 3 = lower resolution, shadows every third frame
     degrade() {
       if (level >= 3) return false; level++;
-      if (level === 1) { renderer.setPixelRatio(Math.min(DPR, 1)); if (bloom) bloom.enabled = false; }
-      if (level === 2) { if (dof) dof.enabled = false; shadowEvery = 2; }
-      if (level === 3) { renderer.setPixelRatio(Math.min(DPR, .75)); shadowEvery = 3; }
+      const msaa = n => { if (!composer) return; for (const t of [composer.renderTarget1, composer.renderTarget2]) if (t.samples !== n) { t.samples = n; t.dispose(); } };
+      if (level === 1) { renderer.setPixelRatio(Math.min(DPR, 1)); if (bloom) bloom.enabled = false; msaa(hi ? 2 : 0); }
+      if (level === 2) { if (dof) dof.enabled = false; shadowEvery = 3; }
+      if (level === 3) { renderer.setPixelRatio(Math.min(DPR, .75)); shadowEvery = 4; msaa(0); }
       renderer.setSize(innerWidth, innerHeight, false); if (composer) { composer.setPixelRatio(renderer.getPixelRatio()); composer.setSize(innerWidth, innerHeight); }
       return true;
     },
@@ -170,5 +171,11 @@ export async function createRenderer({ canvas, quality }) {
       composer ? composer.render() : renderer.render(scene, camera);
     },
   };
+  // integrated and mobile graphics chips start one step down instead of waiting for the governor
+  try {
+    const gl = renderer.getContext(), ext = gl.getExtension('WEBGL_debug_renderer_info');
+    R.gpu = ext ? String(gl.getParameter(ext.UNMASKED_RENDERER_WEBGL)) : '';
+    if (/Intel|UHD|Iris|HD Graphics|Mali|Adreno|PowerVR|Vega \d+ Graphics|Radeon\(TM\) Graphics|llvmpipe/i.test(R.gpu)) R.degrade();
+  } catch (e) {}
   return R;
 }
