@@ -106,9 +106,9 @@ body.cta .cta-card{opacity:1;visibility:visible;transform:translateY(-50%)}
 /* loader: the brick portrait on the left, hello and the chapters on the right */
 .loader{position:fixed;inset:0;z-index:100;display:grid;place-items:center;padding:clamp(18px,4vw,48px);color:#fff;background:radial-gradient(90% 80% at 30% 30%,#2b3a49 0%,#14181d 58%,#0b0c0e 100%);transition:opacity 1s ease,visibility 1s;overflow:auto}
 .loader.out{opacity:0;visibility:hidden}
-.lgrid{display:grid;grid-template-columns:minmax(220px,360px) minmax(280px,520px);gap:clamp(28px,5vw,72px);align-items:center;width:min(980px,100%)}
+.lgrid{display:grid;grid-template-columns:minmax(240px,400px) minmax(280px,520px);gap:clamp(28px,5vw,72px);align-items:center;width:min(980px,100%)}
 .loader .me{margin:0;display:flex;flex-direction:column;align-items:center}
-#mosaic{width:100%;max-width:360px;display:block;cursor:pointer;touch-action:manipulation;filter:drop-shadow(0 30px 40px #0008)}
+#mosaic{width:100%;max-width:400px;display:block;cursor:pointer;touch-action:manipulation;filter:drop-shadow(0 30px 40px #0008)}
 .loader figcaption{margin-top:14px;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:#9aa4b0;font-variant-numeric:tabular-nums}
 .loader figcaption .poke{color:#FFB27A}
 .loader .box{text-align:left}
@@ -132,7 +132,7 @@ body.cta .cta-card{opacity:1;visibility:visible;transform:translateY(-50%)}
 .loader .alt button{text-decoration:underline;text-underline-offset:3px;min-height:40px;padding:0 6px}
 @media(max-width:760px){
   .lgrid{grid-template-columns:1fr;gap:18px;justify-items:center}
-  #mosaic{max-width:min(210px,46vw)}
+  #mosaic{max-width:min(250px,60vw)}
   .loader .box{text-align:center}.loader p{margin-inline:auto}.loader .chips,.loader .go,.loader .stage{justify-content:center}.loader .hint{text-align:center}
   .loader .chips li:nth-child(n+6){display:none}
 }

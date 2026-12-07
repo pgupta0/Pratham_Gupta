@@ -1,6 +1,6 @@
 /* details.js: the plain-text version of the story (for screen readers, no-WebGL, and anyone who'd rather read). */
 import { PLACES, PRODUCTS, PERSON } from './content.js';
-import { CHAPTERS, OPENING } from './story.js';
+import { CHAPTERS } from './story.js';
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 /* ---------- panel content ---------- */
 export function spotHTML(place, spot, { inList = false } = {}) {
@@ -38,7 +38,7 @@ export function spotHTML(place, spot, { inList = false } = {}) {
 
 export function listHTML() {
   // the same story as the film: an introduction, then each chapter's story followed by its details
-  let h = `<section class="intro"><img class="me" src="${esc(PERSON.portrait)}" alt="Pratham Gupta" onerror="this.remove()"><div><div class="pk" style="--c:#FF6A2B">MBA 2027 · BITS School of Management</div><h2 style="margin-top:8px;font-size:30px;font-weight:800;letter-spacing:-.04em">Hi, I'm Pratham.</h2><p class="lead">${esc(OPENING.replace("Hi, I'm Pratham. ", '').replace('This little city', 'The film')).replace('Let me show you around.', 'Here it is as text.')}</p>
+  let h = `<section class="intro"><img class="me" src="${esc(PERSON.portrait)}" alt="Pratham Gupta" onerror="this.remove()"><div><div class="pk" style="--c:#FF6A2B">MBA 2027 · BITS School of Management</div><h2 style="margin-top:8px;font-size:30px;font-weight:800;letter-spacing:-.04em">Hi, I'm Pratham.</h2><p class="lead">My story so far, in nine chapters. Here it is as text.</p>
     <div class="links"><a class="btn" href="mailto:${PERSON.email}">${PERSON.email}</a><a class="btn ghost" href="${PERSON.linkedin}" target="_blank" rel="noopener">LinkedIn</a></div></div></section>`;
   CHAPTERS.forEach((ch, n) => {
     const place = PLACES.find(p => p.id === ch.id); if (!place) return;
