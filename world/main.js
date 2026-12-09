@@ -94,8 +94,10 @@ async function start() {
   await R.ready;
   progress(.96, 'Warming up the lights');
   try { await R.renderer.compileAsync(scene, camera); } catch (e) { R.renderer.compile(scene, camera); }
-  // upload every texture (signs, screens, prints) now, so a new scene doesn't stutter when it first appears
-  { const seen = new Set(); scene.traverse(o => { const m = o.material; if (!m) return; for (const mm of (Array.isArray(m) ? m : [m])) for (const k of ['map', 'emissiveMap', 'alphaMap', 'normalMap']) { const t = mm[k]; if (t && !seen.has(t)) { seen.add(t); try { R.renderer.initTexture(t); } catch (e) {} } } }); }
+  // upload every texture (signs, screens, prints) now, so a new scene doesn't stutter when it first appears.
+  // Anisotropic filtering keeps text on signs and screens crisp when seen at an angle.
+  { const seen = new Set(), aniso = Math.min(8, R.renderer.capabilities.getMaxAnisotropy());
+    scene.traverse(o => { const m = o.material; if (!m) return; for (const mm of (Array.isArray(m) ? m : [m])) for (const k of ['map', 'emissiveMap', 'alphaMap', 'normalMap']) { const t = mm[k]; if (t && !seen.has(t)) { seen.add(t); if (t.anisotropy < aniso) { t.anisotropy = aniso; t.needsUpdate = true; } try { R.renderer.initTexture(t); } catch (e) {} } } }); }
   let last = performance.now(), t = 0, frameN = 0;
   // quality governor: if frames are slow, step the look down until the film runs smoothly
   const ms = new Float32Array(40); let mi = 0, warm = 0;

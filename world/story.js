@@ -16,6 +16,7 @@ export const OPENING = "This is Pratham. This little city is built from his stor
 // Each chapter: lines (one per shot, spoken and shown as subtitles), and optionally
 //   shots  - which of the scene's shots play, in this order (default: all of them)
 //   titles - caption overrides for those shots, by position
+//   cams   - camera overrides for those shots, by position ({ pos, look, fov })
 //   link   - [href, label] for a button shown during the chapter
 // film: false keeps a chapter in the text version only (its block still stands in the city).
 export const CHAPTERS = [
@@ -36,6 +37,7 @@ export const CHAPTERS = [
     ] },
   { id: 'bitsom', title: 'Back to class', when: 'BITS School of Management · Mumbai',
     shots: [0, 3, 2, 4],
+    cams: [{ pos: [4, 9, 17], look: [-8, 4.5, -3] }],
     titles: [{}, { big: 'Case comps.', small: 'Top 30 national finalist, Tata Imagination Challenge' }, {}, {}],
     lines: [
       'Two years of buses showed him how a business really runs. In 2025 he went back to class, for an MBA in Mumbai.',
@@ -61,6 +63,7 @@ export const CHAPTERS = [
   { id: 'curious', title: 'Off the clock', when: 'Still curious',
     shots: [0],
     titles: [{ small: 'A good song, new food, new places' }],
+    cams: [{ pos: [9, 12, -26], look: [0, 3, -60], fov: 36 }],
     lines: [
       'And off the clock, he is still curious: a good song, a cuisine he has never tried, a new place to see.',
     ] },

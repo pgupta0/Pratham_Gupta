@@ -176,9 +176,8 @@ export async function createRenderer({ canvas, quality }) {
     const gl = renderer.getContext(), ext = gl.getExtension('WEBGL_debug_renderer_info');
     R.gpu = ext ? String(gl.getParameter(ext.UNMASKED_RENDERER_WEBGL)) : '';
     // only clearly strong GPUs start at full quality; everything else starts one step down
-    const strong = /NVIDIA|GeForce|RTX|Radeon (RX|Pro)|Apple M\d (Pro|Max|Ultra)/i.test(R.gpu);
-    if (!strong) R.degrade();
-    if (/Intel.*(HD|UHD) Graphics [0-9]{3}\b|Mali|Adreno [1-6]|PowerVR|llvmpipe/i.test(R.gpu)) R.degrade();
+    // full quality by default; only weak integrated and mobile chips start a step down (the governor handles the rest)
+    if (/Intel.*(HD|UHD) Graphics|Mali|Adreno [1-6]\d\d\b|PowerVR|llvmpipe/i.test(R.gpu)) R.degrade();
   } catch (e) {}
   return R;
 }

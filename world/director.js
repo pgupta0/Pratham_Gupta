@@ -27,7 +27,8 @@ export class Director {
       shots.forEach((i, n) => {
         const bt = all[i]; if (!bt) return;
         const title = ch && ch.titles && ch.titles[n] ? Object.assign({}, bt.title, ch.titles[n]) : bt.title;
-        this.beats.push(Object.assign({}, bt, { scene: id, i, key: `${id}-${n}`, say: ch && ch.lines[n], title, link: ch && ch.link }));
+        const cam = ch && ch.cams && ch.cams[n] ? Object.assign({}, bt.cam, ch.cams[n]) : bt.cam;
+        this.beats.push(Object.assign({}, bt, { scene: id, i, key: `${id}-${n}`, say: ch && ch.lines[n], title, cam, link: ch && ch.link }));
       });
     }
     this.narr = new Narrator(sfx);
