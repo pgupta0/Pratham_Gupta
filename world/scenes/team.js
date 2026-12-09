@@ -165,7 +165,7 @@ export async function build(ctx) {
   scrBack.position.set(0, .55, -.035); screen.add(scrBack);
   const scrCv = document.createElement('canvas'); scrCv.width = 256; scrCv.height = 164;
   { const g = scrCv.getContext('2d'); g.fillStyle = '#0F1720'; g.fillRect(0, 0, 256, 164); g.fillStyle = ORANGE; g.fillRect(0, 0, 256, 18);
-    g.fillStyle = '#fff'; g.textAlign = 'left'; g.textBaseline = 'middle'; fitText(g, 'Day 1', 14, 44, 200, 26, 800);
+    g.fillStyle = '#fff'; g.textAlign = 'left'; g.textBaseline = 'middle'; fitText(g, 'Hello!', 14, 44, 200, 26, 800);
     const bars = [40, 62, 54, 80, 96]; bars.forEach((h, i) => { g.fillStyle = i === 4 ? '#7CFF8A' : '#4FC3F7'; g.fillRect(18 + i * 30, 150 - h, 20, h); });
     g.fillStyle = '#FFD24D'; g.beginPath(); g.arc(214, 104, 22, 0, 7); g.fill(); g.fillStyle = '#0F1720'; g.font = '800 26px ' + FONT; g.textAlign = 'center'; g.fillText('✓', 214, 106); }
   const scrTex = new THREE.CanvasTexture(scrCv); scrTex.colorSpace = THREE.SRGBColorSpace;

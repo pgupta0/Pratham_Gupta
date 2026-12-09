@@ -32,7 +32,7 @@
 <div class="sr" id="live" aria-live="polite"></div>
 
 <header class="top">
-  <div class="name">Pratham Gupta<span>MBA 2027 · Strategy, marketing &amp; ops</span></div>
+  <div class="name">Pratham Gupta<span>MBA 2027 · BITSoM</span></div>
   <nav class="tools" aria-label="Film">
     <button class="tb" id="sound" type="button" aria-pressed="true" aria-label="Sound"><i data-lucide="volume-2" class="ic s-on"></i><i data-lucide="volume-x" class="ic s-off" style="display:none"></i></button>
     <button class="tb" id="details" type="button" aria-label="Details"><i data-lucide="text" class="ic"></i><span class="lbl">Details</span></button>
@@ -82,17 +82,17 @@
 </div>
 
 <div class="loader" id="loader">
+  <canvas class="lbg" id="lbg" aria-hidden="true"></canvas>
   <div class="lgrid">
     <figure class="me">
-      <canvas id="mosaic" aria-label="A portrait of Pratham, built out of toy bricks" role="img"></canvas>
-      <figcaption><span id="bricks">0</span> bricks · <span class="poke">hover or tap to find the bricks</span></figcaption>
+      <div class="card" id="card"><canvas id="mosaic" aria-label="A portrait of Pratham, built out of toy bricks" role="img"></canvas><i class="glare" aria-hidden="true"></i></div>
+      <figcaption><span id="bricks">0</span> bricks · <span class="poke">hover or tap it</span></figcaption>
     </figure>
     <div class="box">
       <div class="eyebrow">Pratham Gupta · MBA 2027, BITSoM</div>
-      <div class="lt" role="heading" aria-level="2">Hi, I'm Pratham.</div>
-      <p>This is my story so far, told as a little brick film. Nine chapters, about seven minutes, with narration.</p>
-      <ol class="chips" id="lchaps" aria-label="Chapters"></ol>
-      <div class="stage" aria-live="polite"><span class="bar" aria-hidden="true"><i id="lbar"></i></span><span id="lstage">Laying the first bricks</span></div>
+      <div class="lt" role="heading" aria-level="2"><span class="w">Hi,</span> <span class="w">I'm</span> <span class="w">Pratham.</span></div>
+      <p class="rise">This is my story so far, told as a little brick film. Seven chapters, about six minutes, with narration.</p>
+      <div class="stage rise" aria-live="polite"><span class="meter" id="meter" aria-hidden="true"></span><span id="lstage">Laying the first bricks</span></div>
       <div class="go">
         <button class="enter" id="enter" type="button" disabled><i data-lucide="headphones" class="ic"></i>Play my story</button>
         <button class="enter ghost" id="quiet" type="button" disabled><i data-lucide="volume-x" class="ic"></i>Play without sound</button>
@@ -103,12 +103,12 @@
   </div>
 </div>
 
-<noscript><div style="position:fixed;inset:0;z-index:200;background:#fff;color:#111;padding:32px;font:16px/1.5 system-ui"><h2>Pratham Gupta</h2><p>MBA 2027 at BITS School of Management. Strategy, marketing and operations. ₹2.5 Cr of B2B business won at Himanshu Travel Line; ~₹20 L of losses stopped at BigBasket; Top 30 team, Tata Imagination Challenge finals. Email <a href="mailto:prathamg329@gmail.com">prathamg329@gmail.com</a> · <a href="https://www.linkedin.com/in/pgupta05">LinkedIn</a>.</p></div></noscript>
+<noscript><div style="position:fixed;inset:0;z-index:200;background:#fff;color:#111;padding:32px;font:16px/1.5 system-ui"><h2>Hi, I'm Pratham Gupta.</h2><p>Chai and arguments at DTU in Delhi, my first mountain at Tungnath, two years at a bus depot that learned to leave on time, and now an MBA at BITS School of Management in Mumbai, with small products built on the side. This page tells that story as a little brick film; it needs JavaScript. Say hello: <a href="mailto:prathamg329@gmail.com">prathamg329@gmail.com</a> · <a href="https://www.linkedin.com/in/pgupta05">LinkedIn</a>.</p></div></noscript>
 
 <script type="module">
 import { sfx } from './world/sfx.js';
 import { brickPortrait } from './world/mosaic.js';
-import { CHAPTERS } from './world/story.js';
+import { brickField } from './world/loaderbg.js';
 const $ = s => document.querySelector(s);
 const loader = $('#loader'), list = $('#listview'), lclose = $('#lclose');
 // while the loader or the text view is up, everything behind it is inert
@@ -126,9 +126,22 @@ const mosaic = brickPortrait($('#mosaic'), 'images/pratham.webp', { onSnap: () =
 let audioOn = false;
 $('#mosaic').addEventListener('poke', () => { if (!audioOn) { sfx.unlock(); audioOn = true; } sfx.play('snap'); setTimeout(() => sfx.play('snap'), 380); setTimeout(() => sfx.play('click'), 620); });
 (function count() { const el = $('#bricks'); if (el) el.textContent = mosaic.placed; if (!loader.classList.contains('out')) requestAnimationFrame(count); })();
-$('#lchaps').innerHTML = CHAPTERS.map((c, i) => `<li><span>${String(i + 1).padStart(2, '0')}</span>${c.title}</li>`).join('');
 mosaic.progress(.04);
-addEventListener('film:progress', e => { mosaic.progress(e.detail.p); $('#lbar').style.width = Math.round(e.detail.p * 100) + '%'; if (e.detail.label) $('#lstage').textContent = e.detail.label; });
+// floating bricks behind everything, and a card that tilts toward the pointer
+const field = brickField($('#lbg'));
+const card = $('#card');
+if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  addEventListener('pointermove', e => {
+    if (loader.classList.contains('out')) return;
+    const r = card.getBoundingClientRect(), x = (e.clientX - (r.left + r.width / 2)) / innerWidth, y = (e.clientY - (r.top + r.height / 2)) / innerHeight;
+    card.style.transform = `perspective(900px) rotateY(${(x * 16).toFixed(2)}deg) rotateX(${(-y * 12).toFixed(2)}deg)`;
+    card.style.setProperty('--gx', (50 + x * 120).toFixed(1) + '%'); card.style.setProperty('--gy', (50 + y * 120).toFixed(1) + '%');
+  });
+}
+// the loading meter: ten bricks that snap in as the film is built
+const meter = $('#meter'); meter.innerHTML = Array.from({ length: 10 }, (_, i) => `<i style="--i:${i}"></i>`).join('');
+const fill = p => meter.querySelectorAll('i').forEach((b, i) => b.classList.toggle('on', p * 10 >= i + .5));
+addEventListener('film:progress', e => { mosaic.progress(e.detail.p); fill(e.detail.p); if (e.detail.label) $('#lstage').textContent = e.detail.label; });
 // details (text version)
 let opener = null;
 async function openList(note) {
@@ -162,11 +175,11 @@ const setSound = on => {
 };
 snd.addEventListener('click', () => setSound(sfx.muted));
 addEventListener('film:fail', () => { failed = true; clearTimeout(watchdog); loader.classList.add('out'); lclose.hidden = true; openList(true); });
-addEventListener('film:ready', () => { if (failed) return; mosaic.done(); $('#lstage').textContent = 'Ready when you are'; loader.classList.add('ready'); $('#enter').disabled = false; $('#quiet').disabled = false; setTimeout(() => { if (!document.body.classList.contains('modal')) $('#enter').focus({ preventScroll: true }); }, 50); if (/[?&]shot\b/.test(location.search)) go(false); });
+addEventListener('film:ready', () => { if (failed) return; mosaic.done(); fill(1); $('#lstage').textContent = 'Ready when you are'; loader.classList.add('ready'); $('#enter').disabled = false; $('#quiet').disabled = false; setTimeout(() => { if (!document.body.classList.contains('modal')) $('#enter').focus({ preventScroll: true }); }, 50); if (/[?&]shot\b/.test(location.search)) go(false); });
 function go(withSound = true) {
   const d = window.__film && window.__film.director; if (!d) return;
   loader.classList.add('out'); document.body.classList.add('playing'); if (!document.body.classList.contains('modal')) setInert(false);
-  setTimeout(() => mosaic.stop(), 1200);
+  setTimeout(() => { mosaic.stop(); field.stop(); }, 1200);
   sfx.unlock(); setSound(withSound); sfx.ambience(true); d.begin();
   if (!d.reduced && !/[?&](scene|shot|still)\b/.test(location.search)) { d.autoplay = true; d.since = Math.max(0, d.since - 3); d._syncPlay(); }
   $('#film').focus({ preventScroll: true });

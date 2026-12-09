@@ -4,8 +4,9 @@
 
    const crowd = new Crowd({ quality, max: 160 }); scene.add(crowd.group);
    const f = crowd.add({ x, y, z, ry, pose: 'idle'|'walk'|'run'|'wave'|'cheer'|'point'|'sit'|'type'|'talk'|'carry'|'clap',
-                         skin, shirt, pants, hair: 'short'|'long'|'bun'|'cap'|'helmet'|'none', hairColor, hatColor,
-                         suit: tieColor (adds white shirt front + tie), vest: hi-vis colour, s: scale, parent: Object3D });
+                         skin, shirt, pants, hair: 'short'|'quiff'|'long'|'bun'|'cap'|'helmet'|'none', hairColor, hatColor,
+                         suit: tieColor (adds white shirt front + tie), tie: false (open collar, no tie), beard: stubble colour,
+                         vest: hi-vis colour, s: scale, parent: Object3D });
    f.x/f.y/f.z/f.ry/f.pose/f.visible can be changed any time; crowd.update(t) each frame.
    Units: studs (a figure stands ~4.4 tall; y is in world units here, not plates). Faces +z when ry = 0. */
 import * as THREE from 'three';
@@ -43,6 +44,16 @@ function partGeos(low) {
     tie: (() => { const g = new THREE.BufferGeometry(); const v = [-.07, 1.42, 0, .07, 1.42, 0, -.1, .7, 0, .1, .7, 0, 0, .58, 0]; g.setAttribute('position', new THREE.Float32BufferAttribute(v, 3)); g.setIndex([0, 2, 1, 1, 2, 3, 2, 4, 3]); g.computeVertexNormals(); return g; })(),
     vest: mv(taper(1.86, 1.1, 1.0, .8), 0, .62, 0),
     hairShort: (() => { const a = new RoundedBoxGeometry(1.22, .45, 1.1, 3, .22); a.translate(0, 1.0, -.03); const b = new RoundedBoxGeometry(1.22, .55, .3, 2, .12); b.translate(0, .72, -.44); return mergeGeometries([a.toNonIndexed(), b.toNonIndexed()]); })(),
+    // swept-up quiff: short back and sides with a lifted front, like Pratham's own hair
+    hairQuiff: (() => {
+      // one smooth block whose top rises toward the front, plus short back and sides
+      const a = new RoundedBoxGeometry(1.22, .44, 1.1, 4, .2), p = a.attributes.position;
+      for (let i = 0; i < p.count; i++) { const y = p.getY(i), z = p.getZ(i); if (y > -.05) { const k = (z + .55) / 1.1; p.setY(i, y + k * k * .34 * (y + .05) / .27); p.setZ(i, z + Math.max(0, y) * k * .12); } }
+      a.computeVertexNormals(); a.translate(0, 1.0, -.03);
+      const b = new RoundedBoxGeometry(1.21, .5, .3, 2, .12); b.translate(0, .74, -.45);
+      return mergeGeometries([a.toNonIndexed(), b.toNonIndexed()]); })(),
+    // light stubble: a thin shell flush with the jaw
+    beard: (() => { const a = new RoundedBoxGeometry(1.168, .3, 1.036, 3, .14); a.translate(0, .16, 0); return a; })(),
     hairLong: (() => { const a = new RoundedBoxGeometry(1.24, .45, 1.12, 3, .22); a.translate(0, 1.0, -.02); const b = new RoundedBoxGeometry(1.3, 1.25, .36, 2, .15); b.translate(0, .45, -.45); return mergeGeometries([a.toNonIndexed(), b.toNonIndexed()]); })(),
     hairBun: (() => { const a = new RoundedBoxGeometry(1.22, .42, 1.1, 3, .2); a.translate(0, 1.0, -.03); const b = new THREE.SphereGeometry(.32, s, s / 2); b.translate(0, 1.25, -.45); return mergeGeometries([a.toNonIndexed(), b.toNonIndexed()]); })(),
     cap: (() => { const a = new THREE.SphereGeometry(.64, s, s / 2, 0, Math.PI * 2, 0, Math.PI / 2); a.scale(1, .7, 1); a.translate(0, .98, 0); const b = new THREE.CylinderGeometry(.55, .55, .06, s, 1, false, -Math.PI / 2, Math.PI); b.scale(1, 1, 1.2); b.translate(0, .98, .3); return mergeGeometries([a.toNonIndexed(), b.toNonIndexed()]); })(),
@@ -56,7 +67,7 @@ export class Crowd {
     this.max = max; this.figs = []; this.group = new THREE.Group(); this.group.name = 'crowd';
     const M = materials(quality), G = partGeos(quality === 'low');
     const black = new THREE.MeshStandardMaterial({ color: '#141414', roughness: .35 });
-    const parts = ['legL', 'legR', 'footL', 'footR', 'hips', 'torso', 'neck', 'head', 'armL', 'armR', 'handL', 'handR', 'eyeL', 'eyeR', 'browL', 'browR', 'mouth', 'shirtFront', 'tie', 'vest', 'hairShort', 'hairLong', 'hairBun', 'cap', 'helmet'];
+    const parts = ['legL', 'legR', 'footL', 'footR', 'hips', 'torso', 'neck', 'head', 'armL', 'armR', 'handL', 'handR', 'eyeL', 'eyeR', 'browL', 'browR', 'mouth', 'shirtFront', 'tie', 'vest', 'hairShort', 'hairQuiff', 'beard', 'hairLong', 'hairBun', 'cap', 'helmet'];
     const geoOf = { legL: G.leg, legR: G.leg, footL: G.foot, footR: G.foot, armL: G.arm, armR: G.arm, handL: G.hand, handR: G.hand, eyeL: G.eye, eyeR: G.eye, browL: G.brow, browR: G.brow };
     this.im = {};
     for (const p of parts) {
@@ -81,7 +92,7 @@ export class Crowd {
     const set = (p, c) => this.im[p].setColorAt(f.i, new THREE.Color(c));
     ['legL', 'legR', 'hips'].forEach(p => set(p, f.pants)); ['footL', 'footR'].forEach(p => set(p, f.shoes || '#1E2226'));
     ['torso', 'armL', 'armR'].forEach(p => set(p, f.shirt)); ['neck', 'head', 'handL', 'handR'].forEach(p => set(p, f.skin));
-    ['hairShort', 'hairLong', 'hairBun'].forEach(p => set(p, f.hairColor)); set('cap', f.hatColor); set('helmet', f.hatColor);
+    ['hairShort', 'hairQuiff', 'hairLong', 'hairBun'].forEach(p => set(p, f.hairColor)); set('beard', f.beard || '#3A2A22'); set('cap', f.hatColor); set('helmet', f.hatColor);
     set('shirtFront', '#F4F4F4'); set('tie', f.suit || '#C91A09'); set('vest', f.vest || '#B8E62E');
     ['eyeL', 'eyeR', 'browL', 'browR', 'mouth'].forEach(p => set(p, '#141414'));
     for (const m of Object.values(this.im)) { m.count = this.figs.length; if (m.instanceColor) m.instanceColor.needsUpdate = true; }
@@ -119,7 +130,7 @@ export class Crowd {
       put('torso', i, torso);
       const showSuit = !!f.suit, showVest = !!f.vest;
       put('shirtFront', i, showSuit ? M.multiplyMatrices(torso, joint(0, 0, .48)) : this.zero);
-      put('tie', i, showSuit ? M.multiplyMatrices(torso, joint(0, 0, .485)) : this.zero);
+      put('tie', i, showSuit && f.tie !== false ? M.multiplyMatrices(torso, joint(0, 0, .485)) : this.zero);
       put('vest', i, showVest ? torso : this.zero);
       put('armL', i, M.multiplyMatrices(torso, joint(-.86, 1.3, 0, armL, 0, armLz)));
       put('handL', i, M.multiply(joint(0, -1.12, .04)));
@@ -133,8 +144,9 @@ export class Crowd {
       put('eyeR', i, M.multiplyMatrices(head, joint(.22, .58, .5)).multiply(eyeS));
       put('browL', i, M.multiplyMatrices(head, joint(-.22, .78, .51, 0, 0, .12)));
       put('browR', i, M.multiplyMatrices(head, joint(.22, .78, .51, 0, 0, -.12)));
-      put('mouth', i, M.multiplyMatrices(head, joint(0, .33, .5)));
-      const hairs = { short: 'hairShort', long: 'hairLong', bun: 'hairBun', cap: 'cap', helmet: 'helmet' };
+      put('mouth', i, M.multiplyMatrices(head, joint(0, .33, f.beard ? .535 : .5)));
+      put('beard', i, f.beard ? head : this.zero);
+      const hairs = { short: 'hairShort', quiff: 'hairQuiff', long: 'hairLong', bun: 'hairBun', cap: 'cap', helmet: 'helmet' };
       for (const [k, p] of Object.entries(hairs)) put(p, i, f.hair === k ? head : this.zero);
     }
     for (const m of Object.values(this.im)) m.instanceMatrix.needsUpdate = true;

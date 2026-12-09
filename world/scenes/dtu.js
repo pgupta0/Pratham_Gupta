@@ -1,15 +1,15 @@
 /* dtu.js: Delhi Technological University (BA (Hons) Economics, graduated 2023). College life in five moments.
-   The set: a red-brick academic block with a clock tower, a gateway arch on the road, a library with a picture
-   window, a chai stall on the east lawn, a cricket pitch on the west lawn and the Rotaract club stage.
+   The set: a red-brick academic block with a clock tower, a gateway arch on the road, a chai stall on the east lawn,
+   a cricket pitch on the west lawn, the Rotaract club stage, and at the west end a brick mountain: Tungnath.
    Shot 1  morning  "First day."             An auto-rickshaw pulls up at the gate, Pratham (casual, orange backpack)
                                              climbs out, walks in and stops to look up at the clock tower; freshers
                                              with backpacks stream past, the clock strikes nine.
-   Shot 2  day      "Chai between classes."  Friends round a table at the chai stall: one tells a story with big arms,
-                                             steam curls off the kettle and the cups, Pratham laughs mid-argument;
+   Shot 2  day      "Chai between classes."  The friend group round a table at the chai stall, bikes parked beside them:
+                                             a story told with big arms, laughter, steam off the kettle and the cups;
                                              a cricket ball rolls across from the lawn game with the bowler chasing it.
-   Shot 3  night    "The library, after hours." Lit reading room: Pratham writing under a desk lamp, the chalkboard
-                                             of charts behind him, a friend asleep on a stack of books (zzz), a guard
-                                             walks past outside with a torch.
+   Shot 3  morning  "First mountain."        The Tungnath trek: Pratham and four friends climb the winding stone trail
+                                             in a line; he reaches the summit temple first and throws his arms up, the
+                                             bell swings, prayer flags flutter, mist drifts; the friends arrive and cheer.
    Shot 4  night    "Our club, on stage."    Stage lights, a bouncing crowd, Pratham and the team lift the trophy, confetti.
    Shot 5  golden   "Class of 2023."         Graduates in gowns throw their caps in front of the tower; Pratham with family.
    One pool of figures is re-dressed and re-cast for each shot (the switch happens mid-flight, out of sight).
@@ -79,21 +79,19 @@ export async function build(ctx) {
   for (let x = 1; x < 48; x += 4) L.tile(x, 1, 47, 2, 1, C.white);           // kerb stripes
   L.tiles(21, 0, 18, 1, 26, C.darkTan); L.tiles(26, 0, 18, 1, 26, C.darkTan); // main path edging
   L.tiles(22, 0, 18, 4, 26, C.tan);                                          // main path (gate → steps)
-  L.tiles(14, 0, 32, 7, 2, C.sand); L.tiles(27, 0, 32, 8, 2, C.sand);        // cross path (library ↔ stage)
+  L.tiles(27, 0, 32, 8, 2, C.sand);                                          // cross path to the stage
   L.tiles(6, 0, 15, 13, 3, C.lightGray); L.tiles(29, 0, 15, 13, 3, C.lightGray);   // plaza
   if (hi) for (let x = 7; x < 42; x += 3) { if (x >= 18 && x < 30) continue; L.tile(x, 1, 16, 1, 1, C.white); }
-  L.tiles(1, 0, 31, 13, 3, C.lightGray);                                     // the library apron
   L.tiles(35, 0, 27, 12, 1, C.darkGray);                                     // the stage forecourt
   // where a figure stands (world y): tiles lift them one plate
   const groundY = (x, z) => {
     if (z >= 44) return PH;
     if (x >= 21 && x < 27 && z >= 18 && z < 44) return PH;
     if (z >= 15 && z < 18 && ((x >= 6 && x < 19) || (x >= 29 && x < 42))) return PH;
-    if (z >= 32 && z < 34 && ((x >= 14 && x < 21) || (x >= 27 && x < 35))) return PH;
-    if (z >= 31 && z < 34 && x >= 1 && x < 14) return PH;
+    if (z >= 32 && z < 34 && x >= 27 && x < 35) return PH;
     if (z >= 27 && z < 28 && x >= 35 && x < 47) return PH;
     if (x >= 41 && x < 47 && z >= 36 && z < 42) return PH;
-    if (x >= 4 && x < 16 && z >= 38 && z < 39) return PH;
+    if (x >= 9 && x < 17 && z >= 38 && z < 39) return PH;
     return 0;
   };
 
@@ -214,22 +212,17 @@ export async function build(ctx) {
 
   /* ================================================================ lawns: trees, lamps, the cricket pitch */
   if (hi) {
-    lamp(20, 30); lamp(20, 38); lamp(27, 38);
-    for (const [x, z] of [[2.5, 8], [45.5, 8], [3, 16], [45.5, 15], [16, 20], [32, 19.5]]) tree(b, X0 + x, Z0 + z, 0, 'round', .95 + R() * .2, R);
-    tree(b, X0 + 1.5, Z0 + 41, 0, 'pine', 1, R);
-    for (const [x, z] of [[2, 35.5], [19, 41]]) tree(b, X0 + x, Z0 + z, 0, 'bush', 1, R);
+    for (const [x, z] of [[45.5, 8], [45.5, 15], [32, 19.5]]) tree(b, X0 + x, Z0 + z, 0, 'round', .95 + R() * .2, R);
+    tree(b, X0 + 19, Z0 + 41, 0, 'bush', 1, R);
     L.brick(29, 0, 34.2, 1, 1, C.darkGray, { h: 2, studs: false }); L.brick(32, 0, 34.2, 1, 1, C.darkGray, { h: 2, studs: false }); L.plate(29, 2, 34, 4, 1, C.reddishBrown); L.brick(29, 3, 34.8, 4, .3, C.reddishBrown, { h: 3, studs: false });
     L.round(20, 0, 33.5, C.darkGreen, { h: 4 }); L.round(27, 0, 31, C.darkGreen, { h: 4 });
-    // bikes parked by the wall
-    for (let i = 0; i < 4; i++) { L.round(4 + i * 1.5, 0, 42, C.black, { h: 3, studs: false, mat: 'rubber' }); L.plate(3.8 + i * 1.5, 3, 41.8, 1.4, 1, pick([C.red, C.blue, C.yellow, C.green]), { studs: false }); }
     flowers(28, 41, 6);
   } else {
-    for (const [x, z] of [[2.5, 8], [45.5, 8]]) tree(b, X0 + x, Z0 + z, 0, 'round', 1, R);
-    lamp(20, 30); lamp(20, 38); lamp(27, 38);
+    tree(b, X0 + 45.5, Z0 + 8, 0, 'round', 1, R);
   }
   // the cricket pitch: a strip of tan with stumps at each end
-  L.tiles(4, 0, 38, 12, 1, C.tan);
-  for (const x of [4.1, 15.3]) for (let k = 0; k < 3; k++) L.brick(x + .05, 1, 38.12 + k * .28, .22, .22, C.white, { h: 5, studs: false });
+  L.tiles(9, 0, 38, 8, 1, C.tan);
+  for (const x of [9.1, 16.3]) for (let k = 0; k < 3; k++) L.brick(x + .05, 1, 38.12 + k * .28, .22, .22, C.white, { h: 5, studs: false });
 
   /* ================================================================ the chai stall (shot 2) */
   const STALL = ['#2F6FB0', '#2F6FB0', C.white, '#2F6FB0'];
@@ -258,105 +251,105 @@ export async function build(ctx) {
   L.tiles(35, 6, 37, 3, 3, C.reddishBrown);
   const tCups = [[35.3, 37.3], [37.2, 37.4], [35.4, 39.2], [37.1, 39.1]];
   for (const [x, z] of tCups) { L.round(x, 7, z, C.white, { d: .6, h: 2, studs: false }); L.round(x + .1, 9, z + .1, '#B07040', { d: .4, h: .2, studs: false }); }
-  if (hi) { L.brick(34, 0, 36, 1, 1, C.tan, { h: 3 }); L.brick(39.4, 0, 41, 1, 1, C.tan, { h: 3 }); }
-
-  /* ================================================================ the library (shot 3) */
-  const LIB = brickCourses(8, { 0: C.tan, 6: C.white });
-  L.wall(0, 0, 19, 14, 'x', 8, LIB);
-  L.wall(0, 0, 20, 10, 'z', 8, LIB); L.wall(13, 0, 20, 10, 'z', 8, LIB, { holes: [{ at: 6, len: 2, from: 0, to: 3 }, { at: 1, len: 2, from: 0, to: 3 }] });
-  L.wall(0, 0, 30, 14, 'x', 8, LIB, { holes: [{ at: 2, len: 10, from: 1, to: 6 }] });
-  L.brick(1.5, 2, 30.6, 11, .8, C.white, { h: 1, studs: false });
-  L.brick(1.6, 3, 30.2, .4, .6, C.white, { h: 15, studs: false }); L.brick(12, 3, 30.2, .4, .6, C.white, { h: 15, studs: false });
-  L.brick(2, 15, 30.2, 10, .6, C.white, { h: 1, studs: false });
-  for (let x = 2; x < 12; x += 2) { L.brick(x, 16, 30.3, 2, .4, C.tLightBlue, { mat: 'trans', studs: false, h: 2 }); if (hi) L.brick(x + 1.9, 16, 30.25, .2, .5, C.white, { h: 2, studs: false }); }
-  L.tiles(0, 24, 19, 14, 1, C.white); L.tiles(0, 24, 30, 14, 1, C.white); L.tiles(0, 24, 20, 1, 10, C.white); L.tiles(13, 24, 20, 1, 10, C.white);
-  L.tiles(1, 24, 20, 12, 10, C.tLightBlue, { mat: 'trans' });
-  for (const x of [4, 7, 10]) L.plate(x, 24, 20, .4, 10, C.white, { studs: false });
-  L.print(4, 19.6, 31.02, 6, 1.1, (g, w, h) => { g.fillStyle = '#F6F1E4'; g.fillRect(0, 0, w, h); text(g, 'LIBRARY', w / 2, h * .55, h * .6, '#7A2414', 800); }, { face: 's', px: 64 });
-  for (let z = 20; z < 30; z++) L.tiles(1, 0, z, 12, 1, z % 2 ? C.nougat : C.tan);
-  const BOOK = [C.red, C.blue, C.yellow, C.green, C.orange, C.darkBlue, C.white, C.magenta, C.teal, C.darkRed];
-  for (let lv = 0; lv < 4; lv++) {
-    L.plate(1, lv * 5, 21, 1, 9, C.reddishBrown);
-    for (let z = 21; z < 30; z += 1) if (R() < .85) L.brick(1.1, lv * 5 + 1, z + .05, .8, .9, pick(BOOK), { h: 3 + Math.floor(R() * 2), studs: false });
+  if (hi) { L.brick(39.4, 0, 41, 1, 1, C.tan, { h: 3 }); }
+  // two motorbikes the friends rode in on, parked by the table (one friend sits on his)
+  const wheelGeo = new THREE.CylinderGeometry(.62, .62, .3, 14).rotateZ(Math.PI / 2), tyre = new THREE.MeshStandardMaterial({ color: '#1E2226', roughness: .8 });
+  for (const [bx, col] of [[33.4, C.red], [31.6, C.blue]]) {
+    L.brick(bx, 2, 34.6, .7, 2.2, col, { h: 2, studs: false }); L.brick(bx, 4, 35.2, .7, 1.4, C.black, { h: 1, studs: false });
+    L.brick(bx + .05, 1.5, 34.2, .6, .4, C.silver, { h: 5, mat: 'metal', studs: false }); L.brick(bx - .5, 6.5, 34.2, 1.7, .25, C.black, { h: .6, studs: false });
+    L.round(bx + .1, 5, 33.95, '#FFF6D0', { d: .5, h: 1, mat: 'glow', studs: false });
+    for (const z of [34.3, 36.6]) { const w = new THREE.Mesh(wheelGeo, tyre); w.position.set(X0 + bx + .35, .62, Z0 + z); w.castShadow = true; group.add(w); }
   }
-  // the chalkboard of charts
-  L.brick(4.6, 4.2, 20, 6.8, .35, C.reddishBrown, { h: 10.6, studs: false });
-  L.brick(4.6, 4.2, 20, 6.8, .9, C.reddishBrown, { h: 1, studs: false });
-  if (hi) for (let i = 0; i < 4; i++) L.brick(5 + i * .5, 5.2, 20.5, .35, .15, i ? C.white : C.yellow, { h: .4, studs: false });
-  let chalkP = 1, chalkDrawn = -1;
-  const lineTo = (g, x0, y0, x1, y1, k) => { if (k <= 0) return; g.beginPath(); g.moveTo(x0, y0); g.lineTo(x0 + (x1 - x0) * k, y0 + (y1 - y0) * k); g.stroke(); };
-  const curve = (g, f, k, n = 40) => { if (k <= 0) return; g.beginPath(); for (let i = 0; i <= n * k; i++) { const [x, y] = f(i / n); i ? g.lineTo(x, y) : g.moveTo(x, y); } g.stroke(); };
-  const seg = (p, a, c) => clamp01((p - a) / (c - a));
-  const drawChalk = (g, w, h) => {
-    const p = chalkP;
-    g.fillStyle = '#26443A'; g.fillRect(0, 0, w, h);
-    let s = 7; const r = () => (s = (s * 16807) % 2147483647) / 2147483647;
-    g.fillStyle = 'rgba(220,235,225,.05)'; for (let i = 0; i < 14; i++) { g.beginPath(); g.ellipse(r() * w, r() * h, w * (.05 + r() * .1), h * (.03 + r() * .06), r() * 3, 0, 7); g.fill(); }
-    g.lineCap = 'round'; g.lineJoin = 'round';
-    const tk = seg(p, 0, .1);
-    if (tk > 0) { g.save(); g.beginPath(); g.rect(0, 0, w * .06 + w * .6 * tk, h * .2); g.clip(); text(g, 'Supply & Demand', w * .06, h * .1, h * .1, '#EEEDE4', 700, 'left'); g.restore(); }
-    const ox = w * .2, oy = h * .86, ax = w * .64, ay = h * .64;
-    g.strokeStyle = '#EEEDE4'; g.lineWidth = h * .014;
-    lineTo(g, ox, oy, ox, oy - ay, seg(p, .06, .14)); lineTo(g, ox, oy, ox + ax, oy, seg(p, .1, .18));
-    if (p > .18) { text(g, 'P', ox - w * .04, oy - ay + h * .04, h * .085, '#EEEDE4', 700); text(g, 'Q', ox + ax - w * .01, oy + h * .07, h * .085, '#EEEDE4', 700); }
-    g.lineWidth = h * .02;
-    g.strokeStyle = '#F2EFE4'; curve(g, u => [ox + ax * (.06 + u * .82), oy - ay * (.92 - u * .78) - Math.sin(u * 3.14) * h * .02], seg(p, .18, .36));
-    if (p > .36) text(g, 'D', ox + ax * .92, oy - ay * .12, h * .09, '#F2EFE4', 800);
-    g.strokeStyle = '#F7D66B'; curve(g, u => [ox + ax * (.06 + u * .82), oy - ay * (.1 + u * .78) + Math.sin(u * 3.14) * h * .02], seg(p, .36, .54));
-    if (p > .54) text(g, 'S', ox + ax * .92, oy - ay * .92, h * .09, '#F7D66B', 800);
-    const ex = ox + ax * .47, ey = oy - ay * .51, ek = seg(p, .54, .66);
-    if (ek > 0) {
-      g.setLineDash([h * .03, h * .025]); g.lineWidth = h * .01; g.strokeStyle = '#9FE0FF';
-      lineTo(g, ex, ey, ox, ey, ek); lineTo(g, ex, ey, ex, oy, ek); g.setLineDash([]);
-      g.fillStyle = '#9FE0FF'; g.beginPath(); g.arc(ex, ey, h * .022 * ek, 0, 7); g.fill();
-    }
-    if (p > .7) { text(g, 'P*', ox - w * .045, ey, h * .075, '#9FE0FF', 700); text(g, 'Q*', ex, oy + h * .07, h * .075, '#9FE0FF', 700); }
-    const dk = seg(p, .74, .9);
-    if (dk > 0) {
-      g.strokeStyle = '#FF9E7A'; g.lineWidth = h * .018;
-      curve(g, u => [ox + ax * (.2 + u * .76), oy - ay * (.98 - u * .7) - Math.sin(u * 3.14) * h * .02], dk);
-      g.lineWidth = h * .012; lineTo(g, ox + ax * .3, oy - ay * .72, ox + ax * .46, oy - ay * .72, dk);
-      if (dk >= 1) { g.beginPath(); g.moveTo(ox + ax * .46, oy - ay * .72); g.lineTo(ox + ax * .42, oy - ay * .76); g.moveTo(ox + ax * .46, oy - ay * .72); g.lineTo(ox + ax * .42, oy - ay * .68); g.stroke(); }
-    }
-    if (p > .9) { text(g, "D'", ox + ax * 1.0, oy - ay * .3, h * .09, '#FF9E7A', 800); const k = seg(p, .9, 1); g.fillStyle = '#FF9E7A'; g.beginPath(); g.arc(ox + ax * .6, oy - ay * .63, h * .024 * k, 0, 7); g.fill(); }
+
+  /* ================================================================ Tungnath (shot 3): a Himalayan ridge at the west end */
+  // massif(): courses of bricks that step in by 0-2 studs per side, each step capped by a 45° slope, so the faces read
+  // as jagged diagonals. Only a 3-stud ring of each course is filled (the inside is never seen).
+  const ringFill = (x0, z0, x1, z1, y, col) => {
+    const w = x1 - x0, d = z1 - z0;
+    if (w <= 6 || d <= 6) { L.fill(x0, y, z0, w, 3, d, col); return; }
+    L.fill(x0, y, z0, w, 3, 3, col); L.fill(x0, y, z1 - 3, w, 3, 3, col);
+    L.fill(x0, y, z0 + 3, 3, 3, d - 6, col); L.fill(x1 - 3, y, z0 + 3, 3, 3, d - 6, col);
   };
-  const chalk = L.print(5, 5.4, 20.38, 6.0, 3.5, drawChalk, { face: 's', glow: true, px: 110 });
-  // the econometrics board pinned beside it
-  L.brick(1.9, 13.4, 20.2, 2.4, .2, C.reddishBrown, { h: 5.5, studs: false });
-  L.print(2, 13.6, 20.42, 2.2, 2.0, (g, w, h) => {
-    g.fillStyle = '#F4F1E6'; g.fillRect(0, 0, w, h);
-    text(g, 'Applied Econometrics', w / 2, h * .12, h * .085, '#1E2226', 800);
-    g.strokeStyle = '#1E2226'; g.lineWidth = h * .012; g.beginPath(); g.moveTo(w * .12, h * .2); g.lineTo(w * .12, h * .88); g.lineTo(w * .92, h * .88); g.stroke();
-    let s = 3; const r = () => (s = (s * 16807) % 2147483647) / 2147483647;
-    g.fillStyle = '#2F6FB0'; for (let i = 0; i < 26; i++) { const u = r(); g.beginPath(); g.arc(w * (.16 + u * .72), h * (.82 - u * .52 + (r() - .5) * .18), h * .018, 0, 7); g.fill(); }
-    g.strokeStyle = '#C91A09'; g.lineWidth = h * .02; g.beginPath(); g.moveTo(w * .15, h * .8); g.lineTo(w * .9, h * .3); g.stroke();
-    text(g, 'ŷ = β₀ + β₁x', w * .62, h * .74, h * .08, '#C91A09', 700);
-  }, { face: 's', glow: true, px: 96 });
-  // desks facing the window: Pratham's (east) and his friend's (west), a back row behind
-  const desk = (dx, dz) => {
-    L.brick(dx, 1, dz, 1, 1, C.reddishBrown, { h: 5, studs: false }); L.brick(dx + 2, 1, dz, 1, 1, C.reddishBrown, { h: 5, studs: false });
-    L.tile(dx - .2, 6, dz - .2, 3.4, 1.4, C.tan);
+  const massif = (x0, z0, x1, z1, K, colOf, insetOf, minW = 2, minD = 2) => {
+    const rects = [];
+    for (let k = 0; k < K; k++) {
+      if (x1 - x0 < 1 || z1 - z0 < 1) break;
+      const col = colOf(k);
+      ringFill(x0, z0, x1, z1, k * 3, col);
+      rects.push([x0, z0, x1, z1]);
+      if (k === K - 1) break;
+      let [dw, de, dn, ds] = insetOf(k);
+      if (x1 - x0 - dw - de < minW) dw = de = 0;
+      if (z1 - z0 - dn - ds < minD) dn = ds = 0;
+      const y = (k + 1) * 3, sc = colOf(k + 1);
+      if (x1 - x0 >= 2 && z1 - z0 >= 2) {
+        if (ds) L.slope(x0, y, z1 - 2, x1 - x0, 's', sc);
+        if (dn) L.slope(x0, y, z0, x1 - x0, 'n', sc);
+        if (de && z1 - z0 > 4) L.slope(x1 - 2, y, z0 + 2, z1 - z0 - 4, 'e', sc);
+        if (dw && z1 - z0 > 4) L.slope(x0, y, z0 + 2, z1 - z0 - 4, 'w', sc);
+      }
+      x0 += dw; x1 -= de; z0 += dn; z1 -= ds;
+      if (x1 - x0 < 1 || z1 - z0 < 1) break;
+    }
+    return rects;
   };
-  desk(9, 27.6); desk(2.4, 27.6);
-  for (const x of [9.8, 3.2]) L.brick(x, 1, 25.9, 1.4, 1.2, C.reddishBrown, { h: 2, studs: false });   // stools
-  // Pratham's desk: banker's lamp, open notebook, a mug, a pencil
-  L.brick(11.3, 7, 27.75, .9, .7, C.black, { h: 1, studs: false });
-  L.brick(11.65, 8, 28.0, .2, .2, C.gold, { h: 4, studs: false, mat: 'metal' });
-  L.brick(10.95, 11.6, 27.55, 1.6, .9, C.darkGreen, { h: 1.2, studs: false });
-  L.brick(11.05, 11.2, 27.65, 1.4, .7, '#FFE7A0', { h: .4, mat: 'glow', studs: false });
-  L.tile(9.2, 7, 27.5, 1.8, 1.0, C.white); L.tile(9.3, 7.2, 27.6, .7, .8, '#EDE6CF', { studs: false });
-  L.round(8.9, 7, 28.4, C.orange, { d: .6, h: 2, studs: false });
-  // the friend's desk: the stack of books he fell asleep on
-  for (let k = 0; k < 5; k++) L.brick(2.3 + (k % 2) * .15, 7 + k, 27.5 + (k % 3) * .08, 1.4, 1.0, [C.red, C.blue, C.yellow, C.darkGreen, C.white][k], { h: 1, studs: false });
-  L.tile(3.9, 7, 27.6, 1.4, .9, C.white);
-  // pendant lamps over the reading room
-  for (const x of [4.5, 9.5]) { L.brick(x + .4, 18, 25.4, .2, .2, C.black, { h: 6, studs: false }); L.cone(x, 16, 25, C.darkGreen, { h: 2 }); L.round(x + .25, 15.4, 25.25, '#FFE7A0', { d: .5, h: .6, mat: 'glow', studs: false }); }
-  // night light inside: pools on floor, desks and the back wall, glowing out of the window
-  pool(7, PH + .03, 26, 12, 9, MWARM2); pool(7, 3.6, 20.4, 11, 6, MWARM2, 's');
-  pool(11.4, 7 * PH + .45, 28, 3.6, 2.6, MWARM); pool(11.6, 2.2, 26.5, 3.4, 3, MWARM, 's');   // lamp pool and its glow on Pratham
-  pool(7, 1.2, 33, 13, 5, MLAMP);                                                    // window light spilling onto the apron
-  // lamps either side of the library apron
-  lamp(.5, 33); lamp(13, 33.2);
+  const pickI = a => a[Math.floor(R() * a.length)];
+  // the far range: three snow peaks in cool blue-grey, white above the snow line
+  const FAR = ['#6F7F94', '#7D8CA3', '#66758A', '#8592A6'];
+  const farCol = K => k => k >= K - 5 ? (k === K - 5 ? '#C8D2DE' : C.white) : k >= K - 7 ? '#A9B6C8' : FAR[k % 4];
+  const farIn = () => [pickI([0, 1, 1, 0]), pickI([0, 1, 1, 0]), pickI([0, 1, 0]), pickI([0, 1, 0])];
+  // a sheer base hidden behind the near ridge, then clean triangular faces with a jagged east edge
+  massif(0, 2, 5, 43, 22, farCol(22), () => [0, 0, pickI([1, 1, 2, 0]), pickI([1, 1, 2, 0])], 1, 1);
+  massif(5, 31, 9, 43, 9, farCol(9), () => [0, pickI([0, 1]), pickI([1, 1, 2]), 1], 1, 1);
+  // the near ridge: broad, irregular base in warm greens and browns; the east face steps in exactly one stud per course (the trail)
+  const MK = 8;
+  const nearCol = k => k < 3 ? pickI([C.darkGreen, C.green]) : k < 7 ? pickI([C.green, C.darkTan, C.sandGreen, '#7A5C3A']) : pickI([C.brightGreen, C.sandGreen, C.green]);
+  const NR = massif(5, 19, 21, 38, MK, nearCol, k => [pickI([0, 1]), 1, pickI([1, 1, 0, 2]), pickI([1, 1, 0, 2])], 9, 9);
+  const SUM = NR[NR.length - 1], TOPK = NR.length;               // summit plateau rect and its course count
+  const STONE = '#8C8A80';
+  // stone steps up the east face, zig-zagging
+  const stepZ = k => { const [, z0, , z1] = NR[k]; return Math.max(z0 + 1, Math.min(z1 - 4, 28 + Math.round(Math.sin(k * 1.1) * 3))); };
+  const TRAIL = [[NR[0][2] + 2.5, stepZ(0) + 1.5, 0]];
+  for (let k = 0; k < TOPK; k++) {
+    const xe = NR[k][2], z = stepZ(k);
+    L.fill(xe, k * 3, z, 2, 3, 3, STONE);
+    if (hi) { L.brick(xe + 1.7, k * 3 + 3, z + 3.05, .25, .25, C.black, { h: 5, studs: false }); L.brick(xe, k * 3 + 7, z + 3.05, 2, .2, C.reddishBrown, { h: .6, studs: false }); }
+    TRAIL.push([xe + 1, z + 1.5, (k + 1) * 3 * PH]);
+  }
+  // the summit: temple at the plateau's north-west, Pratham's spot beside it to the south
+  const TY = TOPK * 3, TX = SUM[0] + 1, TZ = SUM[1] + 1, TSTONE = '#9A958A', TDARK = '#7E7A70';
+  TRAIL.push([SUM[2] - 1.2, TZ + 6.2, TY * PH]);
+  const trailAt = (u, out) => {
+    u = Math.max(0, Math.min(TRAIL.length - 1, u)); const i = Math.min(TRAIL.length - 2, Math.floor(u)), f = u - i, A = TRAIL[i], B = TRAIL[i + 1];
+    out[0] = A[0] + (B[0] - A[0]) * f; out[1] = A[1] + (B[1] - A[1]) * f; out[2] = (f < .5 ? A : B)[2]; return out;
+  };
+  L.fill(TX - .5, TY, TZ - .5, 4, 3, 4, C.darkGray);
+  L.fill(TX, TY + 3, TZ, 3, 9, 3, TSTONE);
+  L.print(TX + 3.02, TY + 3.2, TZ + .8, 1.4, 2.6, (g, w, h) => { g.fillStyle = '#2A2118'; g.fillRect(0, 0, w, h); g.fillStyle = '#FFB45A'; g.beginPath(); g.arc(w / 2, h * .62, w * .16, 0, 7); g.fill(); g.strokeStyle = '#C9A13A'; g.lineWidth = w * .08; g.strokeRect(0, 0, w, h); }, { face: 'e', px: 64 });
+  [[-.2, 12, 3.4, TDARK], [.1, 14, 2.8, TSTONE], [.3, 16, 2.4, TDARK], [.6, 18, 1.8, TSTONE], [.9, 20, 1.2, TDARK]].forEach(([o, y, w, c]) => L.brick(TX + o, TY + y, TZ + o, w, w, c, { h: 2, studs: false }));
+  L.cone(TX + 1, TY + 22, TZ + 1, C.gold, { h: 3, mat: 'metal' });
+  L.brick(TX + 1.45, TY + 25, TZ + 1.45, .1, .1, C.black, { h: 6, studs: false }); L.brick(TX + 1.55, TY + 28, TZ + 1.5, .9, .05, C.orange, { h: 2, studs: false });
+  L.brick(TX + 3.6, TY + 3, TZ - .2, .3, .3, C.reddishBrown, { h: 8, studs: false }); L.brick(TX + 3.6, TY + 3, TZ + 3, .3, .3, C.reddishBrown, { h: 8, studs: false });
+  L.brick(TX + 3.6, TY + 11, TZ - .2, .3, 3.5, C.reddishBrown, { h: 1, studs: false });
+  const templeBell = new THREE.Mesh(bellG, bell.material); templeBell.scale.setScalar(.32);
+  templeBell.position.set(X0 + TX + 3.75, (TY + 11) * PH, Z0 + TZ + 1.6); templeBell.castShadow = true; group.add(templeBell);
+  if (hi) for (const [k, z] of [[0, 22], [0, 35.5], [1, 23]]) tree(b, X0 + NR[k][0] + 1.5, Z0 + z, (k + 1) * 3, 'pine', .7, R);
+  for (const [x, z, sc] of [[20.2, 19.6, 1.5], [17.5, 18.6, 1.3], [15.5, 17.2, 1.2]]) tree(b, X0 + x, Z0 + z, 0, 'pine', sc, R);   // pines below the ridge, screening the campus
+  // prayer flags strung from the spire to two poles on the summit edge (they flutter)
+  const poleA = [SUM[2] - .6, SUM[1] + .3], poleB = [SUM[2] - .6, SUM[3] - .7];
+  for (const [x, z] of [poleA, poleB]) L.brick(x, TY, z, .25, .25, C.reddishBrown, { h: 20, studs: false });
+  const FLAGC = ['#1F5FBF', '#F4F4F4', '#C91A09', '#237841', '#F2CD37'].map(c => new THREE.Color(c));
+  const flagPts = [];
+  const string = (ax, ay, az, bx, by, bz, n) => { for (let i = 1; i < n; i++) { const u = i / n; flagPts.push([ax + (bx - ax) * u, ay + (by - ay) * u - Math.sin(u * Math.PI) * .7, az + (bz - az) * u, Math.atan2(bx - ax, bz - az)]); } };
+  const top = (TY + 26) * PH, poleTop = (TY + 20) * PH;
+  string(TX + 1.5, top, TZ + 1.5, poleA[0], poleTop, poleA[1], 7); string(TX + 1.5, top, TZ + 1.5, poleB[0], poleTop, poleB[1], 9);
+  const flags = new THREE.InstancedMesh(new THREE.BoxGeometry(.05, .55, .45).translate(0, -.3, 0), new THREE.MeshStandardMaterial({ color: '#fff', roughness: .6, side: THREE.DoubleSide }), flagPts.length);
+  flagPts.forEach((_, i) => flags.setColorAt(i, FLAGC[i % 5])); flags.castShadow = true; flags.frustumCulled = false; group.add(flags);
+  // dawn: a soft sun rising behind the peaks, and mist drifting below the summit
+  const sunM = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, color: '#FFC07A', transparent: true, opacity: .95, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false }));
+  sunM.scale.set(22, 22, 1); sunM.position.set(X0 + .3, 25, Z0 + 31); group.add(sunM);
+  const mistMat = new THREE.SpriteMaterial({ map: glowTex, color: '#FFFFFF', transparent: true, opacity: .6, depthWrite: false });
+  const mist = [[16, 3.2, 24, 11], [13, 5.6, 34, 9], [19, 1.8, 31, 8], [9, 7.2, 22, 10], [4, 10, 36, 12]].map(([x, y, z, w]) => { const sp = new THREE.Sprite(mistMat); sp.scale.set(w, w * .32, 1); sp.userData.base = [X0 + x, y, Z0 + z]; group.add(sp); return sp; });
 
   /* ================================================================ the Rotaract stage (shot 4) */
   L.fill(35, 0, 19, 12, 4, 8, C.darkGray, { kind: 'plate' });
@@ -464,22 +457,6 @@ export async function build(ctx) {
   // cricket ball
   const ball = new THREE.Mesh(new THREE.SphereGeometry(.34, 14, 10), new THREE.MeshStandardMaterial({ color: '#B3261E', roughness: .35 }));
   ball.castShadow = true; group.add(ball);
-  // the guard's torch: a little lamp, a beam and the pool it throws
-  const torch = new THREE.Group(); group.add(torch);
-  { const body = new THREE.Mesh(new THREE.CylinderGeometry(.16, .16, .7, 10).rotateX(Math.PI / 2), new THREE.MeshStandardMaterial({ color: '#1E2226', roughness: .4 })); torch.add(body);
-    const lens = new THREE.Mesh(new THREE.CircleGeometry(.15, 12), new THREE.MeshBasicMaterial({ color: '#FFF3C4', toneMapped: false })); lens.position.z = .36; torch.add(lens);
-    const beamG = new THREE.ConeGeometry(1.1, 4.2, 16, 1, true); beamG.translate(0, -2.1, 0); beamG.rotateX(-Math.PI / 2);
-    const beam = new THREE.Mesh(beamG, glowMat('#FFF0C0', .22)); beam.position.z = .3; torch.add(beam); torch.rotation.order = 'YXZ'; }
-  const torchPool = new THREE.Mesh(planeG, glowMat('#FFF0C0', .8)); torchPool.rotation.x = -Math.PI / 2; torchPool.scale.set(2.6, 3.4, 1); group.add(torchPool);
-  // zzz over the sleeping friend
-  const zzz = [];
-  for (let i = 0; i < 3; i++) {
-    const cv = document.createElement('canvas'); cv.width = cv.height = 64; const g = cv.getContext('2d');
-    text(g, 'z', 32, 34, 52, '#FFFFFF', 900);
-    const tx = new THREE.CanvasTexture(cv); tx.colorSpace = THREE.SRGBColorSpace;
-    const m = new THREE.Mesh(planeG, new THREE.MeshBasicMaterial({ map: tx, transparent: true, depthWrite: false, toneMapped: false, color: '#DDEBFF' }));
-    group.add(m); zzz.push(m);
-  }
   // mortarboards: board + skull + tassel
   const NG = low ? 6 : 12;                              // graduates besides Pratham
   const NCAP = NG + 1;
@@ -515,7 +492,8 @@ export async function build(ctx) {
   const dirty = new Set();
   const dress = (f, o) => {
     for (const k in o) {
-      if (PARTS[k]) { _c.set(o[k]); for (const p of PARTS[k]) { crowd.im[p].setColorAt(f.i, _c); dirty.add(p); } }
+      if (k === 'vest') { f.vest = o[k] || null; if (o[k]) { _c.set(o[k]); crowd.im.vest.setColorAt(f.i, _c); dirty.add('vest'); } }
+      else if (PARTS[k]) { _c.set(o[k]); for (const p of PARTS[k]) { crowd.im[p].setColorAt(f.i, _c); dirty.add(p); } }
       else f[k] = o[k];
     }
   };
@@ -526,7 +504,7 @@ export async function build(ctx) {
   // roles per shot, filled by cast(mode)
   let walkers = [], driver = null, gateGuard = null, cricket = [], sitters = [];
   let friends = [], chaiwala = null, customer = null, passers = [];
-  let sleeper = null, libGuard = null;
+  let hikers = [];
   let team = [], fans = [];
   let grads = [], family = [];
   const SLOTS = [];
@@ -536,27 +514,30 @@ export async function build(ctx) {
 
   function cast(mode) {
     for (const P of pool_) { P.f.visible = false; P.f.parent = null; P.f.speed = 1; P.f.moving = false; }
-    walkers = []; driver = gateGuard = chaiwala = customer = sleeper = libGuard = null; cricket = []; sitters = []; friends = []; passers = []; team = []; fans = []; grads = []; family = [];
+    walkers = []; driver = gateGuard = chaiwala = customer = null; hikers = []; cricket = []; sitters = []; friends = []; passers = []; team = []; fans = []; grads = []; family = [];
     let k = 0; const take = n => { const a = pool_.slice(k, Math.min(pool_.length, k + n)); k += a.length; return a; };
-    if (hero) dress(hero, mode === 3 || mode === 4 ? { shirt: '#1E2226', pants: '#1E2226', suit: '#FE8A18', shoes: '#141414' } : { shirt: '#2F6FB0', pants: C.tan, suit: null });
+    if (hero) dress(hero, mode === 3 || mode === 4 ? { shirt: '#1E2226', pants: '#1E2226', suit: '#F4F4F4', tie: false, vest: null } : mode === 2 ? { shirt: '#F2F3F2', pants: C.darkBlue, suit: null, vest: '#1F3A5F' } : { shirt: '#2F6FB0', pants: C.tan, suit: null, vest: null });
     if (mode === 0) {
       walkers = take(NW); walkers.forEach((P, i) => { casual(P); P.f.visible = true; P.lane = [22.6, 25.4, 23.2, 24.8][i % 4]; P.off = i / NW; P.sp = 1.9 + (i % 3) * .2; });
       [driver] = take(1); if (driver) { dress(driver.f, { shirt: '#8A7A5A', pants: C.darkTan, hair: 'short' }); driver.f.visible = true; driver.f.parent = auto; }
       [gateGuard] = take(1); if (gateGuard) { dress(gateGuard.f, { shirt: C.darkTan, pants: C.darkBlue, hair: 'cap', hatColor: C.darkBlue }); gateGuard.f.visible = true; put(gateGuard.f, 16.2, 41.2, -.5, 'idle'); }
       cricket = take(2); cricket.forEach((P, i) => { dress(P.f, { shirt: C.white, pants: C.white, hair: 'short' }); P.f.visible = true; });
-      if (hi) { sitters = take(3); sitters.forEach((P, i) => { casual(P); P.f.visible = true; put(P.f, [16.4, 18.6, 31.5][i], [36.2, 37.4, 37.6][i], [1.4, -2.2, -1.9][i], 'sit', 0); }); }
+      if (hi) { sitters = take(3); sitters.forEach((P, i) => { casual(P); P.f.visible = true; put(P.f, [12.5, 14.6, 31.5][i], [40.2, 40.7, 37.6][i], [-.6, -1.2, -1.9][i], 'sit', 0); }); }
     } else if (mode === 1) {
-      friends = take(3); friends.forEach(P => { casual(P); P.f.visible = true; });
+      friends = take(5); friends.forEach(P => { casual(P); P.f.visible = true; });
       if (friends[0]) put(friends[0].f, 39.2, 38.3, -Math.PI / 2, 'cheer'); // the storyteller, facing the camera
-      if (friends[1]) put(friends[1].f, 36.6, 35.9, -.8, 'clap');           // laughing
+      if (friends[1]) put(friends[1].f, 35.0, 36.6, -1.2, 'clap');           // laughing
       if (friends[2]) put(friends[2].f, 38.8, 40.8, -2.3, 'idle');          // sipping
+      if (friends[3]) put(friends[3].f, 33.75, 35.4, -1.7, 'sit', 1.65);     // sitting on his bike
+      if (friends[4]) put(friends[4].f, 37.7, 35.9, -.5, 'clap');           // doubled up laughing
       [chaiwala] = take(1); if (chaiwala) { dress(chaiwala.f, { shirt: C.white, pants: '#6C5A3E', hair: 'short', hairColor: '#3B2A20' }); chaiwala.f.visible = true; put(chaiwala.f, 43.6, 40.2, -Math.PI / 2, 'talk'); }
       [customer] = take(1); if (customer) { casual(customer); customer.f.visible = true; put(customer.f, 39.9, 38.0, Math.PI / 2, 'idle'); }
       cricket = take(2); cricket.forEach(P => { dress(P.f, { shirt: C.white, pants: C.white, hair: 'short' }); P.f.visible = true; });
       if (hi) { passers = take(2); passers.forEach((P, i) => { casual(P); P.f.visible = true; P.off = i * .5; }); }
     } else if (mode === 2) {
-      [sleeper] = take(1); if (sleeper) { casual(sleeper); dress(sleeper.f, { shirt: C.lavender }); sleeper.f.visible = true; sleeper.f.speed = 0; put(sleeper.f, 3.9, 26.5, 0, 'type', PH + .95); }
-      [libGuard] = take(1); if (libGuard) { dress(libGuard.f, { shirt: C.darkTan, pants: C.darkBlue, hair: 'cap', hatColor: C.darkBlue }); libGuard.f.visible = true; libGuard.f.moving = true; }
+      hikers = take(4);
+      const JK = ['#C0392B', '#2B4C7E', '#D98E04', '#3A5A40'];
+      hikers.forEach((P, i) => { dress(P.f, { shirt: P.shirt, pants: pick([C.darkBlue, C.black, C.darkGray]), hair: i === 2 ? 'cap' : P.hair, hatColor: C.red, hairColor: P.hairColor, vest: JK[i] }); P.f.visible = true; P.f.moving = true; });
     } else if (mode === 3) {
       team = take(low ? 2 : 3); team.forEach((P, i) => { dress(P.f, { shirt: CRAN, pants: C.black, hair: P.hair, hairColor: P.hairColor }); P.f.visible = true; put(P.f, [38.2, 43.8, 45.6][i], [23.4, 23.4, 22.6][i], [.3, -.3, -.5][i], 'cheer', DECK * PH); });
       fans = take(NP); fans.forEach((P, i) => { casual(P); P.f.visible = true; const [x, z] = SLOTS[i % SLOTS.length]; put(P.f, x, z, Math.PI + (R() - .5) * .5, i % 4 === 3 ? 'clap' : 'cheer'); P.f.speed = .8 + (i % 3) * .15; });
@@ -575,8 +556,8 @@ export async function build(ctx) {
       title: { kicker: 'Delhi Technological University', big: 'First day.', small: 'BA (Hons) Economics' } },
     { cam: { pos: [X0 + 27.6, 4.9, Z0 + 36.0], look: [X0 + 37.6, 4.1, Z0 + 38.4], fov: 40, aperture: .0013 }, mood: 'day', hold: 7.5,
       title: { big: 'Chai between classes.', small: 'Where every argument started.' } },
-    { cam: { pos: [X0 + 4.2, 6.0, Z0 + 38], look: [X0 + 7.8, 3.5, Z0 + 25.5], fov: 36, aperture: .0015 }, mood: 'night', hold: 7.5,
-      title: { big: 'The library, after hours.', small: 'Top 5% of 120 in Applied Econometrics' } },
+    { cam: { pos: [X0 + 38, 10, Z0 + 33.5], look: [X0 + 10, 14.5, Z0 + 29], fov: 47, aperture: .0005, wide: false, dolly: false }, mood: 'golden', hold: 8,
+      title: { big: 'First mountain.', small: 'Tungnath, with friends' } },
     { cam: { pos: [X0 + 40, 11, Z0 + 35.5], look: [X0 + 40.2, 6.6, Z0 + 23], fov: 46, aperture: .0013 }, mood: 'night', hold: 7.5,
       title: { big: 'Our club, on stage.', small: 'Vice President, Rotaract · #1 of 60+ clubs' } },
     { cam: { pos: [X0 + 33.5, 4.6, Z0 + 33.5], look: [X0 + 24.8, 6.8, Z0 + 21.5], fov: 42, aperture: .0008 }, mood: 'golden', hold: 7.5,
@@ -591,6 +572,7 @@ export async function build(ctx) {
   ];
 
   /* ================================================================ update */
+  const _tp = [0, 0, 0]; let bellRung = false;
   let mode = -1, chimed = false, cheerSnd = false, plSnd = [false, false], oneSnd = false, hornSnd = false, capSnd = 0;
   const pathY = lz => lz < 15.9 ? 5 * PH : lz < 16.9 ? 3 * PH : lz < 17.9 ? 2 * PH : PH;
 
@@ -601,14 +583,12 @@ export async function build(ctx) {
     if (mode < 0) { mode = 0; cast(0); }
     const S = s.beat === mode ? s.since : 99;
     const T = Math.floor(t * 12) / 12, ST = Math.floor(S * 12) / 12;
-    const night = (window.__film && window.__film.R) ? window.__film.R.night : (mode === 2 || mode === 3 ? 1 : 0);
+    const night = (window.__film && window.__film.R) ? window.__film.R.night : (mode === 3 ? 1 : 0);
 
     /* --- night light --- */
     nightG.visible = night > .02;
     for (let i = 0; i < nightMats.length; i++) nightMats[i][0].opacity = nightMats[i][1] * night;
-    torch.visible = torchPool.visible = mode === 2;
     stageBanner.material.color.setScalar(.55 + .45 * night);
-    chalk.material.color.setScalar(.75 + .25 * night);
     wash1.position.x = X0 + 41 + Math.sin(t * .9) * 4; wash2.position.x = X0 + 41 - Math.sin(t * .9 + .6) * 4;
 
     /* --- clock: in shot 1 it ticks from 8:58 to 9:00 and strikes --- */
@@ -652,12 +632,12 @@ export async function build(ctx) {
     /* --- cricket on the west lawn; in shot 2 the ball gets away and rolls to the chai stall --- */
     const SB = mode === 1 ? S : -1;
     if (cricket.length) {
-      const bat = cricket[0].f; put(bat, 5.4, 38.5, Math.PI / 2, mode === 1 && SB > .3 && SB < 1.6 ? 'cheer' : 'idle');
+      const bat = cricket[0].f; put(bat, 10.2, 38.5, Math.PI / 2, mode === 1 && SB > .3 && SB < 1.6 ? 'cheer' : 'idle');
       const bow = cricket[1] && cricket[1].f;
       if (mode === 1 && bow) {
         // the ball: hit at 0.2 s, rolls east along the wall line and stops by the sipping friend's feet
         const bk = clamp01((SB - .2) / 3.4), e = 1 - Math.pow(1 - bk, 2.2);
-        let bx = 8 + (37.6 - 8) * e, bz = 39 + (42.1 - 39) * clamp01(bk * 3);
+        let bx = 11 + (37.6 - 11) * e, bz = 39 + (42.1 - 39) * clamp01(bk * 3);
         const chase = clamp01((SB - .6) / 3.6), cx = 14 + (36.4 - 14) * (1 - Math.pow(1 - chase, 1.6)), cz = 38.5 + (41.6 - 38.5) * clamp01(chase * 2.5);
         if (SB < 4.4) { put(bow, cx, cz, Math.atan2(bx - cx, bz - cz), chase < 1 ? 'run' : 'idle'); }
         else if (SB < 5.0) { put(bow, 36.4, 41.6, Math.PI / 2, 'carry'); bx = 37.3; bz = 41.7; }
@@ -672,7 +652,9 @@ export async function build(ctx) {
       const beat = Math.floor(ST / 1.25) % 4;
       if (friends[0]) friends[0].f.pose = beat === 3 ? 'talk' : beat % 2 ? 'wave' : 'cheer';
       if (friends[1]) friends[1].f.pose = beat === 0 ? 'talk' : 'clap';
-      if (friends[2]) friends[2].f.pose = SB > 3.8 && SB < 4.6 ? 'point' : 'idle';
+      if (friends[2]) friends[2].f.pose = SB > 3.8 && SB < 4.6 ? 'point' : beat === 2 ? 'clap' : 'idle';
+      if (friends[3]) friends[3].f.pose = 'sit';
+      if (friends[4]) friends[4].f.pose = beat === 1 ? 'cheer' : 'clap';
       if (chaiwala) chaiwala.f.pose = beat % 2 ? 'carry' : 'talk';
       passers.forEach((P, i) => { const u = ((T * .9 + P.off * 20) % 20); const lz = i ? 44 - u * 1.3 : 20 + u * 1.3; put(P.f, i ? 23 : 25, lz, i ? Math.PI : 0, 'walk'); P.f.visible = lz > 18 && lz < 44; });
     }
@@ -686,26 +668,25 @@ export async function build(ctx) {
     steam.instanceMatrix.needsUpdate = true;
     steam.visible = mode === 0 || mode === 1 || mode === 4;
 
-    /* --- shot 3: the library after hours --- */
-    const cp = mode === 2 ? Math.round(clamp01((S - .4) / 5.4) * 60) / 60 : 1;
-    if (cp !== chalkP || chalkDrawn < 0) { chalkP = cp; chalkDrawn = 1; chalk.userData.redraw(); }
-    if (libGuard) {
-      // walks east past the window, turns at the end, walks back
-      // the night guard comes in through the east door at ~4.5 s and walks the aisle behind the desks
-      const SL = mode === 2 ? S : 0, w = Math.max(0, SL - 4.3) * 1.7;
-      const lx = 15 - Math.min(w, 11), dir = -Math.PI / 2, stop = w >= 11;
-      put(libGuard.f, lx, 22.2, stop ? -2.2 : dir, stop ? 'point' : 'carry', PH); libGuard.f.moving = !stop; libGuard.f.visible = SL > 4.3;
-      const f = libGuard.f, sn = Math.sin(dir), cs = Math.cos(dir);
-      torch.position.set(f.x + .7 * cs + 1.4 * sn, f.y + 2.95, f.z - .7 * sn + 1.4 * cs); torch.rotation.set(.45, libGuard.f.ry, 0);
-      torchPool.position.set(f.x + .7 * cs + 4.2 * sn, PH + .04, f.z - .7 * sn + 4.2 * cs); torchPool.rotation.z = dir;
+    /* --- shot 3: Tungnath. The line climbs, Pratham tops out first; flags flutter, mist drifts --- */
+    const SM = mode === 2 ? S : -1;
+    for (let i = 0; i < flagPts.length; i++) {
+      const [x, y, z, yaw] = flagPts[i];
+      dummy.position.set(X0 + x, y, Z0 + z); dummy.rotation.set(0, yaw + Math.PI / 2 + Math.sin(t * 4 + i * .9) * .35, Math.sin(t * 3 + i) * .12); dummy.scale.setScalar(1); dummy.updateMatrix(); flags.setMatrixAt(i, dummy.matrix);
     }
-    for (let i = 0; i < zzz.length; i++) {
-      const m = zzz[i]; m.visible = mode === 2;
-      if (!m.visible) continue;
-      const tau = ((t * .45 + i / 3) % 1);
-      m.position.set(X0 + 4.4 + tau * .9 + Math.sin(tau * 6) * .15, 3.7 + tau * 2.2, Z0 + 27.2); m.scale.setScalar(.35 + tau * .45);
-      m.material.opacity = tau < .15 ? tau / .15 : 1 - (tau - .15) / .85;
-    }
+    flags.instanceMatrix.needsUpdate = true;
+    sunM.visible = mode === 2;
+    for (let i = 0; i < mist.length; i++) { const m = mist[i], bs = m.userData.base; m.visible = mode === 2; m.position.set(bs[0] + Math.sin(t * .15 + i) * 1.5, bs[1] + Math.sin(t * .2 + i * 2) * .3, bs[2] + Math.sin(t * .11 + i * 3) * 2.5); }
+    const topped = mode === 2 && SM >= 3.7;
+    if (topped && !bellRung) { bellRung = true; sfx && sfx.play('chime'); }
+    if (mode !== 2) bellRung = false;
+    templeBell.rotation.z = topped ? Math.sin(T * 8) * .5 * Math.max(0, 1 - (SM - 3.7) / 4) : 0;
+    hikers.forEach((P, i) => {
+      // the friends climb slower: still on the trail when Pratham tops out, the first one arrives near the end
+      const f = P.f, endU = TRAIL.length - 1, u = Math.min(endU, 1.5 + Math.max(0, SM) * .8 - i * 1.2);
+      trailAt(u, _tp); const at = u >= endU;
+      put(f, _tp[0], _tp[1] + (at ? 2.2 : 0), at ? Math.PI / 2 : -Math.PI / 2, at ? 'cheer' : 'walk', _tp[2]); f.moving = !at;
+    });
 
     /* --- shot 4: the stage --- */
     const SS = mode === 3 ? ST : -1;
@@ -784,17 +765,17 @@ export async function build(ctx) {
         const beat = Math.floor(ST / 1.25) % 4;
         put(hero, 35.9, 40.9, Math.PI + .75, beat === 1 || beat === 3 ? 'clap' : 'talk');
       } else if (mode === 2) {
-        put(hero, 10.5, 26.5, 0, 'type', PH + .95); hero.speed = .6;
+        const u = Math.min(TRAIL.length - 1, .3 + Math.max(0, S) * 2.6), up = u >= TRAIL.length - 1;
+        trailAt(u, _tp); put(hero, _tp[0], _tp[1], up ? Math.PI / 2 : -Math.PI / 2, up ? 'cheer' : 'walk', _tp[2]);
       } else if (mode === 3) {
         const lift = sm((ST - 1.0) / .8);
         put(hero, 41, 22.8, 0, S < 1.0 ? 'wave' : lift < 1 ? 'carry' : 'cheer', DECK * PH);
       } else if (mode === 4) {
         put(hero, 28.6, 23.6, -.45, undefined);
       }
-      if (mode !== 2) hero.speed = 1;
+      hero.speed = 1;
       const bob = hero.pose === 'cheer' ? Math.max(0, Math.sin((T * hero.speed + hero.phase) * 8)) * .45 : hero.pose === 'walk' ? Math.abs(Math.cos((T * hero.speed + hero.phase) * 7)) * .08 : 0;
-      pack.position.set(hero.x, hero.y + bob + 2.05 - (hero.pose === 'type' || hero.pose === 'sit' ? 1.25 : 0), hero.z); pack.rotation.y = hero.ry;
-      if (mode === 2) pack.position.set(X0 + 12.6, .45, Z0 + 26.2);   // dropped by the desk
+      pack.position.set(hero.x, hero.y + bob + 2.05 - (hero.pose === 'sit' ? 1.25 : 0), hero.z); pack.rotation.y = hero.ry;
       if (mode === 1) { pack.position.set(X0 + 33.0, 0, Z0 + 36.8); pack.rotation.y = 2.2; }   // dropped on the grass
       if (mode === 3) {
         const lift = sm((ST - 1.0) / .8);
@@ -811,5 +792,5 @@ export async function build(ctx) {
   console.log('[dtu] pieces', pieces, 'figures', F.length);
   window.__dtuStats = { pieces, figures: F.length };
 
-  return { group, beats, update, clickables, onBeat(i) { if (i === 2) chalkDrawn = -1; } };
+  return { group, beats, update, clickables, onBeat(i) {} };
 }

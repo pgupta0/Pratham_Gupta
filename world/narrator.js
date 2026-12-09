@@ -4,11 +4,14 @@
    is done, so a shot holds until its line has been said. */
 import { VOICE_FILES, speakable } from './story.js';
 
-// a calm female voice; Indian English first, then the most natural female voices each browser ships
+// a calm, clear female voice with an Irish lilt, in the spirit of a friendly AI assistant;
+// then the most natural female voices each browser ships
 const PREFER = [
-  /Neerja.*Natural/i, /Aashi|Ananya|Kavya/i, /en-IN.*Female/i, /Veena/i,                            // Indian English (Edge, Apple)
-  /(Aria|Jenny|Sonia|Libby|Natasha|Clara|Emma|Ava|Michelle|Sara).*(Natural|Online)/i,             // natural female voices (Edge)
-  /Google UK English Female/i, /Google US English/i, /Samantha/i, /Serena/i, /Karen/i, /Moira/i, /Tessa/i, /Zira/i,
+  /Emily.*(Natural|Online)/i, /en-IE.*(Natural|Online)/i, /Moira/i, /en-IE/i,                       // Irish English (Edge, Apple)
+  /(Sonia|Libby|Maisie|Hollie|Abbi|Bella|Olivia).*(Natural|Online)/i,                                // British English natural (Edge)
+  /(Aria|Jenny|Michelle|Ava|Emma|Sara|Natasha|Clara).*(Natural|Online)/i,                            // other natural female voices (Edge)
+  /Neerja.*Natural/i, /Veena/i,
+  /Google UK English Female/i, /Samantha/i, /Serena/i, /Karen/i, /Tessa/i, /Google US English/i, /Zira/i,
 ];
 const MALE = /\b(male|man|guy|ryan|andrew|brian|christopher|eric|thomas|prabhat|madhur|daniel|rishi|arthur|aaron|david|mark|george|james|alex|fred)\b/i;
 export class Narrator {
@@ -27,7 +30,7 @@ export class Narrator {
   }
   get available() { return !!this.synth || this.files.size > 0; }
   // seconds a line takes to say at our pace, for when the speech engine never reports the end
-  estimate(text) { return speakable(text).split(/\s+/).length / 2.3 + .7; }
+  estimate(text) { return speakable(text).split(/\s+/).length / 2.45 + .7; }
   stop() {
     if (this.synth) this.synth.cancel();
     if (this.audio) { this.audio.pause(); this.audio = null; }
@@ -50,7 +53,7 @@ export class Narrator {
     if (!this.synth) { done(); return; }
     const u = new SpeechSynthesisUtterance(speakable(text));
     if (this.voice) { u.voice = this.voice; u.lang = this.voice.lang; } else u.lang = 'en-IN';
-    u.rate = .9; u.pitch = 1.02; u.volume = .95;   // unhurried and soft
+    u.rate = .97; u.pitch = 1.03; u.volume = .95;   // clear and composed, not hurried
     u.onend = done; u.onerror = done;
     this.synth.speak(u);
   }

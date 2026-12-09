@@ -1,15 +1,12 @@
-/* bitsom.js: BITS School of Management, Mumbai (MBA 2025–27). MBA life, told as four moments.
-   Shot 1  morning  "Back to class."   An auto-rickshaw pulls up at the white-and-glass block; Pratham hops out with
-                                       a backpack and a rolling suitcase; classmates on the entrance steps with laptops
-                                       and coffee; one runs late for class.
-   Shot 2  night    "One more slide."  A glass case room at 3 a.m.: four teammates, laptops glowing, sticky notes on the
-                                       glass, pizza boxes, one asleep (Zzz). The screen flips from the deck to a
-                                       leaderboard, our row climbs over the Top 30 line, everyone jumps up.
-   Shot 3  night    "Fest night."      The Roar & Conclave stage: the drop hits, beams sweep, the crowd bounces, a plain
-                                       sponsor board; Pratham side-stage with a headset gives a thumbs up.
-   Shot 4  day      "Two days, no missed detail."  The Deans Conference hall: a car pulls up, a dean steps out,
-                                       Pratham (earpiece) guides guests in; staff set chairs in perfect rows; a caterer
-                                       wheels a trolley.
+/* bitsom.js: BITS School of Management, Mumbai (MBA 2025–27). MBA life, told as five moments.
+   Shot 1  morning "Back to class."   auto-rickshaw drop-off, classmates on the steps, Pratham arrives with a suitcase.
+   Shot 2  night   "One more slide."  the case room at 3 a.m.; the screen flips to the leaderboard; everyone jumps.
+   Shot 3  dusk    "New games."       rec corner: Pratham pots a ball at the pool table under a hanging lamp,
+                                      a friend claps; next door two friends rally a shuttle under the court lights.
+   Shot 4  day     "The wall of wins." plaques light up one by one as Pratham walks along the wall.
+   Shot 5  golden  "Trusted with the big jobs." role boards light up in turn, each with a small brick vignette;
+                                      a friend comes over for a high five.
+   Real lights are never added: night/dusk light comes from glow pieces and additive cones.
    Coordinates are world studs (plot centre 0, 0; x -24..24, z -24..24). */
 
 const MAG = '#D6336C', NAVY = '#14213D', GLASS = '#8CC4DE', WARM = '#EDE4D3', SANDT = '#DCCBA6', ASPH = '#4A4E55';
@@ -32,28 +29,26 @@ export async function build(ctx) {
 
   /* ================================================================ layout
      academic block  x -23..5,  z -23..-7 ; canopy x -16..-2, z -7..4 ; entrance steps x -16..-12 / -6..-2, z -7..-3
-     fest stage      x 8..24,   z -22..-11 ; crowd floor x 9..24, z -10..0
+     rec corner      x 6..24,   z -23..-5  (badminton court x 9..21, z -21..-15; pool deck x 8..18, z -12..-5)
      case room       x -22..-6, z 8..18   (glass box, open to the south)
-     deans hall      x 6..23,   z 5..17   (pavilion, open west + south) ; driveway z 19..23, x 4..24
+     wall of wins    x 7..23,   z 5..6    (faces south) ; wall of responsibilities x 22..23, z 8..24 (faces west)
      promenade z 0..4 ; south gate path x 0..4 */
   const blocked = new Set();
   const block = (x0, z0, x1, z1) => { for (let x = x0; x < x1; x++) for (let z = z0; z < z1; z++) blocked.add(x + ',' + z); };
   block(-23, -23, 5, -7);
-  block(8, -22, 24, -11);
   block(-16, -7, -12, -3); block(-6, -7, -2, -3);
   block(-22, 8, -6, 18);
-  block(6, 5, 23, 17);
+  block(7, 5, 23, 7); block(22, 8, 23, 24);
   const PLANTERS = low ? [[-20, -4]] : [[-20, -4], [-1, -5], [-23, 20]];
   for (const [x, z] of PLANTERS) block(x, z, x + 3, z + 3);
 
   /* ---------------------------------------------------------------- paving */
   const col = (x, z) => {
-    if (z >= 19 && z < 24 && x >= 4) return z === 19 ? C.white : ASPH;                                                    // driveway
+    if (x >= 8 && x < 22 && z >= -22 && z < -14) return (x >= 9 && x < 21 && z >= -21 && z < -15) ? '#2F8A66' : '#245A45';   // court
+    if (x >= 8 && x < 18 && z >= -12 && z < -5) return '#B98557';                                                          // pool deck
     if (z >= 0 && z < 4) return (z === 0 || z === 3) ? C.darkTan : SANDT;                                                   // promenade
     if (x >= 0 && x < 4 && z >= 4) return (x === 0 || x === 3) ? C.darkTan : SANDT;                                         // south gate path
     if (x >= -11 && x < -7 && z >= -7 && z < 0) return MAG;                                                                 // entrance carpet
-    if (x >= 9 && z >= -10 && z < 0) return C.lightGray;                                                                    // crowd floor
-    if (z === 17 || z === 18) return x >= 6 ? C.lightGray : ((Math.floor(x / 2) + Math.floor(z / 2)) % 2 ? WARM : C.white);
     return ((Math.floor(x / 2) + Math.floor(z / 2)) % 2) ? WARM : C.white;
   };
   const used = new Set();
@@ -70,8 +65,6 @@ export async function build(ctx) {
     for (let i = 0; i < best[0]; i++) for (let k = 0; k < best[1]; k++) used.add((x + i) + ',' + (z + k));
     b.tile(x, 0, z, best[0], best[1], c);
   }
-  // dashed centre line on the driveway
-  if (hi) for (let x = 6; x < 24; x += 3) b.tile(x, 1, 21.4, 1.6, .25, C.white, { studs: false });
 
   const sign = (x, y, z, w, h, text, o = {}) => b.print(x, y, z, w, h, (g, W, H) => {
     g.fillStyle = o.bg || MAG; g.fillRect(0, 0, W, H);
@@ -178,7 +171,7 @@ export async function build(ctx) {
     b.brick(x - .3, 19, z + .1, 1.6, .8, C.darkGray, { h: 1, studs: false });
     b.brick(x - .2, 18.4, z + .2, 1.4, .6, '#FFE6A8', { h: .6, mat: 'glow', studs: false });
   };
-  for (const [x, z] of (hi ? [[-20, 4], [8.5, 3], [-3, 19], [-24, 17]] : [[8.5, 3]])) lamp(x, z);
+  for (const [x, z] of (hi ? [[-20, 4], [22.5, 2], [-3, 19], [-24, 17]] : [[22.5, 2]])) lamp(x, z);
   if (hi) {
     for (const [x0, x1] of [[-23, -17], [0, 5]]) for (let x = x0; x < x1; x++) { b.leaf(x + .5, 2, -6.4, .75 + R() * .25, pick([C.green, C.darkGreen, C.brightGreen])); if (R() < .5) b.round(x, 1, -6, pick([C.coral, C.yellow, MAG, C.white]), { h: 1 }); }
     // parked scooters by the path
@@ -297,149 +290,194 @@ export async function build(ctx) {
   b.round(TX + 6, 6, TZ + .3, C.white, { h: 2, studs: false }); b.round(TX + 1, 6, TZ + 2.2, C.white, { h: 2, studs: false }); b.round(TX + 5.3, 6, TZ + 2.2, '#C9A27A', { h: 2, studs: false });
   if (hi) { b.round(RX0 + 1.4, 1, RZ1 - 2.2, C.white, { d: 2, h: 3 }); b.leaf(RX0 + 2.4, 6, RZ1 - 1.2, 1.2, C.green); b.brick(RX1 - 2.5, 1, RZ0 + 2, 1.4, 1, C.darkGray, { h: 2, studs: false }); }
 
-  /* ================================================================ festival stage */
-  b.fill(10, 0, -21, 12, 6, 10, C.black);
-  b.tiles(10, 6, -21, 12, 10, '#2A2D33');
-  b.fill(8, 0, -14, 2, 3, 3, C.darkGray); b.fill(9, 3, -14, 1, 3, 3, C.darkGray);
-  b.fill(8, 0, -22, 16, 42, 1, C.black);
-  // east wing: a small side-stage deck where the crew stands
-  b.fill(22, 0, -11, 2, 6, 2, C.darkGray); b.tiles(22, 6, -11, 2, 2, '#2A2D33');
-  for (const x of [10, 20]) {
-    b.brick(x, 7, -20, 2, 2, C.black, { h: 12, studs: false }); b.tile(x, 19, -20, 2, 2, C.darkGray);
-    b.print(x + .1, 7.4, -18, 1.8, 4.4, (g, W, H) => {
-      g.fillStyle = '#141619'; g.fillRect(0, 0, W, H);
-      for (const [cy, r] of [[.2, .16], [.52, .3], [.84, .16]]) { g.fillStyle = '#2C3036'; g.beginPath(); g.arc(W / 2, H * cy, W * r, 0, 7); g.fill(); g.fillStyle = '#0A0B0D'; g.beginPath(); g.arc(W / 2, H * cy, W * r * .45, 0, 7); g.fill(); }
-    }, { face: 's' });
-  }
-  // mic stand and a keyboard on stage
-  b.round(15.6, 7, -15.6, C.black, { h: 1, studs: false }); b.brick(15.95, 8, -15.25, .1, .1, C.silver, { h: 9, mat: 'metal', studs: false });
-  if (hi) { b.brick(12, 7, -18, 3, 1, C.black, { h: 5, studs: false }); b.tile(12, 12, -18, 3, 1, C.white, { studs: false }); }
-  const SIL = C.silver, trussY = 44;
-  const tower = (x0, z0) => {
-    for (let y = 0; y < trussY; y += 4) {
-      for (const [dx, dz] of [[.1, .1], [1.6, .1], [.1, 1.6], [1.6, 1.6]]) b.brick(x0 + dx, y, z0 + dz, .3, .3, SIL, { h: 4, mat: 'metal', studs: false });
-      b.brick(x0 + .1, y + 3.4, z0 + .1, 1.8, .3, SIL, { h: .6, mat: 'metal', studs: false }); b.brick(x0 + .1, y + 3.4, z0 + 1.6, 1.8, .3, SIL, { h: .6, mat: 'metal', studs: false });
-      if (hi) { b.brick(x0 + .1, y + 1.4, z0 + .4, .3, 1.2, SIL, { h: .6, mat: 'metal', studs: false }); b.brick(x0 + 1.6, y + 1.4, z0 + .4, .3, 1.2, SIL, { h: .6, mat: 'metal', studs: false }); }
-    }
-    b.plate(x0 - .5, 0, z0 - .5, 3, 3, C.darkGray, { studs: false });
-  };
-  tower(8, -13); tower(22, -14);
-  for (const [dy, dz] of [[0, .1], [0, 1.6], [3.4, .1], [3.4, 1.6]]) b.brick(8, trussY + dy, -13 + dz, 16, .3, SIL, { h: .6, mat: 'metal', studs: false });
-  for (let x = 8.1; x < 24; x += 1.5) { b.brick(x, trussY, -12.9, .3, 1.8, SIL, { h: .6, mat: 'metal', studs: false }); if (hi) b.brick(x, trussY + .6, -12.75, .3, .3, SIL, { h: 2.8, mat: 'metal', studs: false }); }
-  b.print(10, 37.4, -11, 12, 2.6, (g, W, H) => {
-    const gr = g.createLinearGradient(0, 0, W, H); gr.addColorStop(0, '#E8336F'); gr.addColorStop(.55, '#C2185B'); gr.addColorStop(1, '#FF7A1A'); g.fillStyle = gr; g.fillRect(0, 0, W, H);
-    g.fillStyle = 'rgba(255,255,255,.12)'; for (let i = 0; i < 9; i++) { g.beginPath(); g.moveTo(W * (i / 9), H); g.lineTo(W * (i / 9 + .06), 0); g.lineTo(W * (i / 9 + .09), 0); g.lineTo(W * (i / 9 + .03), H); g.fill(); }
-    g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#fff';
-    g.shadowColor = 'rgba(0,0,0,.35)'; g.shadowBlur = H * .05; g.shadowOffsetY = H * .02;
-    fitText(g, 'Roar & Conclave', W / 2, H * .44, W * .9, H * .58, 900);
-    g.shadowBlur = 0; g.shadowOffsetY = 0; g.fillStyle = '#FFE3A3';
-    fitText(g, 'CULTURAL FEST  ·  CXO SUMMIT', W / 2, H * .84, W * .7, H * .14, 800);
-  }, { face: 's', px: 80, glow: true });
-  b.brick(10, 43.9, -11.2, 12, .2, C.black, { h: .5, studs: false });
-  for (const [x, t] of [[8.1, 'ROAR'], [22.1, 'CONCLAVE']]) b.print(x, 12, x < 10 ? -10.9 : -11.9, 1.8, 8.5, (g, W, H) => {
-    g.fillStyle = x < 10 ? MAG : '#1B2B5E'; g.fillRect(0, 0, W, H); g.fillStyle = '#fff'; g.textAlign = 'center'; g.textBaseline = 'middle';
-    const n = t.length; for (let i = 0; i < n; i++) { g.font = `900 ${Math.min(W * .7, H / n * .8)}px ${FONT}`; g.fillText(t[i], W / 2, H * (i + .55) / n); }
-  }, { face: 's', px: 60 });
-  for (let y = 4; y < 42; y += 6) { b.brick(8.8, y, -11.25, .4, .25, '#FF4FA3', { h: 1, mat: 'glow', studs: false }); b.brick(22.8, y, -12.25, .4, .25, '#47D7FF', { h: 1, mat: 'glow', studs: false }); }
-  for (let x = 8.5; x < 24; x += 2) b.brick(x, 41, -21.1, 1, .2, ['#FF4FA3', '#FFD23F', '#47D7FF', '#8CFF6A'][Math.round(x) % 4], { h: 1, mat: 'glow', studs: false });
-  if (hi) {
-    for (let x = 10; x <= 22; x += 2) b.brick(x, 1, -10, .3, .3, SIL, { h: 6, mat: 'metal', studs: false });
-    b.brick(10, 6, -10, 12.3, .3, SIL, { h: .6, mat: 'metal', studs: false }); b.brick(10, 3.5, -10, 12.3, .3, SIL, { h: .5, mat: 'metal', studs: false });
-    b.fill(19, 1, 1, 4, 3, 2, C.black); b.tiles(19, 4, 1, 4, 2, C.darkGray);
-    b.print(19.2, 4.2, 1.2, 3.6, 1.6, (g, W, H) => { g.fillStyle = '#16181c'; g.fillRect(0, 0, W, H); for (let i = 0; i < 12; i++) { g.fillStyle = ['#ff4fa3', '#ffd23f', '#47d7ff'][i % 3]; g.fillRect(W * (.05 + i * .075), H * (.2 + (i * 37 % 50) / 100), W * .04, H * .12); } }, { face: 'top', glow: true });
-  }
-  // the sponsor board: plain type, on the back wall
-  b.print(11, 16, -21, 10, 6.2, (g, W, H) => {
-    const bg = g.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, '#120A1E'); bg.addColorStop(1, '#2A0D24'); g.fillStyle = bg; g.fillRect(0, 0, W, H);
-    g.strokeStyle = 'rgba(214,51,108,.6)'; g.lineWidth = H * .015; g.strokeRect(H * .03, H * .03, W - H * .06, H - H * .06);
-    g.textAlign = 'center'; g.textBaseline = 'middle';
-    g.fillStyle = '#F7B6CF'; fitText(g, 'ROAR & CONCLAVE', W / 2, H * .17, W * .7, H * .09, 800);
-    g.fillStyle = '#C9B8D8'; fitText(g, 'TITLE SPONSOR', W / 2, H * .36, W * .6, H * .07, 700);
-    g.fillStyle = '#ffffff'; g.shadowColor = '#FF4FA3'; g.shadowBlur = H * .04; fitText(g, 'SBI', W / 2, H * .6, W * .6, H * .3, 900); g.shadowBlur = 0;
-    g.fillStyle = '#FF4FA3'; g.fillRect(W * .2, H * .8, W * .6, H * .012);
-  }, { face: 's', glow: true, px: 80 });
-
-  // flashing lights (instanced, coloured per frame)
-  const LCOL = ['#FF3F9A', '#FFD23F', '#36D6FF', '#9B5CFF', '#FF8A1F', '#7CFF5A'].map(c => new THREE.Color(c));
-  const lights = [];
-  for (let i = 0; i < 7; i++) lights.push({ x: 10.8 + i * 1.73, y: trussY * PH - .55, z: -12, kind: 0 });
-  for (let i = 0; i < 6; i++) lights.push({ x: 11 + i * 2, y: 7 * PH + .3, z: -11.6, kind: 1 });
-  for (let i = 0; i < 4; i++) lights.push({ x: i < 2 ? 9 : 23, y: (10 + (i % 2) * 14) * PH, z: i < 2 ? -11 : -12, kind: 2 });
-  const NL = lights.length;
-  const lightIM = new THREE.InstancedMesh(new THREE.CylinderGeometry(.38, .3, .7, 12), new THREE.MeshBasicMaterial({ color: '#ffffff', toneMapped: false }), NL);
-  const housing = new THREE.InstancedMesh(new THREE.CylinderGeometry(.46, .46, .5, 12), new THREE.MeshStandardMaterial({ color: '#16181c', roughness: .4, metalness: .5 }), NL);
   const dummy = new THREE.Object3D(), tmpC = new THREE.Color();
-  lights.forEach((L, i) => {
-    dummy.position.set(L.x, L.y, L.z); dummy.rotation.set(L.kind === 1 ? -.5 : L.kind === 0 ? .4 : 0, 0, L.kind === 2 ? (L.x < 15 ? -1.2 : 1.2) : 0); dummy.updateMatrix();
-    lightIM.setMatrixAt(i, dummy.matrix); lightIM.setColorAt(i, LCOL[i % LCOL.length]);
-    dummy.position.y += L.kind === 1 ? -.35 : .3; dummy.updateMatrix(); housing.setMatrixAt(i, dummy.matrix);
-  });
-  housing.castShadow = true; group.add(lightIM, housing);
-  const beamGeo = new THREE.ConeGeometry(2.2, 17, 20, 1, true); beamGeo.translate(0, -8.5, 0);
-  const beamMat = new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: hi ? .035 : .06, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, toneMapped: false });
-  const NB = 7, beamIM = new THREE.InstancedMesh(beamGeo, beamMat, NB); beamIM.frustumCulled = false; group.add(beamIM);
-  // a follow-spot that finds Pratham side-stage
-  const spot = new THREE.Mesh(new THREE.ConeGeometry(1.6, 12, 20, 1, true).translate(0, -6, 0), new THREE.MeshBasicMaterial({ color: '#FFE9C0', transparent: true, opacity: .04, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, toneMapped: false }));
-  spot.position.set(20.4, 7 * PH + 12.4, -12.1); spot.visible = false; group.add(spot);
-  const spotDisc = new THREE.Mesh(new THREE.CircleGeometry(1.5, 20), new THREE.MeshBasicMaterial({ color: '#FFE9C0', transparent: true, opacity: .22, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false }));
-  spotDisc.rotation.x = -Math.PI / 2; spotDisc.position.set(20.4, 7 * PH + .03, -12.1); spotDisc.visible = false; group.add(spotDisc);
-  // concert lighting (real lights, only lit during the fest shot): a warm wash on stage + a soft front light on the crowd
-  const wash = new THREE.SpotLight('#FFC98A', 0, 40, .62, .7, 1.6); wash.position.set(14, 20, -3); wash.target.position.set(17, 2.8, -14);
-  const crowdLight = new THREE.PointLight('#FFB7D8', 0, 18, 1.6); crowdLight.position.set(13, 7.5, 1.5);
-  group.add(wash, wash.target, crowdLight);
-  const NLED = 24;
-  const ledIM = new THREE.InstancedMesh(new THREE.BoxGeometry(.42, .22, .08), new THREE.MeshBasicMaterial({ color: '#ffffff', toneMapped: false }), NLED);
-  for (let i = 0; i < NLED; i++) { dummy.position.set(10.25 + i * .5, 4 * PH, -10.95); dummy.rotation.set(0, 0, 0); dummy.updateMatrix(); ledIM.setMatrixAt(i, dummy.matrix); ledIM.setColorAt(i, LCOL[0]); }
-  group.add(ledIM);
+  /* ---------------------------------------------------------------- additive light cones (no real lights) */
+  const _up = new THREE.Vector3(0, -1, 0);
+  const lightCone = (from, to, r, c, op) => {
+    const len = from.distanceTo(to), g = new THREE.ConeGeometry(r, len, 20, 1, true); g.translate(0, -len / 2, 0);
+    const m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity: op, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, toneMapped: false }));
+    m.position.copy(from); m.quaternion.setFromUnitVectors(_up, to.clone().sub(from).normalize()); m.frustumCulled = false; group.add(m); return m;
+  };
+  const pool = (r, c, op, x, y, z) => { const m = new THREE.Mesh(new THREE.CircleGeometry(r, 24), new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity: op, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false })); m.rotation.x = -Math.PI / 2; m.position.set(x, y, z); group.add(m); return m; };
 
-  /* ================================================================ deans hall (pavilion) */
-  const HX0 = 6, HX1 = 23, HZ0 = 5, HZ1 = 17;
-  b.plates(HX0, 0, HZ0, HX1 - HX0, HZ1 - HZ0, C.lightGray, { studs: false });
-  b.tiles(HX0, 1, HZ0, HX1 - HX0, HZ1 - HZ0, '#C9C2B4');
-  b.tiles(HX0 + 3, 1, HZ0 + 3, 2, HZ1 - HZ0 - 3, '#8C2440');                                 // aisle runner (west)
-  b.wall(HX0, 1, HZ0, HX1 - HX0, 'x', 6, [C.white, C.white, C.white, C.white, C.white, NAVY]);
-  // east wall: glass
-  b.brick(HX1 - 1, 1, HZ0 + 1, 1, HZ1 - HZ0 - 1, C.darkGray, { h: 1, studs: false });
-  b.brick(HX1 - .65, 2, HZ0 + 1, .3, HZ1 - HZ0 - 1, C.tLightBlue, { h: 17, mat: 'trans', studs: false });
-  for (let z = HZ0 + 1; z < HZ1; z += 4) b.brick(HX1 - .7, 2, z, .4, .3, C.darkGray, { h: 17, studs: false });
-  for (const [x, z] of [[HX0, HZ1 - 1], [HX1 - 1, HZ1 - 1], [HX0, HZ0 + 5]]) b.round(x, 2, z, C.white, { h: 17, studs: false });
-  b.plates(HX0, 19, HZ0, HX1 - HX0, HZ1 - HZ0, C.white);
-  if (hi) b.tiles(HX0, 20, HZ0, HX1 - HX0, HZ1 - HZ0, C.lightGray);
-  b.brick(HX0, 17, HZ1 - 1, HX1 - HX0, 1, NAVY, { h: 2, studs: false });
-  b.print(HX0 + 1, 17.1, HZ1, HX1 - HX0 - 2, .75, (g, W, H) => {
-    g.fillStyle = NAVY; g.fillRect(0, 0, W, H); g.fillStyle = '#F4D27A'; g.textAlign = 'center'; g.textBaseline = 'middle';
-    fitText(g, 'ALL INDIA DEANS CONFERENCE', W / 2, H * .55, W * .9, H * .7, 800);
-  }, { face: 's', px: 80 });
-  // the stage end: riser, lectern, backdrop, flags
-  b.fill(HX0 + 3, 1, HZ0 + 1, 11, 2, 2, C.darkGray); b.tiles(HX0 + 3, 3, HZ0 + 1, 11, 2, NAVY);
-  b.brick(HX0 + 8, 3, HZ0 + 1.5, 1.4, 1, C.reddishBrown, { h: 6, studs: false }); b.tile(HX0 + 8, 9, HZ0 + 1.5, 1.4, 1, C.reddishBrown);
-  b.print(HX0 + 3.5, 5, HZ0 + 1, 10, 4.2, (g, W, H) => {
-    const gr = g.createLinearGradient(0, 0, W, 0); gr.addColorStop(0, '#14213D'); gr.addColorStop(1, '#2B3C66'); g.fillStyle = gr; g.fillRect(0, 0, W, H);
-    g.fillStyle = '#F4D27A'; g.fillRect(W * .06, H * .64, W * .88, H * .015);
-    g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#ffffff';
-    fitText(g, 'All India Deans Conference', W / 2, H * .38, W * .86, H * .17, 800);
-    g.fillStyle = '#C8D3EE'; fitText(g, 'BITS School of Management · Mumbai', W / 2, H * .8, W * .7, H * .08, 600);
+  /* ================================================================ rec corner: badminton court */
+  const NETX = 15;
+  const line = (x, z, l, w) => b.tile(x, 1, z, l, w, C.white, { studs: false });
+  line(9, -21, 12, .2); line(9, -15.2, 12, .2); line(9, -21, .2, 6); line(20.8, -21, .2, 6);
+  if (hi) { line(9, -18.1, 4, .2); line(17, -18.1, 3.8, .2); line(12.9, -21, .2, 6); line(16.9, -21, .2, 6); line(9.2, -20.6, 11.6, .12); line(9.2, -15.6, 11.6, .12); }
+  for (const z of [-21.6, -15]) { b.round(NETX - .5, 1, z, C.white, { h: 10, studs: false }); b.round(NETX - .5, 11, z, C.white, { h: 1, studs: false }); }
+  const net = b.print(NETX, 6.2, -21, 6.2, 1.65, (g, W, H) => {
+    g.clearRect(0, 0, W, H); g.strokeStyle = 'rgba(20,24,30,.85)'; g.lineWidth = 1.5;
+    for (let x = 0; x <= W; x += 8) { g.beginPath(); g.moveTo(x, H * .1); g.lineTo(x, H); g.stroke(); }
+    for (let y = H * .1; y <= H; y += 8) { g.beginPath(); g.moveTo(0, y); g.lineTo(W, y); g.stroke(); }
+    g.fillStyle = '#F4F4F4'; g.fillRect(0, 0, W, H * .12);
+  }, { face: 'e', transparent: true, px: 64 });
+  net.material.side = THREE.DoubleSide; net.material.depthWrite = false;
+  // court lights: two poles with glowing heads and soft cones
+  for (const [x, z, tx, tz] of [[8, -22.6, 12.5, -18.5], [22.4, -14, 17.5, -17.5]]) {
+    b.brick(x, 0, z, .5, .5, C.darkGray, { h: 30, mat: 'metal', studs: false });
+    b.brick(x - .5, 30, z - .3, 1.5, 1.1, C.darkGray, { h: 1, studs: false });
+    b.brick(x - .4, 29.4, z - .2, 1.3, .9, '#FFF6DE', { h: .6, mat: 'glow', studs: false });
+    lightCone(new THREE.Vector3(x + .25, 29.4 * PH, z + .25), new THREE.Vector3(tx, 0, tz), 4.2, '#FFF1D0', hi ? .045 : .06);
+    pool(4.2, '#FFE9C0', .12, tx, PH + .02, tz);
+  }
+  // benches, kit bags, a shuttle tube, plants along the court side
+  b.brick(6, 1, -20, 1, 4, C.reddishBrown, { h: 2, studs: false }); b.brick(6, 0, -20, 1, 1, C.darkGray, { h: 1, studs: false }); b.brick(6, 0, -17, 1, 1, C.darkGray, { h: 1, studs: false });
+  if (hi) {
+    b.brick(6.1, 3, -17, .8, .8, C.white, { h: 2, studs: false }); b.round(6.2, 3, -16.3, '#36AEBF', { d: .5, h: 2, mat: 'trans', studs: false });
+    b.brick(5.8, 1, -15.4, 1.4, 1, MAG, { h: 2, studs: false });
+    b.round(6.3, 3, -19.4, C.white, { d: .6, h: 4, studs: false });
+    for (const x of [9, 12, 18, 21]) { b.round(x, 1, -23.6, C.white, { d: 2, h: 3, studs: false }); b.leaf(x + 1, 5, -22.6, 1.1, pick([C.green, C.darkGreen, C.brightGreen])); }
+    sign(16, 30.5, -22.4, 4.5, 1.1, 'REC CORNER', { bg: NAVY, fg: '#FFD36B', glow: true, size: .6 });
+    b.brick(16, 0, -22.6, .4, .3, C.darkGray, { h: 31, studs: false }); b.brick(20.1, 0, -22.6, .4, .3, C.darkGray, { h: 31, studs: false });
+  }
+
+  /* ================================================================ rec corner: pool table under a pergola */
+  const BY = 5 * PH + .17;                                     // ball centre height on the cloth
+  for (const [x, z] of [[9, -11.5], [17, -11.5]]) b.round(x, 1, z, '#8A5A34', { h: 18, studs: false });
+  b.brick(8.6, 19, -11.5, 9.8, 1, '#8A5A34', { h: 1, studs: false });
+  for (let x = 9; x <= 17; x += hi ? 1.5 : 3) b.brick(x, 20, -11.6, .5, 4.2, '#9C6B3F', { h: 1, studs: false });
+  // string lights along the beams
+  if (hi) for (let x = 9.2; x < 18; x += .9) for (const z of [-11.2]) b.round(x, 18, z, ['#FFD36B', '#FF8FB8', '#8FE3FF'][Math.round(x * 3) % 3], { d: .35, h: .6, mat: 'glow', studs: false });
+  // the table
+  for (const [x, z] of [[10, -10], [15.4, -10], [10, -7.6], [15.4, -7.6]]) b.brick(x, 1, z, .6, .6, '#5A3A22', { h: 3, studs: false });
+  b.brick(10, 3, -10, 6, 3, '#6B3E22', { h: 1, studs: false });
+  b.brick(10, 4, -10, 6, .4, '#7A4A2A', { h: 1.4, studs: false }); b.brick(10, 4, -7.4, 6, .4, '#7A4A2A', { h: 1.4, studs: false });
+  b.brick(10, 4, -9.6, .4, 2.2, '#7A4A2A', { h: 1.4, studs: false }); b.brick(15.6, 4, -9.6, .4, 2.2, '#7A4A2A', { h: 1.4, studs: false });
+  b.tile(10.4, 4, -9.6, 5.2, 2.2, '#1E7A4C', { studs: false });
+  const POCK = [[10.55, -9.45], [13, -9.5], [15.45, -9.45], [10.55, -7.55], [13, -7.5], [15.45, -7.55]];
+  for (const [x, z] of POCK) b.round(x - .22, 5, z - .22, C.black, { d: .44, h: .12, studs: false });
+  // hanging lamp + its cone of light
+  b.brick(12.95, 12, -8.6, .1, .1, C.black, { h: 8, studs: false }); b.brick(12.95, 20, -11, .1, 2.5, C.black, { h: .3, studs: false });
+  b.brick(11.4, 11, -9.1, 3.2, 1, '#1F5A3A', { h: 1, studs: false });
+  b.brick(11.5, 10.6, -9, 3, .8, '#FFE2A8', { h: .4, mat: 'glow', studs: false });
+  lightCone(new THREE.Vector3(13, 10.6 * PH, -8.6), new THREE.Vector3(13, 2.05, -8.6), 2.6, '#FFE2A8', .07);
+  pool(3.2, '#FFE2A8', .16, 13, 5 * PH + .02, -8.6);
+  // balls (instanced: 0 cue, 1 the one that drops, the rest racked)
+  const BALLC = ['#F4F2EA', '#F2C21B', '#C91A09', '#0A3463', '#7B2D8E', '#FE8A18', '#1E2226', '#237841'];
+  const balls = new THREE.InstancedMesh(new THREE.SphereGeometry(.17, 14, 10), new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: .15 }), BALLC.length);
+  BALLC.forEach((c, i) => balls.setColorAt(i, tmpC.set(c))); balls.castShadow = true; group.add(balls);
+  const setBall = (i, x, y, z, sc = 1) => { dummy.position.set(x, y, z); dummy.rotation.set(0, 0, 0); dummy.scale.setScalar(sc); dummy.updateMatrix(); balls.setMatrixAt(i, dummy.matrix); };
+  const RACK = [[14.6, -8.2], [14.95, -8.0], [14.95, -8.4], [15.25, -7.85], [15.25, -8.2], [15.25, -8.55]];
+  RACK.forEach(([x, z], i) => setBall(i + 2, x, BY, z));
+  const C0 = new THREE.Vector3(11.4, BY, -8.3), PK = new THREE.Vector3(15.45, BY, -9.45);
+  const DIR = PK.clone().sub(C0); const TOTAL = DIR.length(); DIR.normalize();
+  const O0 = C0.clone().addScaledVector(DIR, 2.4), OBJ_RUN = TOTAL - 2.4, CUE_RUN = 2.4 - .36;
+  const POOL_RY = Math.atan2(DIR.x, DIR.z);
+  const cue = new THREE.Mesh(new THREE.CylinderGeometry(.045, .09, 1, 8), new THREE.MeshStandardMaterial({ color: '#C8A06A', roughness: .4 }));
+  cue.castShadow = true; group.add(cue);
+  const _tip = new THREE.Vector3(), _butt = new THREE.Vector3(), _ax = new THREE.Vector3(), _Y = new THREE.Vector3(0, 1, 0);
+  const placeCue = pull => {
+    _tip.copy(C0).addScaledVector(DIR, -(.2 + pull)); _tip.y = BY + .05;
+    _butt.copy(_tip).addScaledVector(DIR, -3.9); _butt.y += .95;
+    _ax.subVectors(_tip, _butt); const L = _ax.length(); _ax.normalize();
+    cue.position.addVectors(_tip, _butt).multiplyScalar(.5); cue.quaternion.setFromUnitVectors(_Y, _ax); cue.scale.set(1, L, 1);
+  };
+  // small table + drinks by the pergola
+  if (hi) { b.round(16.6, 1, -6.2, C.white, { d: 1, h: 5, studs: false }); b.round(16.75, 6, -6.05, '#FFB34D', { d: .5, h: 2, mat: 'trans', studs: false }); b.brick(8.2, 1, -11.2, .3, 1.6, '#C8A06A', { h: 9, studs: false }); }
+
+  /* ================================================================ wall of wins (faces south) */
+  const WZ = 5, WALLC = '#1B2B4A';
+  b.fill(7, 0, WZ, 16, 18, 1, WALLC);
+  b.tiles(7, 18, WZ, 16, 1, MAG);
+  b.fill(7, 0, WZ + 1, 16, 3, 1, C.white); b.tiles(7, 3, WZ + 1, 16, 1, C.lightGray);   // plinth shelf for the trophies
+  b.print(8, 15.6, WZ + 1, 14, .95, (g, W, H) => {
+    g.fillStyle = WALLC; g.fillRect(0, 0, W, H); g.fillStyle = '#F4D27A'; g.textAlign = 'center'; g.textBaseline = 'middle';
+    fitText(g, 'WALL OF WINS  ·  CASE COMPETITIONS', W / 2, H * .55, W * .9, H * .62, 800);
   }, { face: 's', px: 72 });
-  const FL = [C.blue, MAG, C.orange, C.green, C.darkRed, C.teal];
-  FL.forEach((c, i) => {
-    const x = HX0 + 2 + i * 2.6, z = 15.9;
-    b.brick(x + .15, 21, z + .15, .2, .2, C.silver, { h: 9, mat: 'metal', studs: false });
-    b.brick(x + .35, 25, z + .2, 1.6, .08, c, { h: 4.5, studs: false });
+  const WINS = [
+    ['Top 30', 'Tata Imagination Challenge 2026', 'National finalist'],
+    ['Semi-finalist ×2', 'Flipkart WiRED 9 & 10', 'of 35,000+'],
+    ['Top 13', 'TCPL Grow Beyond Better', 'of 14,000+'],
+    ['1st in semi-finals', 'Case Consilium, BITS Goa', ''],
+  ];
+  const PLQ = [9, 13, 17, 21];
+  const plaqueDraw = ([a, bb, c]) => (g, W, H) => {
+    const gr = g.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, '#FBF8F1'); gr.addColorStop(1, '#EFE7D6'); g.fillStyle = gr; g.fillRect(0, 0, W, H);
+    g.strokeStyle = '#C9A24A'; g.lineWidth = H * .03; g.strokeRect(H * .05, H * .05, W - H * .1, H - H * .1);
+    g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.fillStyle = MAG; fitText(g, a, W / 2, H * .32, W * .84, H * .2, 900);
+    g.fillStyle = NAVY; fitText(g, bb, W / 2, H * .58, W * .84, H * .11, 700);
+    if (c) { g.fillStyle = '#6B6F78'; fitText(g, c, W / 2, H * .77, W * .8, H * .1, 600); }
+  };
+  const winGlow = [], winBar = [];
+  const glowMat = () => new THREE.MeshBasicMaterial({ color: '#FFE7B0', transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false });
+  WINS.forEach((w, i) => {
+    const cx = PLQ[i];
+    b.brick(cx - 1.85, 7.6, WZ + 1, 3.7, .15, C.gold, { h: 6.6, mat: 'metal', studs: false });
+    b.print(cx - 1.7, 7.9, WZ + 1.15, 3.4, 2.2, plaqueDraw(w), { face: 's', px: 96 });
+    const gp = new THREE.Mesh(new THREE.PlaneGeometry(3.6, 2.5), glowMat()); gp.position.set(cx, 7.9 * PH + 1.1, WZ + 1.2); group.add(gp); winGlow.push(gp);
+    const bar = new THREE.Mesh(new THREE.BoxGeometry(2.4, .14, .3), new THREE.MeshBasicMaterial({ color: '#FFF2D0', toneMapped: false })); bar.position.set(cx, 14.4 * PH, WZ + 1.3); group.add(bar); winBar.push(bar);
+    b.brick(cx - .1, 14.4, WZ + 1, .2, .3, C.darkGray, { h: 1, studs: false });
+    // a trophy on the shelf under each plaque
+    b.brick(cx - .5, 4, WZ + 1.1, 1, .8, C.black, { h: 1, studs: false });
+    if (i === 0) { b.round(cx - .2, 5, WZ + 1.3, C.gold, { d: .4, h: 2, mat: 'metal', studs: false }); b.round(cx - .45, 7, WZ + 1.05, C.gold, { d: .9, h: 2.5, mat: 'metal', studs: false }); }
+    else if (i === 1) { for (const dx of [-.35, .15]) b.round(cx + dx, 5, WZ + 1.3, C.silver, { d: .3, h: 3.5, mat: 'metal', studs: false }); }
+    else if (i === 2) { b.round(cx - .15, 5, WZ + 1.35, C.gold, { d: .3, h: 3, mat: 'metal', studs: false }); b.cone(cx - .3, 8, WZ + 1.2, C.gold, { d: .6, h: 1.5, mat: 'metal' }); }
+    else { b.brick(cx - .35, 5, WZ + 1.3, .7, .2, C.gold, { h: 3.5, mat: 'metal', studs: false }); }
   });
-  // chairs set out in rows (instanced, appear one by one)
-  const CH_X = [9, 11, 13, 15, 17, 19], CH_Z = [9, 11, 13, 15];
-  const chA = ctx.assembly();
-  chA.brick(-.4, 0, -.4, .8, .8, C.darkGray, { h: 2.6, studs: false, mat: 'metal' });
-  chA.brick(-.5, 2.6, -.5, 1, 1, MAG, { h: 1, studs: false });
-  chA.brick(-.5, 3.6, .3, 1, .22, MAG, { h: 3.5, studs: false });
-  const chG = chA.finish();
-  const chairIMs = [];
-  chG.children.forEach(m => { const im = new THREE.InstancedMesh(m.geometry, m.material, CH_X.length * CH_Z.length); im.castShadow = true; im.receiveShadow = true; chairIMs.push(im); group.add(im); });
-  const NCH = CH_X.length * CH_Z.length;
-  const setChair = (i, y, sc) => { const x = CH_X[i % CH_X.length] + .5, z = CH_Z[Math.floor(i / CH_X.length)] + .5; dummy.position.set(x, 2 * PH + y, z); dummy.rotation.set(0, 0, 0); dummy.scale.setScalar(sc); dummy.updateMatrix(); for (const im of chairIMs) im.setMatrixAt(i, dummy.matrix); };
-  for (let i = 0; i < NCH; i++) setChair(i, 0, 1);
-  // water and notepads on the front row tables? keep it clean: a side table with water bottles
-  if (hi) { b.brick(HX0 + 1, 2, HZ0 + 4, 1, 4, C.white, { h: 4, studs: false }); for (let i = 0; i < 4; i++) b.round(HX0 + 1.2, 6, HZ0 + 4.2 + i, '#AEEFEC', { d: .6, h: 2, mat: 'trans', studs: false }); }
+  if (hi) for (const x of [7.4, 22.1]) { b.round(x - .5, 0, WZ + 2, C.white, { d: 1, h: 3 }); b.leaf(x, 4.5, WZ + 2.5, .9, C.green); }
+
+  /* ================================================================ wall of responsibilities (faces west) */
+  const QX = 22;
+  b.fill(QX, 0, 8, 1, 18, 16, C.white);
+  b.tiles(QX, 18, 8, 1, 16, MAG);
+  b.print(QX, 15.6, 9, 14, .95, (g, W, H) => {
+    g.fillStyle = '#F2F3F2'; g.fillRect(0, 0, W, H); g.fillStyle = NAVY; g.textAlign = 'center'; g.textBaseline = 'middle';
+    fitText(g, 'RESPONSIBILITIES  ·  CLUBS & COMMITTEES', W / 2, H * .55, W * .9, H * .62, 800);
+  }, { face: 'w', px: 72 });
+  const ROLES = [
+    ['Sponsorship', 'Roar & Conclave', '₹12 L raised, SBI as title sponsor'],
+    ['Ops & Logistics Head', 'All India Deans Conference', '2-day summit of global deans'],
+    ['Senior Member', 'Operations Committee', '48 man-hours saved a week'],
+    ['Senior member', 'PreQL, AI & Analytics Club', 'AI campaign tracker'],
+  ];
+  const RZC = [10, 14, 18, 22];
+  const roleDraw = ([a, bb, c], col) => (g, W, H) => {
+    g.fillStyle = NAVY; g.fillRect(0, 0, W, H); g.fillStyle = col; g.fillRect(0, 0, W, H * .08);
+    g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.fillStyle = '#FFFFFF'; fitText(g, a, W / 2, H * .3, W * .86, H * .17, 900);
+    g.fillStyle = '#F4D27A'; fitText(g, bb, W / 2, H * .55, W * .86, H * .11, 700);
+    g.fillStyle = '#C8D3EE'; fitText(g, c, W / 2, H * .78, W * .86, H * .095, 600);
+  };
+  const roleGlow = [], roleBar = [];
+  ROLES.forEach((r, i) => {
+    const cz = RZC[i];
+    b.brick(QX - .15, 9.2, cz - 1.85, .15, 3.7, C.silver, { h: 6.6, mat: 'metal', studs: false });
+    b.print(QX - .15, 9.5, cz - 1.7, 3.4, 2.2, roleDraw(r, [MAG, C.orange, C.teal, '#7B5EA7'][i]), { face: 'w', px: 96, glow: true });
+    const gp = new THREE.Mesh(new THREE.PlaneGeometry(3.6, 2.5), glowMat()); gp.rotation.y = -Math.PI / 2; gp.position.set(QX - .2, 9.5 * PH + 1.1, cz); group.add(gp); roleGlow.push(gp);
+    const bar = new THREE.Mesh(new THREE.BoxGeometry(.3, .14, 2.4), new THREE.MeshBasicMaterial({ color: '#FFF2D0', toneMapped: false })); bar.position.set(QX - .3, 9.0 * PH, cz); group.add(bar); roleBar.push(bar);
+  });
+  // the vignettes, one in front of each board
+  { // Roar & Conclave: a mini stage with a truss and a plain sponsor banner
+    const z0 = 8.7;
+    b.plate(18.7, 1, z0, 2.8, 2.6, C.black, { studs: false }); b.tile(18.7, 2, z0, 2.8, 2.6, '#2A2D33', { studs: false });
+    for (const z of [z0 + .1, z0 + 2.3]) b.brick(20.9, 2, z, .2, .2, C.silver, { h: 6.5, mat: 'metal', studs: false });
+    b.brick(20.9, 8.5, z0 + .1, .2, 2.4, C.silver, { h: .5, mat: 'metal', studs: false });
+    b.print(20.85, 6.4, z0 + .25, 2.1, .75, (g, W, H) => { g.fillStyle = MAG; g.fillRect(0, 0, W, H); g.fillStyle = '#fff'; g.textAlign = 'center'; g.textBaseline = 'middle'; fitText(g, 'Title sponsor: SBI', W / 2, H * .55, W * .9, H * .55, 800); }, { face: 'w', glow: true, px: 96 });
+    for (const z of [z0 + .2, z0 + 2]) b.brick(20.2, 2, z, .5, .4, C.black, { h: 3, studs: false });
+    b.round(19.4, 2, z0 + 1.15, MAG, { d: .3, h: 3, studs: false });
+  }
+  { // Deans Conference: a mini podium and flags
+    const z0 = 12.8;
+    b.plate(18.7, 1, z0, 2.8, 2.4, NAVY, { studs: false });
+    b.brick(19.6, 2, z0 + .9, .8, .6, '#7A3B1E', { h: 4, studs: false }); b.tile(19.5, 6, z0 + .8, 1, .8, '#7A3B1E', { studs: false });
+    [C.blue, MAG, C.orange].forEach((c, k) => { const z = z0 + .3 + k * .9; b.brick(21.2, 2, z, .12, .12, C.silver, { h: 7, mat: 'metal', studs: false }); b.brick(21.25, 6.4, z + .12, .06, .7, c, { h: 2.2, studs: false }); });
+  }
+  { // Operations Committee: a desk, a laptop with a workflow
+    const z0 = 16.8;
+    b.brick(19, 1, z0 + .2, 1.6, 2.2, C.white, { h: 4, studs: false });
+    b.tile(19.2, 5, z0 + .6, 1, 1.4, C.darkGray, { studs: false }); b.brick(20, 5, z0 + .6, .1, 1.4, C.darkGray, { h: 2.6, studs: false });
+    b.print(19.99, 5.2, z0 + .65, 1.3, .9, (g, W, H) => { g.fillStyle = '#EAF4FF'; g.fillRect(0, 0, W, H); g.fillStyle = '#2C6CD8'; for (let k = 0; k < 3; k++) g.fillRect(W * (.06 + k * .33), H * .35, W * .22, H * .3); g.fillStyle = MAG; g.fillRect(W * .28, H * .48, W * .11, H * .05); g.fillRect(W * .61, H * .48, W * .11, H * .05); }, { face: 'w', glow: true, px: 96 });
+    b.round(19.3, 5, z0 + 2.1, C.white, { d: .4, h: 1.5, studs: false });
+  }
+  { // PreQL: a small screen of charts on a stand
+    const z0 = 20.8;
+    b.brick(20.6, 1, z0 + 1, .3, .3, C.darkGray, { h: 4, studs: false }); b.plate(20.2, 1, z0 + .6, 1.1, 1.1, C.darkGray, { studs: false });
+    b.brick(20.6, 5, z0, .15, 2.3, C.black, { h: 4, studs: false });
+    b.print(20.58, 5.2, z0 + .1, 2.1, 1.4, (g, W, H) => { g.fillStyle = '#0E1530'; g.fillRect(0, 0, W, H); for (let k = 0; k < 5; k++) { g.fillStyle = k === 4 ? '#8CFF6A' : '#36AEBF'; const bh = H * (.2 + k * .13); g.fillRect(W * (.1 + k * .17), H * .88 - bh, W * .11, bh); } g.fillStyle = '#FFD36B'; g.textAlign = 'left'; g.textBaseline = 'top'; fitText(g, 'PreQL', W * .06, H * .05, W * .5, H * .16, 800); }, { face: 'w', glow: true, px: 96 });
+  }
+  if (hi) { b.brick(13, 1, 21, 4, 1, C.reddishBrown, { h: 1, studs: false }); b.brick(13, 0, 21, 1, 1, C.darkGray, { h: 1, studs: false }); b.brick(16, 0, 21, 1, 1, C.darkGray, { h: 1, studs: false }); for (const [x, z] of [[8, 9], [8, 21]]) { b.round(x, 1, z, C.white, { d: 2, h: 3, studs: false }); ctx.tree(b, x + 1, z + 1, 4, 'bush', 1, R); } }
 
   /* ================================================================ movable models */
   // auto-rickshaw (local: front at -x, 5 long, 3 wide, centred on its middle)
@@ -457,39 +495,13 @@ export async function build(ctx) {
   ar.round(-2.6, -0.2, -.5, AB, { d: 1, h: 2.4, mat: 'rubber', studs: false });
   for (const z of [-1.9, 1.3]) ar.brick(1.2, -.2, z, 1.4, .6, AB, { h: 3, mat: 'rubber', studs: false });
   const rick = ar.finish(); rick.position.set(30, 0, 3.8); rick.rotation.y = 0; group.add(rick);
-  // sedan for the deans (local: front at -x)
-  const sd = ctx.assembly(), SB = '#202A3A';
-  sd.brick(-3, 1, -1.5, 6, 3, SB, { h: 3, studs: false });
-  sd.brick(-1.6, 4, -1.4, 3.4, 2.8, '#3A4B60', { h: 3, mat: 'trans', studs: false });
-  sd.plates(-1.6, 7, -1.5, 3.4, 3, SB, { studs: false });
-  sd.tile(-3, 4, -1.5, 1.4, 3, SB, { studs: false }); sd.tile(1.8, 4, -1.5, 1.2, 3, SB, { studs: false });
-  for (const z of [-1.3, .7]) { sd.brick(-3.05, 2.5, z, .1, .6, '#FFF6D8', { h: 1, mat: 'glow', studs: false }); sd.brick(2.95, 2.5, z, .1, .6, C.red, { h: 1, studs: false }); }
-  for (const [x, z] of [[-2.3, -1.7], [-2.3, 1.2], [1.1, -1.7], [1.1, 1.2]]) sd.brick(x, 0, z, 1.2, .5, AB, { h: 3, mat: 'rubber', studs: false });
-  sd.brick(-3.1, 1.2, -1.5, .2, 3, C.silver, { h: 1, mat: 'metal', studs: false });
-  const car = sd.finish(); car.position.set(30, 0, 21.4); group.add(car);
-  // the catering trolley
-  const tr = ctx.assembly();
-  tr.plate(-1, 2, -.6, 2, 1.2, C.silver, { studs: false, mat: 'metal' }); tr.plate(-1, 6, -.6, 2, 1.2, C.silver, { studs: false, mat: 'metal' });
-  for (const [x, z] of [[-1, -.6], [.8, -.6], [-1, .4], [.8, .4]]) tr.brick(x, .5, z, .2, .2, C.silver, { h: 6.5, mat: 'metal', studs: false });
-  for (let i = 0; i < 4; i++) tr.round(-.9 + i * .45, 7, -.3, C.white, { d: .4, h: 1, studs: false });
-  tr.round(-.5, 3, -.4, C.silver, { d: .8, h: 2, mat: 'metal', studs: false }); tr.round(.3, 3, -.2, C.white, { d: .6, h: 2, studs: false });
-  const trolley = tr.finish(); group.add(trolley);
-  // hero kit: backpack, rolling suitcase, headset, earpiece, thumb (follows Pratham)
+  // hero kit: backpack and rolling suitcase (follow Pratham)
   const kit = new THREE.Group(); group.add(kit);
   const KM = c => new THREE.MeshStandardMaterial({ color: c, roughness: .35 });
   const box = (w, h, d, c) => new THREE.Mesh(new THREE.BoxGeometry(w, h, d), KM(c));
   const backpack = box(1.1, 1.25, .5, '#2E5E4E'); backpack.position.set(0, 2.75, -.72); kit.add(backpack);
   const suitcase = new THREE.Group(); suitcase.position.set(1.35, 0, -.9); suitcase.rotation.x = -.32; kit.add(suitcase);
   { const s = box(.55, 1.6, 1.0, '#C2185B'); s.position.set(0, 1.0, 0); suitcase.add(s); const hb = box(.08, .9, .08, '#333'); hb.position.set(0, 2.2, .2); suitcase.add(hb); const hh = box(.1, .1, .5, '#333'); hh.position.set(0, 2.65, .2); suitcase.add(hh); const w = box(.5, .18, .18, '#111'); w.position.set(0, .15, -.4); suitcase.add(w); }
-  const headset = new THREE.Group(); kit.add(headset);
-  { const band = new THREE.Mesh(new THREE.TorusGeometry(.66, .06, 6, 16, Math.PI), KM('#16181c')); band.position.set(0, 4.15, -.05); headset.add(band);
-    for (const x of [-.68, .68]) { const cup = new THREE.Mesh(new THREE.CylinderGeometry(.22, .22, .14, 12), KM('#16181c')); cup.rotation.z = Math.PI / 2; cup.position.set(x, 4.12, -.05); headset.add(cup); }
-    const boom = box(.05, .05, .62, '#16181c'); boom.position.set(-.55, 3.95, .28); boom.rotation.y = -.55; headset.add(boom);
-    const mic = new THREE.Mesh(new THREE.SphereGeometry(.08, 8, 6), KM('#16181c')); mic.position.set(-.38, 3.93, .55); headset.add(mic); }
-  const earpiece = new THREE.Group(); kit.add(earpiece);
-  { const e = new THREE.Mesh(new THREE.SphereGeometry(.1, 8, 6), KM('#E8E8E8')); e.position.set(.62, 4.05, .05); earpiece.add(e);
-    const w = new THREE.Mesh(new THREE.CylinderGeometry(.025, .025, .9, 5), KM('#E8E8E8')); w.position.set(.6, 3.6, -.15); w.rotation.x = .3; earpiece.add(w); }
-  const thumb = new THREE.Mesh(new THREE.CapsuleGeometry(.08, .2, 3, 6), KM('#A0522D')); thumb.position.set(.95, 3.48, 1.12); kit.add(thumb);
   // sleeping "Z z z" and confetti
   const zMat = new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false, toneMapped: false, map: (() => { const cv = document.createElement('canvas'); cv.width = cv.height = 64; const g = cv.getContext('2d'); g.fillStyle = '#ffffff'; g.font = '900 54px Inter, Arial, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('z', 32, 34); const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; return t; })() });
   const zs = [0, 1, 2].map(() => { const m = new THREE.Mesh(new THREE.PlaneGeometry(.7, .7), zMat); group.add(m); return m; });
@@ -503,14 +515,14 @@ export async function build(ctx) {
   /* ================================================================ figures */
   const F = [];
   const fig = o => { const f = crowd.add(o); if (f) F.push(f); return f; };
-  const FY = PH, STAGE_Y = 7 * PH;
+  const FY = PH;
   const hero = ctx.hero({ x: 2, y: FY, z: 1, ry: Math.PI, pose: 'walk' }); if (hero) F.push(hero);
   const CASUAL = '#2F6FB0';
   const outfit = suit => {
     if (!hero) return; const c = tmpC.set(suit ? '#1E2226' : CASUAL);
     for (const p of ['torso', 'armL', 'armR']) { crowd.im[p].setColorAt(hero.i, c); crowd.im[p].instanceColor.needsUpdate = true; }
     const pc = tmpC.set(suit ? '#1E2226' : '#2B2F36'); for (const p of ['legL', 'legR', 'hips']) { crowd.im[p].setColorAt(hero.i, pc); crowd.im[p].instanceColor.needsUpdate = true; }
-    hero.suit = suit ? '#FE8A18' : null;
+    hero.suit = suit ? '#F4F4F4' : null;
   };
   // shot 1: driver, runner, classmates on the steps
   const driver = fig({ x: 0, y: .3, z: 0, ry: -Math.PI / 2, pose: 'sit', shirt: '#C9B48A', pants: '#4A3B2A', hair: 'short', parent: rick });
@@ -533,20 +545,29 @@ export async function build(ctx) {
   const mateW = fig({ x: TX - 1.1, y: SEAT_Y, z: TZ + 1.5, ry: Math.PI / 2, pose: 'type', shirt: C.orange, hair: 'long', pants: C.darkBlue });
   const mateE = fig({ x: TX + 9.1, y: SEAT_Y, z: TZ + 1.5, ry: -Math.PI / 2, pose: 'talk', shirt: C.teal, hair: 'bun', pants: C.black });
   const sleeper = fig({ x: TX + 5.1, y: SEAT_Y - .55, z: TZ - .9, ry: 0, pose: 'sit', shirt: '#7B5EA7', hair: 'short', pants: C.darkGray });
-  // shot 3: performer and the crowd
-  const singer = fig({ x: 16, y: STAGE_Y, z: -16.6, ry: .15, pose: 'cheer', shirt: '#FF4FA3', pants: C.black, hair: 'long' });
-  const crowdF = [];
-  const NCR = low ? 2 : 8;
-  for (let i = 0; i < NCR; i++) {
-    const row = i % 3, x = 11 + (i * 3.7) % 11 + row * .8, z = -8.4 + row * 2.3 + (i % 2) * .4;
-    const f = fig({ x, y: FY, z, ry: Math.PI + (R() - .5) * .6, pose: 'cheer', speed: .9 + R() * .3, phase: R() * 10 });
-    if (f) crowdF.push(f);
-  }
-  // shot 4: deans, staff, caterer
-  const dean = fig({ x: 14, y: FY, z: 23, ry: Math.PI, pose: 'walk', shirt: '#2B3C66', pants: '#2B3C66', suit: '#8C2440', hair: 'short', hairColor: '#B8B8B8', skin: '#F1C27D' });
-  const dean2 = hi ? fig({ x: 10, y: 2 * PH, z: 12, ry: Math.PI, pose: 'walk', shirt: '#4A4A4A', pants: '#4A4A4A', suit: '#2B6CB0', hair: 'bun', hairColor: '#C8C8C8', skin: '#8D5524' }) : null;
-  const staff = [fig({ x: 9, y: 2 * PH, z: 9, ry: Math.PI / 2, pose: 'carry', shirt: C.white, pants: C.black, hair: 'short' }), hi ? fig({ x: 9, y: 2 * PH, z: 11, ry: Math.PI / 2, pose: 'carry', shirt: C.white, pants: C.black, hair: 'long' }) : null];
-  const caterer = hi ? fig({ x: 21, y: 2 * PH, z: 8, ry: 0, pose: 'carry', shirt: C.white, pants: C.darkGray, hair: 'cap', hatColor: C.white }) : null;
+  // shot 3: a friend at the pool table, two friends at badminton, someone resting on the bench
+  const poolPal = fig({ x: 14.2, y: FY, z: -11, ry: .2, pose: 'idle', shirt: C.yellow, pants: C.darkBlue, hair: 'long' });
+  const shuttlers = [
+    fig({ x: 11.2, y: FY, z: -18, ry: Math.PI / 2, pose: 'wave', shirt: C.red, pants: C.white, hair: 'short', shoes: C.white }),
+    fig({ x: 18.8, y: FY, z: -18, ry: -Math.PI / 2, pose: 'wave', shirt: C.azure, pants: C.black, hair: 'bun', shoes: C.white }),
+  ];
+  const benchSit = hi ? fig({ x: 6.6, y: 3 * PH - .25, z: -18.6, ry: Math.PI / 2, pose: 'sit', shirt: C.green, pants: C.darkGray, hair: 'short' }) : null;
+  // rackets ride on the players; a shuttle flies between them
+  const rackets = shuttlers.map(() => {
+    const g = new THREE.Group(), m = new THREE.MeshStandardMaterial({ color: '#2A2D33', roughness: .4 });
+    const h = new THREE.Mesh(new THREE.BoxGeometry(.07, .7, .07), m); h.position.set(.92, 4.4, .58); g.add(h);
+    const r = new THREE.Mesh(new THREE.TorusGeometry(.3, .035, 6, 16), m); r.scale.set(.8, 1, 1); r.position.set(.92, 5.05, .58); g.add(r);
+    group.add(g); return g;
+  });
+  const shuttle = new THREE.Group();
+  { const sk = new THREE.Mesh(new THREE.ConeGeometry(.16, .32, 10, 1, true), new THREE.MeshBasicMaterial({ color: '#FFFFFF', side: THREE.DoubleSide, toneMapped: false })); sk.position.y = .16; shuttle.add(sk);
+    const ck = new THREE.Mesh(new THREE.SphereGeometry(.07, 8, 6), new THREE.MeshStandardMaterial({ color: '#E8DCC0' })); ck.position.y = .33; shuttle.add(ck); }
+  group.add(shuttle);
+  // shot 4: a classmate reading the wall
+  const reader = hi ? fig({ x: 9.6, y: FY, z: 9.4, ry: Math.PI, pose: 'idle', shirt: '#7B5EA7', pants: C.darkBlue, hair: 'bun' }) : null;
+  // shot 5: the friend who comes over for a high five
+  const buddy = fig({ x: 19, y: FY, z: 22, ry: Math.PI / 2, pose: 'walk', shirt: C.orange, pants: C.darkBlue, hair: 'short' });
+  const looker = hi ? fig({ x: 12.4, y: FY, z: 22.6, ry: Math.PI / 2, pose: 'idle', shirt: C.teal, pants: C.black, hair: 'long' }) : null;
 
   /* ================================================================ beats */
   const beats = [
@@ -554,10 +575,12 @@ export async function build(ctx) {
       title: { kicker: 'BITS School of Management · Mumbai', big: 'Back to class.', small: 'MBA, 2025–27' } },
     { cam: { pos: [-9, 5.2, 31], look: [-14.5, 3.4, 12], fov: 36, aperture: .0013 }, mood: 'night', hold: 8,
       title: { big: 'One more slide.', small: 'Top 30 team · Tata Imagination Challenge finals' } },
-    { cam: { pos: [8, 6, 1], look: [17, 5.8, -13], fov: 38, aperture: .0006 }, mood: 'night', hold: 7.5,
-      title: { big: 'Fest night.', small: '₹12 L in sponsorship, SBI as title sponsor' } },
-    { cam: { pos: [-7, 9, 35], look: [14, 3.5, 12], fov: 34, aperture: .0009, dolly: false }, mood: 'day', hold: 8,
-      title: { big: 'Two days, no missed detail.', small: 'Ops & Logistics Head · All India Deans Conference' } },
+    { cam: { pos: [19.5, 7.5, 1.5], look: [11.8, 3.4, -10], fov: 34, aperture: .0009, dolly: false }, mood: 'dusk', hold: 8,
+      title: { big: 'New games.', small: 'Learning pool and badminton' } },
+    { cam: { pos: [14.5, 10, 23], look: [15, 3.4, 6.5], fov: 32, aperture: .0009 }, mood: 'day', hold: 8,
+      title: { big: 'The wall of wins.', small: 'Top 30 national finalist, Tata Imagination Challenge' } },
+    { cam: { pos: [2, 7.5, 19], look: [16.6, 3.8, 13.6], fov: 32, aperture: .0009 }, mood: 'golden', hold: 8,
+      title: { big: 'Trusted with the big jobs.', small: 'Sponsorship for Roar & Conclave · Ops head, Deans Conference' } },
   ];
 
   /* ================================================================ update */
@@ -573,7 +596,7 @@ export async function build(ctx) {
     if (mode < 0) mode = 0;
     const S = s.beat >= 0 ? s.since : 30;
     const T = Math.floor(t * 12) / 12, ST = Math.floor(S * 12) / 12;
-    if (mode !== lastMode) { lastMode = mode; played = {}; outfit(mode >= 2); }
+    if (mode !== lastMode) { lastMode = mode; played = {}; outfit(mode >= 3); }
 
     /* ---------------- shot 1: arrival */
     {
@@ -615,72 +638,63 @@ export async function build(ctx) {
         z.material.opacity = 1;
       }
     }
-    /* ---------------- shot 3: fest night */
-    const live = mode === 2, drop = live && ST > 1.0;
-    wash.intensity = live ? (drop ? 260 : 170) : 0; crowdLight.intensity = live ? (drop ? 70 + Math.sin(T * 6) * 15 : 40) : 0;
+    /* ---------------- shot 3: new games */
     {
-      const beat8 = Math.floor(t * (drop ? 6 : 1.5));
-      for (let i = 0; i < NL; i++) {
-        const L = lights[i], c = LCOL[(i + beat8) % LCOL.length];
-        const on = drop ? (((i * 7 + beat8) % 3) ? 1 : .15) : .4;
-        tmpC.copy(c).multiplyScalar(on * 2.4); lightIM.setColorAt(i, tmpC);
-        if (L.kind === 0 && i < NB) {
-          const sw = drop ? Math.sin(t * 1.6 + i * .9) * .55 : Math.sin(t * .4 + i) * .2;
-          dummy.position.set(L.x, L.y - .2, L.z); dummy.rotation.set(-(drop ? .45 + Math.sin(t * 1.1 + i) * .18 : .2), 0, sw); dummy.scale.setScalar(1); dummy.updateMatrix();
-          beamIM.setMatrixAt(i, dummy.matrix); tmpC.copy(c).multiplyScalar(on * (drop ? 1 : .3)); beamIM.setColorAt(i, tmpC);
-        }
-      }
-      lightIM.instanceColor.needsUpdate = true; beamIM.instanceMatrix.needsUpdate = true; if (beamIM.instanceColor) beamIM.instanceColor.needsUpdate = true;
-      for (let i = 0; i < NLED; i++) { const k = drop ? ((i + beat8 * 2) % 6 < 3 ? 2.6 : .25) : .6; tmpC.copy(LCOL[Math.floor(i / 4 + beat8 * .5) % LCOL.length]).multiplyScalar(k); ledIM.setColorAt(i, tmpC); }
-      ledIM.instanceColor.needsUpdate = true;
-      if (live && ST > 1.0) once('drop', () => { sfx && sfx.play('cheer'); });
-      crowdF.forEach((f, i) => { f.pose = drop || !live ? ((i + Math.floor(T * 1.4)) % 4 ? 'cheer' : 'clap') : 'idle'; });
-      if (singer) { singer.pose = drop ? (Math.floor(T * .8) % 2 ? 'cheer' : 'point') : 'idle'; singer.ry = .15 + Math.sin(T * .7) * .3; }
-    }
-    /* ---------------- shot 4: deans conference */
-    {
-      const on = mode === 3, k = on ? ST : 30;
-      // chairs drop into place, row by row (stop-motion)
-      for (let i = 0; i < NCH; i++) {
-        const t0 = .3 + i * .2, u = clamp01((k - t0) / .25);
-        setChair(i, u <= 0 ? 0 : (1 - u) * 1.2, u <= 0 ? .001 : 1);
-      }
-      for (const im of chairIMs) im.instanceMatrix.needsUpdate = true;
-      staff.forEach((f, j) => {
-        if (!f) return;
-        const i = Math.min(NCH - 1, Math.max(0, Math.floor((k - .3) / .2) + j * 0)), row = Math.floor(i / CH_X.length);
-        const done = k > .3 + NCH * .2 + .3;
-        if (done) { f.x = j ? 20.5 : 7.4; f.z = j ? 13 : 9.6; f.ry = j ? -Math.PI / 2 : Math.PI / 2; f.pose = j ? 'idle' : 'clap'; return; }
-        const cx = CH_X[i % CH_X.length] + .5 + 1.2;
-        f.x = cx + (j ? 0 : -1.6); f.z = CH_Z[row] + (j ? -.9 : 1.6); f.ry = j ? Math.PI / 2 : Math.PI / 2; f.pose = 'carry'; f.moving = true;
+      const on = mode === 2, loop = on ? Math.floor(ST / 6) : 0, k = on ? ST % 6 : 4.5;
+      let pull = .35 + Math.sin(T * 5) * .05;
+      if (k > 1.1 && k < 1.5) pull = lerp(.35, .95, (k - 1.1) / .4);
+      else if (k >= 1.5 && k < 1.62) pull = lerp(.95, .02, (k - 1.5) / .12);
+      else if (k >= 1.62) pull = Math.min(.35, .02 + Math.max(0, k - 2.4) * .3);
+      placeCue(pull);
+      const cd = k < 1.62 ? 0 : CUE_RUN * sm((k - 1.62) / .42);
+      const od = k < 2.04 ? 0 : OBJ_RUN * clamp01((k - 2.04) / .75);
+      const dr = k > 2.79 ? clamp01((k - 2.79) / .2) : 0;
+      setBall(0, C0.x + DIR.x * cd, BY, C0.z + DIR.z * cd);
+      setBall(1, O0.x + DIR.x * od, BY - dr * .45, O0.z + DIR.z * od, dr >= 1 ? .001 : 1);
+      balls.instanceMatrix.needsUpdate = true;
+      if (on && k > 1.62) once('strike' + loop, () => sfx && sfx.play('click'));
+      if (on && k > 2.8) once('pot' + loop, () => sfx && sfx.play('snap'));
+      const potted = k > 2.85 && k < 5.4;
+      if (poolPal) { poolPal.pose = potted ? 'clap' : 'idle'; }
+      // badminton rally
+      const P = 1.25, u = (t % (2 * P)) / P, fw = u < 1, w = fw ? u : u - 1;
+      const sx = fw ? lerp(12.3, 17.7, w) : lerp(17.7, 12.3, w), sy = 5.2 + 3.4 * 4 * w * (1 - w);
+      shuttle.position.set(sx, sy, -18 + .55 + Math.sin(t * .9) * .4); shuttle.rotation.set(0, 0, (fw ? -1 : 1) * (Math.PI / 2 - (1 - 2 * w) * .9));
+      shuttlers.forEach((f, i) => {
+        if (!f) return; f.x = (i ? 18.8 : 11.2) + Math.sin(t * 1.7 + i * 2) * .5; f.z = -18 + Math.sin(t * 1.1 + i) * .35; f.pose = 'wave';
+        rackets[i].position.set(f.x, f.y, f.z); rackets[i].rotation.y = f.ry;
       });
-      // car: pulls up, the dean steps out and walks in
-      let cx = k < 2.4 ? lerp(30, 13, 1 - Math.pow(1 - k / 2.4, 2.4)) : 12;
-      car.position.x = cx; car.position.y = k < 2.4 ? Math.abs(Math.sin(T * 8)) * .03 : 0;
-      if (dean) {
-        if (k < 2.6) { dean.visible = false; }
-        else {
-          dean.visible = true;
-          const d = (k - 2.6) * 2.4, P = [[11.6, 19.4], [11, 17.6], [10.5, 14]];
-          const l1 = 1.9, l2 = 3.6;
-          let x, z, ry;
-          if (d < l1) { const u = d / l1; x = lerp(P[0][0], P[1][0], u); z = lerp(P[0][1], P[1][1], u); ry = Math.atan2(P[1][0] - P[0][0], P[1][1] - P[0][1]); }
-          else { const u = Math.min(1, (d - l1) / l2); x = lerp(P[1][0], P[2][0], u); z = lerp(P[1][1], P[2][1], u); ry = Math.PI; }
-          dean.x = x; dean.z = z; dean.y = z < 17 ? 2 * PH : FY; dean.ry = ry; dean.pose = d < l1 + l2 ? 'walk' : 'idle';
-        }
-        if (on && k > 2.4) once('door', () => sfx && sfx.play('click'));
+    }
+    /* ---------------- shot 4: wall of wins */
+    {
+      const on = mode === 3;
+      for (let i = 0; i < 4; i++) {
+        const lit = on ? clamp01((ST - (1.0 + i * 1.25)) / .35) : 1;
+        winGlow[i].material.opacity = .26 * lit; winBar[i].material.color.setScalar(.35 + lit * 2.2);
+        if (on && lit > 0) once('win' + i, () => sfx && sfx.play('chime'));
       }
-      if (dean2) { const u = on ? clamp01(ST / 4) : 1; dean2.x = 10.2; dean2.z = lerp(15.5, 10.4, u); dean2.ry = Math.PI; dean2.pose = u < 1 ? 'walk' : 'idle'; }
-      if (caterer) {
-        const u = on ? (ST * .9) % 16 : 3, fw = u < 8, p = fw ? u : 16 - u;
-        caterer.x = 21.2; caterer.z = 6.5 + p * 1.1; caterer.ry = fw ? 0 : Math.PI; caterer.pose = 'carry'; caterer.moving = true; caterer.y = 2 * PH;
-        trolley.position.set(21.2, 2 * PH, caterer.z + (fw ? 1.8 : -1.8)); trolley.rotation.y = Math.PI / 2;
-      } else trolley.position.set(21.2, 2 * PH, 12);
+      if (reader) { reader.pose = on && ST > 5.6 ? 'clap' : 'idle'; reader.ry = on && ST > 5.6 ? 2.4 : Math.PI; }
+    }
+    /* ---------------- shot 5: wall of responsibilities */
+    {
+      const on = mode === 4;
+      for (let i = 0; i < 4; i++) {
+        const lit = on ? clamp01((ST - (.6 + i * 1.1)) / .35) : 1;
+        roleGlow[i].material.opacity = .24 * lit; roleBar[i].material.color.setScalar(.35 + lit * 2.2);
+        if (on && lit > 0) once('role' + i, () => sfx && sfx.play('chime'));
+      }
+      if (buddy) {
+        const k = on ? ST : 0, u = on ? clamp01((k - 3.2) / 2.4) : 0;
+        buddy.x = lerp(19, 15.4, u); buddy.z = lerp(22, 13.6, u); buddy.ry = u < 1 ? Math.atan2(15.4 - 19, 13.6 - 22) : -2.39;
+        buddy.pose = !on ? 'idle' : u < 1 ? 'walk' : (k < 7.2 ? 'wave' : 'cheer');
+        if (on && u >= 1) once('hi5', () => sfx && sfx.play('snap'));
+      }
+      if (looker) { looker.pose = on && ST > 5.6 ? 'clap' : 'idle'; looker.ry = .6; }
     }
     /* ---------------- Pratham */
     if (hero) {
-      backpack.visible = suitcase.visible = mode === 0; spot.visible = spotDisc.visible = false; headset.visible = mode === 2; earpiece.visible = mode === 3; thumb.visible = false;
-      hero.y = FY; hero.moving = false;
+      backpack.visible = suitcase.visible = mode === 0;
+      hero.y = FY; hero.moving = false; hero.stand = false;
       if (mode === 0) {
         const k = ST;
         if (k < 2.5) { hero.visible = false; }
@@ -696,25 +710,30 @@ export async function build(ctx) {
         const jump = ST > 5.6; hero.pose = jump ? 'cheer' : 'type';
         if (jump) { hero.y = PH; hero.z = TZ - 1.6; }
       } else if (mode === 2) {
-        hero.visible = true; hero.x = 20.4; hero.z = -12.1; hero.y = STAGE_Y; hero.ry = -.45;
-        const up = ST > 2.4; hero.pose = up ? 'point' : 'talk'; thumb.visible = up;
-        spot.visible = spotDisc.visible = true;
+        const k = ST % 6;
+        hero.visible = true; hero.x = C0.x - DIR.x * 1.95; hero.z = C0.z - DIR.z * 1.95;
+        const yay = k > 2.85 && k < 5.2;
+        hero.ry = yay ? .3 : POOL_RY; hero.stand = true; hero.pose = yay ? 'cheer' : 'type';
+        cue.visible = !yay;
+      } else if (mode === 3) {
+        const k = ST, u = clamp01((k - .3) / 5.6);
+        hero.visible = true; hero.x = lerp(7.6, 20.4, u); hero.z = 8.6;
+        hero.ry = u < 1 ? Math.PI / 2 : -.35; hero.pose = u < 1 ? 'walk' : (k > 7 ? 'wave' : 'idle');
       } else {
-        hero.visible = true;
-        const k = ST; hero.x = 14.8; hero.z = 18.1; hero.y = FY;
-        if (k < 2.6) { hero.ry = -.5; hero.pose = 'idle'; }
-        else if (k < 5.6) { hero.ry = -1.95; hero.pose = 'point'; }
-        else { hero.ry = -.85; hero.pose = 'wave'; }
+        const k = ST; hero.visible = true; hero.x = 14; hero.z = 12.1;
+        if (k < 2.4) { hero.ry = -1.1; hero.pose = 'idle'; }
+        else if (k < 5.4) { hero.ry = 1.1; hero.pose = 'point'; }
+        else { hero.ry = .75; hero.pose = k < 7.2 ? 'wave' : 'cheer'; }
       }
+      if (mode !== 2) cue.visible = true;
       kit.position.set(hero.x, hero.y, hero.z); kit.rotation.y = hero.ry; kit.visible = hero.visible;
     }
 
     /* ---------------- confetti: sticky notes in the case room, paper at the fest */
     let cOn = 0, ccx = 0, ccz = 0, sx = 0, szz = 0, top = 0, age = 0;
     if (mode === 1 && ST > 5.6) { cOn = 1; ccx = TX + 4; ccz = TZ + 1; sx = 6; szz = 3; top = 7.5; age = ST - 5.6; }
-    if (mode === 2 && ST > 1.0) { cOn = 1; ccx = 16; ccz = -9; sx = 6.5; szz = 3; top = 14; age = ST - 1.0; }
     if (cOn) {
-      cf.count = mode === 2 ? NCF >> 2 : NCF >> 1;
+      cf.count = NCF >> 1;
       for (let i = 0, n = cf.count; i < n; i++) {
         const P = CFP[i], y = top - (((age * 2.6 * P.sp) + P.ph * top) % top);
         dummy.position.set(ccx + P.ox * sx + Math.sin(age * 1.7 + P.sw) * .7, Math.max(.45, y), ccz + P.oz * szz + Math.cos(age * 1.3 + P.sw) * .5);
@@ -730,5 +749,5 @@ export async function build(ctx) {
   const pieces = b.stats().pieces - p0;
   console.log('[bitsom] pieces', pieces, 'figures', F.length);
   window.__bitsomStats = { pieces, figures: F.length };
-  return { group, beats, update, clickables, onBeat(i) { played = {}; if (i === 2) sfx && sfx.play('chime'); } };
+  return { group, beats, update, clickables, onBeat(i) { played = {}; if (i >= 3) sfx && sfx.play('chime'); } };
 }

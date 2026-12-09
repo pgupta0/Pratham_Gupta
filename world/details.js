@@ -38,13 +38,17 @@ export function spotHTML(place, spot, { inList = false } = {}) {
 
 export function listHTML() {
   // the same story as the film: an introduction, then each chapter's story followed by its details
-  let h = `<section class="intro"><img class="me" src="${esc(PERSON.portrait)}" alt="Pratham Gupta" onerror="this.remove()"><div><div class="pk" style="--c:#FF6A2B">MBA 2027 · BITS School of Management</div><h2 style="margin-top:8px;font-size:30px;font-weight:800;letter-spacing:-.04em">Hi, I'm Pratham.</h2><p class="lead">My story so far, in nine chapters. Here it is as text.</p>
+  let h = `<section class="intro"><img class="me" src="${esc(PERSON.portrait)}" alt="Pratham Gupta" onerror="this.remove()"><div><div class="pk" style="--c:#FF6A2B">MBA 2027 · BITS School of Management</div><h2 style="margin-top:8px;font-size:30px;font-weight:800;letter-spacing:-.04em">Hi, I'm Pratham.</h2><p class="lead">My story so far, chapter by chapter. Here it is as text.</p>
     <div class="links"><a class="btn" href="mailto:${PERSON.email}">${PERSON.email}</a><a class="btn ghost" href="${PERSON.linkedin}" target="_blank" rel="noopener">LinkedIn</a></div></div></section>`;
   CHAPTERS.forEach((ch, n) => {
     const place = PLACES.find(p => p.id === ch.id); if (!place) return;
-    h += `<section class="chapter" style="--c:${place.color}"><div class="pk">Chapter ${String(n + 1).padStart(2, '0')} · ${esc(ch.when)}</div><h2 class="chtitle">${esc(ch.title)}</h2><p class="story">${ch.lines.map(esc).join(' ')}</p></section>`;
-    for (const spot of place.spots) if (!spot.contact) h += `<section class="panel-like" style="--c:${place.color}">${spotHTML(place, spot, { inList: true })}</section>`;
-    if (ch.id === 'team') h += `<section class="panel-like" style="--c:${place.color}">${spotHTML(place, place.spots[0], { inList: true })}</section>`;
+    const label = ch.film === false ? 'Also' : `Chapter ${String(n + 1).padStart(2, '0')}`;
+    h += `<section class="chapter" style="--c:${place.color}"><div class="pk">${label} · ${esc(ch.when)}</div><h2 class="chtitle">${esc(ch.title)}</h2><p class="story">${ch.lines.map(esc).join(' ')}</p>`;
+    if (ch.id === 'team') { h += `<div class="panel-like">${spotHTML(place, place.spots[0], { inList: true })}</div></section>`; return; }
+    // the details (numbers, roles, skills) fold away under the story
+    const spots = place.spots.filter(sp => !sp.contact);
+    if (spots.length) h += `<details class="more"><summary>The details</summary>${spots.map(sp => `<div class="panel-like">${spotHTML(place, sp, { inList: true })}</div>`).join('')}</details>`;
+    h += '</section>';
   });
   return h;
 }

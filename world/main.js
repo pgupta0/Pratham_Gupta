@@ -39,12 +39,14 @@ async function start() {
   const b = new Builder({ quality, groundStuds: !low });
   const crowd = new Crowd({ quality, max: low ? 120 : 260 }); scene.add(crowd.group);
   const only = params.get('only') ? params.get('only').split(',') : null;
-  const ids = ORDER.filter(id => !only || only.includes(id));
+  // build every block in the city; the film visits only the chapters in story order
+  const ids = SEEDS.filter(id => !only || only.includes(id)), playIds = ORDER.filter(id => ids.includes(id));
 
   // ground: a green baseplate under every scene plot
-  for (const id of ORDER) { const [cx, cz] = CENTRES[id]; b.baseplate(cx - PLOT / 2, cz - PLOT / 2, PLOT, PLOT, C.brightGreen); }
+  for (const id of SEEDS) { const [cx, cz] = CENTRES[id]; b.baseplate(cx - PLOT / 2, cz - PLOT / 2, PLOT, PLOT, C.brightGreen); }
 
-  const hero = (o = {}) => crowd.add(Object.assign({ shirt: '#1E2226', pants: '#1E2226', suit: '#FE8A18', skin: '#A0522D', hair: 'short', hairColor: '#141414', shoes: '#141414', hero: true }, o));
+  // Pratham, as in his photo: black suit, white shirt with an open collar, swept-up black hair, light stubble
+  const hero = (o = {}) => crowd.add(Object.assign({ shirt: '#1E2226', pants: '#1E2226', suit: '#F4F4F4', tie: false, skin: '#C98E6B', hair: 'quiff', hairColor: '#141414', beard: '#6B4F40', shoes: '#141414', hero: true }, o));
   const ctxBase = { THREE, b, C, PH, tree, crowd, quality, sfx, hero, content, scene, camera, assembly: () => b.assembly() };
   const scenes = {};
   let n = 0;
@@ -85,7 +87,7 @@ async function start() {
   scene.traverse(o => { if (o.isInstancedMesh && o.geometry === sg) { if (!o.boundingSphere) o.computeBoundingSphere(); o.castShadow = false; studMeshes.push(o); } });
   let STUD_FAR = low ? 42 : 66; const wp = new THREE.Vector3();
   const studLOD = () => { for (const m of studMeshes) { wp.copy(m.boundingSphere.center).applyMatrix4(m.matrixWorld); m.visible = camera.position.distanceTo(wp) - m.boundingSphere.radius < STUD_FAR; } };
-  const director = new Director({ R, scenes, order: ids, content, sfx, crowd, quality });
+  const director = new Director({ R, scenes, order: playIds, content, sfx, crowd, quality });
   // warm up: compile shaders with one render before showing anything
   await R.ready;
   progress(.96, 'Warming up the lights');

@@ -47,7 +47,7 @@ export class Director {
   }
   _fov(bt) {
     // every scene shot gets a wider lens than it was composed with, so the framing breathes
-    let f = bt.cam.fov || 30; if (bt.scene) f = Math.min(56, f * WIDE);
+    let f = bt.cam.fov || 30; if (bt.scene && bt.cam.wide !== false) f = Math.min(56, f * WIDE);   // wide:false keeps a shot's own lens
     const a = this.cam.aspect;
     if (a >= .95 || SELF_PORTRAIT.has(bt.scene)) return f;
     const k = Math.min(1.45, Math.pow(.95 / a, .5));
@@ -124,6 +124,7 @@ export class Director {
     this.cam.position.copy(this.pos); this.cam.lookAt(this.look); this.cam.updateProjectionMatrix();
     if (this.k < 1) this.R.mood(this.beats[this.from].mood || 'day', B.mood || 'day', ease(this.k)); else this.R.mood(B.mood || 'day');
     this.sfx.night(this.R.night);
+    if (this.narr.speaking !== this._spk) { this._spk = this.narr.speaking; document.body.classList.toggle('speaking', !!this._spk); }
     this.R.focus(this.pos.distanceTo(this.look), (B.cam.aperture ?? .001) * (this.k < 1 ? .3 : 1));
     // aerial shots see the whole town; street shots stop at ~560 units so far blocks aren't drawn
     { const fa = this.beats[this.from].scene ? 400 : 1150, fb = B.scene ? 400 : 1150, e = this.k < 1 ? ease(this.k) : 1; this.R.range(fa + (fb - fa) * e); }

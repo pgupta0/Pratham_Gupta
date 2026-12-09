@@ -104,20 +104,35 @@ body.cta .cta-card{opacity:1;visibility:visible;transform:translateY(-50%)}
 @media(max-aspect-ratio:1/1){.cta-card{top:auto;bottom:90px;transform:translateY(20px);right:16px}body.cta .cta-card{transform:none}body.cta .title{display:none}}
 
 /* loader: the brick portrait on the left, hello and the chapters on the right */
-.loader{position:fixed;inset:0;z-index:100;display:grid;place-items:center;padding:clamp(18px,4vw,48px);color:#fff;background:radial-gradient(90% 80% at 30% 30%,#2b3a49 0%,#14181d 58%,#0b0c0e 100%);transition:opacity 1s ease,visibility 1s;overflow:auto}
+.loader{position:fixed;inset:0;z-index:100;display:grid;place-items:center;padding:clamp(18px,4vw,48px);color:#fff;background:radial-gradient(70% 70% at 28% 35%,#2f4356 0%,#161c23 55%,#0b0c0e 100%);transition:opacity 1s ease,visibility 1s,transform 1.2s cubic-bezier(.6,0,.2,1);overflow:auto}
+.loader.out{transform:scale(1.06)}
+.lbg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.lgrid{position:relative;z-index:1}
 .loader.out{opacity:0;visibility:hidden}
 .lgrid{display:grid;grid-template-columns:minmax(240px,400px) minmax(280px,520px);gap:clamp(28px,5vw,72px);align-items:center;width:min(980px,100%)}
 .loader .me{margin:0;display:flex;flex-direction:column;align-items:center}
-#mosaic{width:100%;max-width:400px;display:block;cursor:pointer;touch-action:manipulation;filter:drop-shadow(0 30px 40px #0008)}
+/* the portrait card: tilts toward the pointer, with a moving sheen */
+.card{position:relative;width:100%;max-width:400px;border-radius:18px;transform-style:preserve-3d;transition:transform .25s ease-out;will-change:transform;animation:cardin 1.1s cubic-bezier(.2,.9,.25,1) both}
+@keyframes cardin{from{opacity:0;transform:perspective(900px) rotateX(18deg) translateY(30px)}}
+#mosaic{width:100%;display:block;cursor:pointer;touch-action:manipulation;border-radius:14px;filter:drop-shadow(0 30px 50px #000a)}
+.card .glare{position:absolute;inset:0;border-radius:14px;pointer-events:none;background:radial-gradient(60% 50% at var(--gx,30%) var(--gy,20%),#ffffff2e,#ffffff00 70%);mix-blend-mode:screen}
+.card::after{content:"";position:absolute;inset:-14px;z-index:-1;border-radius:26px;background:conic-gradient(from 180deg,#FF6A2B,#F2CD37,#36AEBF,#7C5CFF,#D6336C,#FF6A2B);filter:blur(28px);opacity:.28;animation:halo 9s linear infinite}
+@keyframes halo{to{filter:blur(28px) hue-rotate(360deg)}}
 .loader figcaption{margin-top:14px;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:#9aa4b0;font-variant-numeric:tabular-nums}
 .loader figcaption .poke{color:#FFB27A}
 .loader .box{text-align:left}
 .loader .eyebrow{font-size:12px;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:#FFB27A}
-.loader .lt{margin-top:12px;font-family:var(--display);font-size:clamp(42px,6.4vw,76px);font-weight:800;letter-spacing:-.05em;line-height:.95}
+.loader .lt{margin-top:12px;font-family:var(--display);font-size:clamp(46px,7vw,88px);font-weight:800;letter-spacing:-.05em;line-height:.95}
+.loader .lt .w{display:inline-block;animation:word .9s cubic-bezier(.2,1.3,.3,1) both}
+.loader .lt .w:nth-child(2){animation-delay:.12s}.loader .lt .w:nth-child(3){animation-delay:.24s;background:linear-gradient(90deg,#FFB27A,#F2CD37);-webkit-background-clip:text;background-clip:text;color:transparent}
+@keyframes word{from{opacity:0;transform:translateY(40px) rotate(4deg)}}
+.loader .rise{animation:rise .9s .45s ease both}.loader .eyebrow{animation:rise .9s .05s ease both}.loader .go{animation:rise .9s .6s ease both}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}}
+.meter{display:inline-flex;gap:3px}
+.meter i{width:14px;height:10px;border-radius:2.5px;background:#ffffff1a;position:relative;transition:background .3s,transform .35s cubic-bezier(.2,1.6,.4,1),opacity .3s;transform:translateY(-6px);opacity:.5}
+.meter i::after{content:"";position:absolute;left:3px;top:-3px;width:8px;height:3px;border-radius:2px 2px 0 0;background:inherit;filter:brightness(1.15)}
+.meter i.on{transform:none;opacity:1;background:hsl(calc(18 + var(--i) * 4) 95% 58%)}
 .loader p{margin:14px 0 0;max-width:38ch;color:#d5dbe2;font-size:17px;line-height:1.5}
-.loader .chips{list-style:none;margin:20px 0 0;display:flex;flex-wrap:wrap;gap:6px}
-.loader .chips li{padding:6px 10px 6px 8px;border-radius:999px;background:#ffffff12;border:1px solid #ffffff1c;font-size:12.5px;color:#e6eaef;white-space:nowrap}
-.loader .chips li span{margin-right:6px;font-family:var(--display);font-weight:800;color:#FFB27A}
 .loader .stage{margin-top:22px;display:flex;align-items:center;gap:12px;font-size:13px;color:#9aa4b0;min-height:1.4em}
 .bar{position:relative;flex:none;width:120px;height:4px;border-radius:9px;background:#ffffff1f;overflow:hidden}
 .bar i{position:absolute;inset:0 auto 0 0;width:0;background:linear-gradient(90deg,#FF6A2B,#F2CD37);border-radius:9px;transition:width .4s ease}
@@ -132,13 +147,14 @@ body.cta .cta-card{opacity:1;visibility:visible;transform:translateY(-50%)}
 .loader .alt button{text-decoration:underline;text-underline-offset:3px;min-height:40px;padding:0 6px}
 @media(max-width:760px){
   .lgrid{grid-template-columns:1fr;gap:18px;justify-items:center}
-  #mosaic{max-width:min(250px,60vw)}
-  .loader .box{text-align:center}.loader p{margin-inline:auto}.loader .chips,.loader .go,.loader .stage{justify-content:center}.loader .hint{text-align:center}
-  .loader .chips li:nth-child(n+6){display:none}
+  .card{max-width:min(250px,60vw)}
+  .loader .box{text-align:center}.loader p{margin-inline:auto}
+  .loader .stage{justify-content:center}.loader .hint{text-align:center}
+  .loader .go{flex-direction:column;align-items:center}.loader .go .enter{width:min(320px,100%);justify-content:center}
 }
 
 /* chapter card: plays over the flight into a new chapter */
-.chapcard{position:fixed;inset:0;z-index:11;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center;pointer-events:none;color:#fff;opacity:0;transition:opacity .7s ease;background:radial-gradient(60% 45% at 50% 50%,#0b0c0e8c,#0b0c0e00)}
+.chapcard{position:fixed;inset:0;z-index:11;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center;pointer-events:none;color:#fff;opacity:0;transition:opacity .7s ease;background:radial-gradient(62% 48% at 50% 50%,#0b0c0ebf,#0b0c0e00)}
 .chapcard.in{opacity:1}
 .chapcard .cn{font-size:12.5px;font-weight:700;letter-spacing:.3em;text-transform:uppercase;color:var(--c)}
 .chapcard .ct{font-family:var(--display);font-weight:800;font-size:clamp(40px,7vw,96px);letter-spacing:-.045em;line-height:.95;text-shadow:0 4px 40px #0009;transform:translateY(10px);transition:transform 1.2s cubic-bezier(.2,.8,.2,1)}
@@ -147,8 +163,12 @@ body.cta .cta-card{opacity:1;visibility:visible;transform:translateY(-50%)}
 body.inchap .title{opacity:0}
 
 /* subtitles: the narration, always on */
-.sub{position:fixed;left:50%;bottom:calc(5.5vh + 14px);z-index:12;transform:translate(-50%,6px);width:min(860px,90vw);text-align:center;font-size:clamp(15px,1.45vw,19px);line-height:1.45;font-weight:500;color:#fff;text-shadow:0 1px 3px #000,0 0 18px #000a;opacity:0;transition:opacity .6s,transform .6s;pointer-events:none;text-wrap:balance}
+.sub{position:fixed;left:50%;bottom:calc(5.5vh + 14px);z-index:12;transform:translate(-50%,6px);width:fit-content;max-width:min(860px,90vw);padding:9px 18px;border-radius:14px;background:#0b0c0e73;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);text-align:center;font-size:clamp(15px,1.45vw,19px);line-height:1.45;font-weight:500;color:#fff;text-shadow:0 1px 3px #000,0 0 18px #000a;opacity:0;transition:opacity .6s,transform .6s;pointer-events:none;text-wrap:balance}
 .sub.in{opacity:.96;transform:translate(-50%,0)}
+/* the narrator's voice orb: glows and pulses while she speaks */
+.sub::before{content:"";display:inline-block;width:9px;height:9px;margin:0 10px 1px 0;border-radius:50%;vertical-align:middle;background:radial-gradient(circle at 35% 35%,#fff,#7FE3FF 45%,#2E8BFF);box-shadow:0 0 10px #4fc3ff,0 0 22px #2e8bff88;opacity:.45;transition:opacity .4s}
+body.speaking .sub::before{opacity:1;animation:orb 1.1s ease-in-out infinite}
+@keyframes orb{50%{transform:scale(1.35);box-shadow:0 0 16px #6fd3ff,0 0 34px #2e8bffaa}}
 .sub:empty{display:none}
 @media(min-aspect-ratio:1/1){.title{bottom:calc(5.5vh + 112px)}}
 @media(max-aspect-ratio:1/1){.sub{bottom:86px;font-size:14.5px;width:calc(100vw - 32px)}.title{bottom:170px}}
@@ -197,3 +217,11 @@ body.cta .sub{opacity:0}
 .listview .links{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
 .shot-mode .top,.shot-mode .hud,.shot-mode .loader{display:none!important}
 @media(prefers-reduced-motion:reduce){.title .k,.title .b,.title .s,.loader,.cta-card{transition:none}}
+
+/* text view: the details fold away under each chapter's story */
+.listview details.more{margin-top:14px}
+.listview details.more>summary{cursor:pointer;display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--line);font-weight:650;font-size:14px;list-style:none}
+.listview details.more>summary::-webkit-details-marker{display:none}
+.listview details.more>summary::after{content:"+";font-weight:800;color:var(--c)}
+.listview details.more[open]>summary::after{content:"–"}
+.listview details.more .panel-like{margin-top:14px}
