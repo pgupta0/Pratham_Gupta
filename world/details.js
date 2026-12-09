@@ -43,7 +43,7 @@ export function listHTML() {
   let h = `<header class="lhero">
     <img class="me" src="${esc(PERSON.portrait)}" alt="Pratham Gupta" onerror="this.remove()">
     <div class="lhtext"><div class="pk" style="--c:#FF8A4C">My story so far</div><h1>Hi, I'm Pratham.</h1>
-    <p class="lead">From chai and a first mountain in Delhi, to a bus business, an MBA in Mumbai and the things I build. Here it is to read, chapter by chapter.</p>
+    <p class="lead">My story so far, chapter by chapter.</p>
     <div class="links"><a class="btn" href="mailto:${PERSON.email}">Say hello</a><a class="btn ghost" href="${PERSON.linkedin}" target="_blank" rel="noopener">LinkedIn</a><a class="btn ghost" href="portfolio.html">Build log</a></div></div>
   </header>
   <nav class="toc" aria-label="Chapters">${film.map((c, i) => `<a href="#ch-${c.id}" style="--c:${(place(c.id) || {}).color || '#FF6A2B'}"><b>${String(i + 1).padStart(2, '0')}</b>${esc(c.title)}</a>`).join('')}</nav>`;

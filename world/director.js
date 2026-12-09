@@ -23,12 +23,14 @@ export class Director {
     // a chapter in story.js may pick which of its scene's shots play, in what order (shots), retitle them (titles)
     // and attach a link button (link); the scene still sees each shot by its own index i
     for (const id of order) {
-      const ch = chapterById(id), all = scenes[id].beats || [], shots = ch && ch.shots ? ch.shots : all.map((_, i) => i);
-      shots.forEach((i, n) => {
-        const bt = all[i]; if (!bt) return;
+      const ch = chapterById(id), own = scenes[id].beats || [], shots = ch && ch.shots ? ch.shots : own.map((_, i) => i);
+      shots.forEach((ref, n) => {
+        // a shot is an index into this chapter's scene, or 'scene:index' to borrow a shot from another block
+        const [sid, i] = typeof ref === 'string' ? [ref.split(':')[0], +ref.split(':')[1]] : [id, ref];
+        const bt = (scenes[sid] && scenes[sid].beats || [])[i]; if (!bt) return;
         const title = ch && ch.titles && ch.titles[n] ? Object.assign({}, bt.title, ch.titles[n]) : bt.title;
         const cam = ch && ch.cams && ch.cams[n] ? Object.assign({}, bt.cam, ch.cams[n]) : bt.cam;
-        this.beats.push(Object.assign({}, bt, { scene: id, i, key: `${id}-${n}`, say: ch && ch.lines[n], title, cam, link: ch && ch.link }));
+        this.beats.push(Object.assign({}, bt, { scene: sid, chapter: id, i, key: `${id}-${n}`, say: ch && ch.lines[n], title, cam, link: ch && ch.link }));
       });
     }
     this.narr = new Narrator(sfx);
@@ -82,7 +84,7 @@ export class Director {
     this.sfx.play('whoosh'); this.narr.stop(); this._sub(null);
     // entering a new chapter: a chapter card plays over the flight
     const B = this.beats[n], A = this.beats[this.from];
-    if (B.scene && B.scene !== A.scene) this._chapter(B.scene); else this._chapter(null);
+    if (B.chapter && B.chapter !== A.chapter) this._chapter(B.chapter); else this._chapter(null);
     this._title(n);
   }
   next(user = true) { if (this.to < this.beats.length - 1) this.go(this.to + 1, user); else if (!user) { this.autoplay = false; this._syncPlay(); } }
@@ -148,7 +150,7 @@ export class Director {
   _ui() {
     // chapters: one per scene, in story order
     this.chapters = [];
-    this.beats.forEach((bt, n) => { if (bt.scene && !this.chapters.find(c => c.id === bt.scene)) this.chapters.push({ id: bt.scene, n, place: this.content.placeById(bt.scene) }); });
+    this.beats.forEach((bt, n) => { if (bt.chapter && !this.chapters.find(c => c.id === bt.chapter)) this.chapters.push({ id: bt.chapter, n, place: this.content.placeById(bt.scene) }); });
     const list = $('#chaplist'), menu = $('#chapmenu');
     if (list) {
       list.innerHTML = this.chapters.map((c, i) => `<li><button type="button" data-n="${c.n}" style="--c:${c.place ? c.place.color : '#FF6A2B'}"><span class="n">${String(i + 1).padStart(2, '0')}</span><span class="t">${(chapterById(c.id) || {}).title || (c.place ? c.place.name : c.id)}</span><span class="y">${(chapterById(c.id) || {}).when || ''}</span></button></li>`).join('');
@@ -170,7 +172,7 @@ export class Director {
     const menu = $('#chapmenu'); if (!menu) return;
     if (on) {
       this._opener = document.activeElement; menu.classList.add('on'); document.body.classList.add('modal');
-      const cur = this.beats[this.to].scene;
+      const cur = this.beats[this.to].chapter;
       menu.querySelectorAll('#chaplist button').forEach(b => { const c = this.chapters.find(c => c.n === +b.dataset.n); if (c && c.id === cur) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current'); });
       ['header.top', '.hud', '#film'].forEach(s => { const el = $(s); if (el) el.inert = true; });
       setTimeout(() => (menu.querySelector('#chaplist button[aria-current]') || menu.querySelector('#chaplist button')).focus({ preventScroll: true }), 40);
@@ -183,12 +185,12 @@ export class Director {
   _syncPlay() { const b = $('#play'); if (b) { b.classList.toggle('on', this.autoplay); b.setAttribute('aria-label', this.autoplay ? 'Pause' : 'Play'); b.setAttribute('aria-pressed', String(this.autoplay)); } }
   _title(n, instant) {
     const bt = this.beats[n], t = bt.title || {}, card = $('#title');
-    const pl = bt.scene ? this.content.placeById(bt.scene) : null, col = pl ? pl.color : '#FF6A2B';
+    const pl = bt.chapter ? this.content.placeById(bt.chapter) : null, col = pl ? pl.color : '#FF6A2B';
     // chapter label and the hairline progress in the bottom band
-    const ci = this.chapters ? this.chapters.findIndex(c => c.id === bt.scene) : -1, hud = $('.hud');
+    const ci = this.chapters ? this.chapters.findIndex(c => c.id === bt.chapter) : -1, hud = $('.hud');
     if (hud) hud.style.setProperty('--c', col);
     if ($('#chapn')) $('#chapn').textContent = ci >= 0 ? String(ci + 1).padStart(2, '0') : '';
-    if ($('#chapt')) $('#chapt').textContent = bt.scene ? ((chapterById(bt.scene) || {}).title || (pl && pl.name)) : 'Pratham Gupta';
+    if ($('#chapt')) $('#chapt').textContent = bt.chapter ? ((chapterById(bt.chapter) || {}).title || (pl && pl.name)) : 'Pratham Gupta';
     if ($('#progbar')) $('#progbar').style.width = (n / Math.max(1, this.beats.length - 1) * 100).toFixed(2) + '%';
     if (n > 0) document.body.classList.add('moved');
     if (!card) return;

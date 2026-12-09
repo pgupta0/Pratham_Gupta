@@ -154,15 +154,11 @@ body.cta .cta-card{opacity:1;visibility:visible;transform:translateY(-50%)}
 .loader .enter:disabled{opacity:.35;cursor:default}
 .loader.ready .enter:not(:disabled){animation:pop .5s cubic-bezier(.2,1.4,.4,1)}
 @keyframes pop{0%{transform:scale(.94)}100%{transform:none}}
-.doors{margin-top:14px;display:grid;grid-template-columns:1fr 1fr;gap:10px;max-width:520px}
-.door{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:16px;text-align:left;background:#15181de6;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);box-shadow:inset 0 0 0 1px #ffffff17;color:#fff;text-decoration:none;transition:background .2s,box-shadow .2s,transform .2s}
-.door:hover{background:#1c2027f0;box-shadow:inset 0 0 0 1px #ffffff33;transform:translateY(-2px)}
-.door>.ic:first-child{width:36px;height:36px;padding:8px;border-radius:11px;background:#ffffff12;color:#FFB27A;flex:none}
-.door span{display:flex;flex-direction:column;line-height:1.25;flex:1;min-width:0}
-.door b{font-size:14.5px}.door small{font-size:12.5px;color:#9aa4b0}
-.door .go-ic{width:16px;height:16px;color:#9aa4b0}
-.keys{margin-top:16px;font-size:12.5px;color:#8d97a3}
-.keys kbd{display:inline-block;margin-right:4px;padding:2px 7px;border-radius:6px;background:#ffffff0f;box-shadow:inset 0 0 0 1px #ffffff1c,inset 0 -1px 0 #ffffff12;font:600 11px Inter,system-ui,sans-serif;color:#dfe4ea}
+.doors{margin-top:16px;display:flex;flex-wrap:wrap;gap:8px}
+.door{display:inline-flex;align-items:center;gap:8px;height:38px;padding:0 14px;border-radius:999px;background:#15181de6;box-shadow:inset 0 0 0 1px #ffffff1c;color:#dfe4ea;font-size:14px;font-weight:600;text-decoration:none;transition:background .2s,box-shadow .2s}
+.door:hover{background:#1f242b;box-shadow:inset 0 0 0 1px #ffffff3a}
+.door .ic{width:16px;height:16px;color:#FFB27A}
+.loader p.rise{color:#aeb7c1;font-size:clamp(16px,1.3vw,18px)}
 @media(max-width:760px),(max-aspect-ratio:1/1){
   .lgrid{grid-template-columns:1fr;gap:18px;justify-items:center}
   .card{width:min(230px,56vw)}
@@ -170,8 +166,7 @@ body.cta .cta-card{opacity:1;visibility:visible;transform:translateY(-50%)}
   .loader .box{text-align:center}.loader p{margin-inline:auto}
   .loader .stage,.loader .go{justify-content:center}
   .loader .go{flex-direction:column;align-items:center}.loader .go .enter{width:min(320px,100%)}
-  .doors{grid-template-columns:1fr;margin-inline:auto;width:min(320px,100%)}
-  .keys{display:none}
+  .doors{justify-content:center}
 }
 @media(prefers-reduced-motion:reduce){.aurora i,.card,.card::after,.now i{animation:none}}
 

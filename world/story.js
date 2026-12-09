@@ -11,72 +11,75 @@ export const VOICE_FILES = [
   // 'opening.mp3', 'dtu-0.mp3',
 ];
 
-export const OPENING = "This is Pratham. This little city is built from his story so far. Come along.";
+export const OPENING = "Hi, I'm Pratham. This is my story so far.";
 
 // Each chapter: lines (one per shot, spoken and shown as subtitles), and optionally
-//   shots  - which of the scene's shots play, in this order (default: all of them)
+//   shots  - which shots play, in this order: an index into this chapter's scene, or 'scene:index' to borrow one
 //   titles - caption overrides for those shots, by position
 //   cams   - camera overrides for those shots, by position ({ pos, look, fov })
 //   link   - [href, label] for a button shown during the chapter
 // film: false keeps a chapter in the text version only (its block still stands in the city).
+// Keep lines short: numbers go on the caption, the narration says what it meant.
 export const CHAPTERS = [
-  { id: 'dtu', title: 'Where it started', when: 'DTU, Delhi · graduated 2023', lines: [
-    'It begins in Delhi. Pratham studied economics at DTU, and learned to ask one question of every problem: who gains, and who pays?',
-    'Most of college happened around a chai stall, with friends, arguing about everything.',
-    'And on trips. Tungnath was his first mountain: a long, cold climb with those same friends, to a small stone temple near the top of the world.',
-    'He also led a team for the first time, at the Rotaract club, and saw what people will do when the plan is clear.',
-    'In 2023 he graduated, and did something unexpected with an economics degree. He went into the bus business.',
-  ] },
-  { id: 'htl', title: 'The bus business', when: 'Himanshu Travel Line · 2023–25',
-    titles: [{ kicker: 'Himanshu Travel Line · school and office buses' }, {}, {}, { small: '₹2.5 Cr in B2B deals' }],
+  { id: 'dtu', title: 'Delhi', when: 'DTU · Economics · 2023',
+    shots: [0, 2, 3, 4],
+    titles: [{ kicker: 'Delhi · DTU', big: "I'm from Delhi.", small: 'BA (Hons) Economics' }, { small: 'Tungnath, with friends' }, { big: 'Social work.' }, {}],
     lines: [
-      'Himanshu Travel Line runs buses for schools and offices. Pratham ran its operations and helped it grow, and every day started before sunrise, with the drivers.',
-      "The first problem was late buses. It wasn't the drivers. It was routing and discipline. So mornings began with a briefing and a checklist, and the buses started leaving on time.",
-      'Then there was the traffic. Drivers were rerouted around jams as they happened, and the children still reached school on time.',
-      'Schools and companies noticed. Buses that show up win contracts, from new clients and from old ones who wanted more.',
+      "I'm from Delhi. At DTU I studied economics, and learned to ask: who gains, and who pays?",
+      'With friends, I climbed my first mountain, Tungnath. One step at a time.',
+      'At Rotaract I learned social work, and how to lead people who choose to follow.',
+      'I graduated in 2023, and went straight into the bus business.',
     ] },
-  { id: 'bitsom', title: 'Back to class', when: 'BITS School of Management · Mumbai',
-    shots: [0, 3, 2, 4],
-    cams: [{ pos: [4, 9, 17], look: [-8, 4.5, -3] }],
-    titles: [{}, { big: 'Case comps.', small: 'Top 30 national finalist, Tata Imagination Challenge' }, {}, {}],
+  { id: 'htl', title: 'Figure it out', when: 'Himanshu Travel Line · 2023–25',
+    titles: [{ kicker: 'Himanshu Travel Line · 2023–25', big: 'Figure it out.', small: 'Operations and growth · school and office buses' }, {}, {}, { small: '₹2.5 Cr in B2B deals' }],
     lines: [
-      'Two years of buses showed him how a business really runs. In 2025 he went back to class, for an MBA in Mumbai.',
-      'In case competitions, companies bring real problems and the answers get ranked. His teams kept going deep, and the wall started filling up.',
-      'Between classes, new games: pool, all angles and patience, and badminton, whenever a court is free.',
-      "And people trusted him with the big jobs: bringing in the sponsors, and running the show behind the scenes.",
+      'Himanshu Travel Line runs buses for schools and offices. No manual. You figure it out.',
+      'Late buses were a routing problem, so I fixed it on the ground.',
+      'Traffic jams? Live rerouting. The kids still reached school on time.',
+      'Buses that show up win contracts. That is how we grew.',
     ] },
-  { id: 'bb', title: 'A summer at BigBasket', when: 'BigBasket · summer internship 2026',
-    titles: [{ kicker: 'BigBasket · online groceries · summer 2026' }],
+  { id: 'bitsom', title: 'Mumbai', when: 'BITSoM · MBA 2025–27',
+    shots: [0, 3, 4],
+    titles: [{}, { big: 'Case comps.', small: 'Top 30 nationally · Tata Imagination Challenge' }, { big: 'AI and responsibility.', small: 'Sponsorships, events, and an AI workflow saving 48 hours a week' }],
     lines: [
-      'In the summer of 2026 he interned at BigBasket, the online grocery company. He started where the groceries are: on the warehouse floor, stacking crates.',
-      'The first leak was food expiring on the shelves. The fix was simple: what expires first goes out first, checked every day. Less food went to waste.',
-      "The second leak was hiding in returns to suppliers, a loss head office couldn't see. Once it showed up on the daily report, it started shrinking.",
-      'By the end of the summer, a live dashboard was watching all of it, every day, in every city.',
+      'In 2025 I moved to Mumbai, for my MBA at BITSoM.',
+      'Case competitions: a new business problem every week, and a few wins.',
+      'I took on bigger responsibilities, and started putting AI to work.',
     ] },
-  { id: 'ailab', title: 'Things he builds', when: 'AI Lab · now',
+  { id: 'curious', title: 'Off the clock', when: 'Music · pool · badminton',
+    shots: [1, 'bitsom:2'],
+    titles: [{ kicker: 'Off the clock', big: 'Music.', small: 'I sing' }, { kicker: '', big: 'Pool and badminton.', small: 'Still learning' }],
+    lines: [
+      'Off the clock, there is always music. I sing.',
+      "And pool and badminton, which I'm still learning.",
+    ] },
+  { id: 'bb', title: 'BigBasket', when: 'Summer internship · 2026',
+    titles: [{ kicker: 'BigBasket · summer 2026' }],
+    lines: [
+      'Summer 2026, BigBasket. I started on the warehouse floor.',
+      'Food was expiring on shelves. First expiry, first out, every day.',
+      'Returns hid a loss nobody tracked. I put it on the daily report.',
+      'Then a live dashboard, for 22 cities.',
+    ] },
+  { id: 'ailab', title: 'Things I build', when: 'Now',
     shots: [1],
-    titles: [{ kicker: 'AI Lab · now', big: 'Things he builds.', small: 'Transit One · FinBuddy · Crave Command Center · Chhatri' }],
-    link: ['portfolio.html', 'See the products'],
+    titles: [{ kicker: 'Now', big: 'Things I build.', small: 'Transit One · FinBuddy · Crave · Chhatri' }],
+    link: ['portfolio.html', 'Build log'],
     lines: [
-      "On the side, he builds things, mostly with friends. One is live; the rest are prototypes and ideas worth testing. They're all on his products page.",
+      'I also build things, mostly with friends. They are all in my build log.',
     ] },
-  { id: 'curious', title: 'Off the clock', when: 'Still curious',
-    shots: [0],
-    titles: [{ small: 'A good song, new food, new places' }],
-    cams: [{ pos: [9, 12, -26], look: [0, 3, -60], fov: 36 }],
+  { id: 'team', title: 'Say hello', when: 'Thanks for watching',
+    titles: [{ kicker: '', big: "That's me, so far.", small: '' }],
     lines: [
-      'And off the clock, he is still curious: a good song, a cuisine he has never tried, a new place to see.',
+      "That's me, so far.",
+      "Say hello. I'd love to hear from you.",
     ] },
-  { id: 'team', title: 'Say hello', when: 'Thanks for watching', lines: [
-    "That's Pratham's story so far, built brick by brick.",
-    "Thank you for coming along. If you'd like to say hello, here's where to find him.",
-  ] },
   // in the text version only
   { id: 'lss', film: false, title: 'Learning the method', when: 'Six Sigma · 2026', lines: [
-    'Along the way he earned a Lean Six Sigma Green Belt, and kept learning: advanced data analytics with Google, and marketing and business foundations with Wharton.',
+    'Lean Six Sigma Green Belt, plus data analytics with Google and marketing with Wharton.',
   ] },
   { id: 'lead', film: false, title: 'People follow clarity', when: 'Leadership', lines: [
-    'Through all of it, one lesson kept coming back: people follow clarity. Six roles and an award, from Rotaract vice president to mentoring MBA aspirants.',
+    'Six roles and an award, from Rotaract vice president to mentoring MBA aspirants.',
   ] },
 ];
 
