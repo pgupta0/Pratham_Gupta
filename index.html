@@ -83,23 +83,32 @@
 </div>
 
 <div class="loader" id="loader">
+  <div class="aurora" aria-hidden="true"><i></i><i></i><i></i></div>
   <canvas class="lbg" id="lbg" aria-hidden="true"></canvas>
+  <div class="grain" aria-hidden="true"></div>
   <div class="lgrid">
     <figure class="me">
-      <div class="card" id="card"><canvas id="mosaic" aria-label="A portrait of Pratham, built out of toy bricks" role="img"></canvas><i class="glare" aria-hidden="true"></i></div>
-      <figcaption><span id="bricks">0</span> bricks · <span class="poke">hover or tap it</span></figcaption>
+      <div class="card" id="card">
+        <canvas id="mosaic" aria-label="A portrait of Pratham, built out of toy bricks" role="img"></canvas>
+        <i class="glare" aria-hidden="true"></i>
+        <figcaption class="plate"><b>Pratham Gupta</b><span>MBA 2027 · BITSoM, Mumbai</span></figcaption>
+      </div>
+      <div class="poke"><span id="bricks">0</span> bricks · hover or tap the photo</div>
     </figure>
     <div class="box">
-      <div class="eyebrow">Pratham Gupta · MBA 2027, BITSoM</div>
-      <div class="lt" role="heading" aria-level="2"><span class="w">Hi,</span> <span class="w">I'm</span> <span class="w">Pratham.</span></div>
-      <p class="rise">This is my story so far, told as a little brick film. Seven chapters, about six minutes, with narration.</p>
+      <div class="now"><i></i>My story so far · a short brick film</div>
+      <div class="lt" role="heading" aria-level="2"><span class="w">Hi,</span> <span class="w">I'm</span> <span class="w grad">Pratham.</span></div>
+      <p class="rise">From chai and a first mountain in Delhi, to a bus business, an MBA in Mumbai and the things I build. Seven chapters, about six minutes, narrated.</p>
       <div class="stage rise" aria-live="polite"><span class="meter" id="meter" aria-hidden="true"></span><span id="lstage">Laying the first bricks</span></div>
       <div class="go">
-        <button class="enter" id="enter" type="button" disabled><i data-lucide="headphones" class="ic"></i>Play my story</button>
-        <button class="enter ghost" id="quiet" type="button" disabled><i data-lucide="volume-x" class="ic"></i>Play without sound</button>
+        <button class="enter" id="enter" type="button" disabled><i data-lucide="play" class="ic"></i>Play my story</button>
+        <button class="enter ghost" id="quiet" type="button" disabled><i data-lucide="volume-x" class="ic"></i>Without sound</button>
       </div>
-      <div class="hint">Scroll, swipe or click to move along · subtitles are always on</div>
-      <div class="alt">Rather read? <button type="button" id="lquick">Read it as text</button> · Just the products? <a href="portfolio.html">See what I build</a></div>
+      <div class="doors">
+        <button type="button" class="door" id="lquick"><i data-lucide="book-open" class="ic"></i><span><b>Read it instead</b><small>The same story, as text</small></span><i data-lucide="arrow-right" class="ic go-ic"></i></button>
+        <a class="door" href="portfolio.html"><i data-lucide="sparkles" class="ic"></i><span><b>Build log</b><small>Things I've built</small></span><i data-lucide="arrow-up-right" class="ic go-ic"></i></a>
+      </div>
+      <div class="keys"><kbd>scroll</kbd><kbd>swipe</kbd><kbd>←&nbsp;→</kbd> to move through the film · subtitles always on</div>
     </div>
   </div>
 </div>

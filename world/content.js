@@ -59,7 +59,6 @@ export const PLACES = [
         object: 'A brick mountain with a stone trail, prayer flags and a small stone temple at the top',
         kicker: 'Trips with friends',
         lead: 'Tungnath was my first mountain: a long, cold climb with friends to a small stone temple near the top of the world.',
-        skills: ['Friends', 'Trekking', 'Chai'],
       },
       {
         id: 'rotaract', title: 'Rotaract Club of USME',

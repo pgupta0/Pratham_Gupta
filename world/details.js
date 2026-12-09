@@ -37,18 +37,26 @@ export function spotHTML(place, spot, { inList = false } = {}) {
 }
 
 export function listHTML() {
-  // the same story as the film: an introduction, then each chapter's story followed by its details
-  let h = `<section class="intro"><img class="me" src="${esc(PERSON.portrait)}" alt="Pratham Gupta" onerror="this.remove()"><div><div class="pk" style="--c:#FF6A2B">MBA 2027 · BITS School of Management</div><h2 style="margin-top:8px;font-size:30px;font-weight:800;letter-spacing:-.04em">Hi, I'm Pratham.</h2><p class="lead">My story so far, chapter by chapter. Here it is as text.</p>
-    <div class="links"><a class="btn" href="mailto:${PERSON.email}">${PERSON.email}</a><a class="btn ghost" href="${PERSON.linkedin}" target="_blank" rel="noopener">LinkedIn</a></div></div></section>`;
-  CHAPTERS.forEach((ch, n) => {
-    const place = PLACES.find(p => p.id === ch.id); if (!place) return;
-    const label = ch.film === false ? 'Also' : `Chapter ${String(n + 1).padStart(2, '0')}`;
-    h += `<section class="chapter" style="--c:${place.color}"><div class="pk">${label} · ${esc(ch.when)}</div><h2 class="chtitle">${esc(ch.title)}</h2><p class="story">${ch.lines.map(esc).join(' ')}</p>`;
-    if (ch.id === 'team') { h += `<div class="panel-like">${spotHTML(place, place.spots[0], { inList: true })}</div></section>`; return; }
-    // the details (numbers, roles, skills) fold away under the story
-    const spots = place.spots.filter(sp => !sp.contact);
-    if (spots.length) h += `<details class="more"><summary>The details</summary>${spots.map(sp => `<div class="panel-like">${spotHTML(place, sp, { inList: true })}</div>`).join('')}</details>`;
-    h += '</section>';
-  });
+  // the same story as the film: a hello, a chapter index, then each chapter's story with its details folded below
+  const film = CHAPTERS.filter(c => c.film !== false), extra = CHAPTERS.filter(c => c.film === false);
+  const place = id => PLACES.find(p => p.id === id);
+  let h = `<header class="lhero">
+    <img class="me" src="${esc(PERSON.portrait)}" alt="Pratham Gupta" onerror="this.remove()">
+    <div class="lhtext"><div class="pk" style="--c:#FF8A4C">My story so far</div><h1>Hi, I'm Pratham.</h1>
+    <p class="lead">From chai and a first mountain in Delhi, to a bus business, an MBA in Mumbai and the things I build. Here it is to read, chapter by chapter.</p>
+    <div class="links"><a class="btn" href="mailto:${PERSON.email}">Say hello</a><a class="btn ghost" href="${PERSON.linkedin}" target="_blank" rel="noopener">LinkedIn</a><a class="btn ghost" href="portfolio.html">Build log</a></div></div>
+  </header>
+  <nav class="toc" aria-label="Chapters">${film.map((c, i) => `<a href="#ch-${c.id}" style="--c:${(place(c.id) || {}).color || '#FF6A2B'}"><b>${String(i + 1).padStart(2, '0')}</b>${esc(c.title)}</a>`).join('')}</nav>`;
+  const chapter = (ch, label) => {
+    const pl = place(ch.id); if (!pl) return '';
+    let x = `<article class="chapter" id="ch-${ch.id}" style="--c:${pl.color}"><div class="cnum" aria-hidden="true">${label}</div><div class="cbody">
+      <div class="pk">${esc(ch.when)}</div><h2 class="chtitle">${esc(ch.title)}</h2><p class="story">${ch.lines.map(esc).join(' ')}</p>`;
+    if (ch.id === 'team') return x + `<div class="panel-like">${spotHTML(pl, pl.spots[0], { inList: true })}</div></div></article>`;
+    const spots = pl.spots.filter(sp => !sp.contact);
+    if (spots.length) x += `<details class="more"><summary>The details</summary>${spots.map(sp => `<div class="panel-like">${spotHTML(pl, sp, { inList: true })}</div>`).join('')}</details>`;
+    return x + '</div></article>';
+  };
+  film.forEach((ch, i) => { h += chapter(ch, String(i + 1).padStart(2, '0')); });
+  if (extra.length) { h += `<div class="alsohead">Also</div>`; extra.forEach(ch => { h += chapter(ch, '+'); }); }
   return h;
 }

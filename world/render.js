@@ -59,7 +59,7 @@ export async function createRenderer({ canvas, quality }) {
   const hi = quality === 'high';
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance', preserveDrawingBuffer: /[?&]shot\b/.test(location.search) });
   const DPR = devicePixelRatio || 1;
-  renderer.setPixelRatio(Math.min(DPR, hi ? 1.25 : 1));
+  renderer.setPixelRatio(Math.min(DPR, hi ? 1.5 : 1));
   renderer.setSize(innerWidth, innerHeight, false);
   renderer.toneMapping = THREE.NeutralToneMapping; renderer.toneMappingExposure = 1.0;
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = hi ? THREE.PCFSoftShadowMap : THREE.PCFShadowMap;
