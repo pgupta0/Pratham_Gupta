@@ -18,7 +18,7 @@ the jsDelivr CDN. Hosted on Vercel; every push to `main` redeploys.
 | `index.html` | The page: loader, top bar, title card, scene rail, contact card, text view |
 | `world/story.js` | **The chapters and the narration.** One line per shot; spoken and shown as subtitles |
 | `world/content.js` | **All facts and numbers.** The scenes and the text view read from here |
-| `world/narrator.js` | Speaks the lines (your recordings if present, otherwise the browser's voice) |
+| `world/narrator.js` | Speaks the lines (your recordings if present; otherwise an optional browser voice) |
 | `world/mosaic.js` | The brick portrait on the loading screen |
 | `world/main.js` | Boot, quality tiers (phone vs desktop), render loop |
 | `world/director.js` | The camera: the list of shots, flights between them, autoplay, input |
@@ -40,10 +40,10 @@ the jsDelivr CDN. Hosted on Vercel; every push to `main` redeploys.
 - **Change the story:** edit the lines in `world/story.js`. Each chapter has one line per shot, in order. A chapter can
   choose which of its scene's shots play (`shots`), override captions (`titles`) and show a button (`link`);
   `film: false` keeps a chapter in the text version only. Rule of thumb: numbers go on the caption, the narration tells the story.
-- **Narrate in your own voice:** record each line as an mp3, save it in `world/assets/voice/` named
-  `opening.mp3`, `dtu-0.mp3`, `dtu-1.mp3` … (chapter id and shot number from 0), and list the file names
-  in `VOICE_FILES` at the top of `world/story.js`. Recorded lines replace the browser voice; the rest
-  stay on the browser voice.
+- **Narration (off by default):** the film plays silently with captions; the mic button turns on the browser's
+  voice. To narrate in your own voice, record each line listed in `world/assets/voice/SCRIPT.md` as an mp3 with
+  the file name shown, put them in that folder and list them in `VOICE_FILES` at the top of `world/story.js`.
+  With recordings present the voice is on by default and only your recordings play. The CC button hides captions.
 
 - **Change a number or sentence:** edit `world/content.js`. Title cards for each shot are in the
   `beats` list near the end of each `world/scenes/<id>.js`.

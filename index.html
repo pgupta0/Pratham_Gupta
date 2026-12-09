@@ -34,7 +34,9 @@
 <header class="top">
   <div class="name">Pratham Gupta<span>MBA 2027 · BITSoM</span></div>
   <nav class="tools" aria-label="Film">
-    <button class="tb" id="sound" type="button" aria-pressed="true" aria-label="Sound"><i data-lucide="volume-2" class="ic s-on"></i><i data-lucide="volume-x" class="ic s-off" style="display:none"></i></button>
+    <button class="tb" id="voice" type="button" aria-pressed="false" aria-label="Narration voice" title="Narration voice"><i data-lucide="mic" class="ic v-on" style="display:none"></i><i data-lucide="mic-off" class="ic v-off"></i></button>
+    <button class="tb" id="cc" type="button" aria-pressed="true" aria-label="Captions" title="Captions"><i data-lucide="captions" class="ic"></i></button>
+    <button class="tb" id="sound" type="button" aria-pressed="true" aria-label="Music and sound" title="Music and sound"><i data-lucide="volume-2" class="ic s-on"></i><i data-lucide="volume-x" class="ic s-off" style="display:none"></i></button>
     <button class="tb" id="details" type="button" aria-label="Details"><i data-lucide="text" class="ic"></i><span class="lbl">Details</span></button>
     <button class="tb solid" id="contact" type="button"><i data-lucide="send" class="ic"></i><span class="lbl">Say hello</span></button>
   </nav>
@@ -179,16 +181,25 @@ addEventListener('film:cta', () => { $('#live').textContent = 'Contact: email pr
 const snd = $('#sound');
 const setSound = on => {
   sfx.muted = !on; snd.setAttribute('aria-pressed', String(on)); snd.querySelector('.s-on').style.display = on ? '' : 'none'; snd.querySelector('.s-off').style.display = on ? 'none' : '';
-  const d = window.__film && window.__film.director; if (d) { d.narr.on = on; if (!on) d.narr.stop(); else if (d.started) d.begin(); }
+  const d = window.__film && window.__film.director; if (d && !on) d.narr.stop();
 };
 snd.addEventListener('click', () => setSound(sfx.muted));
+// narration voice: off unless turned on (or recordings exist); captions: on unless turned off
+const vbtn = $('#voice'), ccbtn = $('#cc');
+const setVoice = on => {
+  vbtn.setAttribute('aria-pressed', String(on)); vbtn.querySelector('.v-on').style.display = on ? '' : 'none'; vbtn.querySelector('.v-off').style.display = on ? 'none' : '';
+  const d = window.__film && window.__film.director; if (!d) return;
+  d.narr.on = on; if (!on) d.narr.stop(); else if (d.started && !sfx.muted) d.begin();
+};
+vbtn.addEventListener('click', () => setVoice(vbtn.getAttribute('aria-pressed') !== 'true'));
+ccbtn.addEventListener('click', () => { const on = ccbtn.getAttribute('aria-pressed') !== 'true'; ccbtn.setAttribute('aria-pressed', String(on)); document.body.classList.toggle('nocc', !on); });
 addEventListener('film:fail', () => { failed = true; clearTimeout(watchdog); loader.classList.add('out'); lclose.hidden = true; openList(true); });
 addEventListener('film:ready', () => { if (failed) return; mosaic.done(); fill(1); $('#lstage').textContent = 'Ready when you are'; loader.classList.add('ready'); $('#enter').disabled = false; $('#quiet').disabled = false; setTimeout(() => { if (!document.body.classList.contains('modal')) $('#enter').focus({ preventScroll: true }); }, 50); if (/[?&]shot\b/.test(location.search)) go(false); });
 function go(withSound = true) {
   const d = window.__film && window.__film.director; if (!d) return;
   loader.classList.add('out'); document.body.classList.add('playing'); if (!document.body.classList.contains('modal')) setInert(false);
   setTimeout(() => { mosaic.stop(); field.stop(); }, 1200);
-  sfx.unlock(); setSound(withSound); sfx.ambience(true); d.begin();
+  sfx.unlock(); setSound(withSound); setVoice(withSound && d.narr.on); sfx.ambience(true); d.begin();
   if (!d.reduced && !/[?&](scene|shot|still)\b/.test(location.search)) { d.autoplay = true; d.since = Math.max(0, d.since - 3); d._syncPlay(); }
   $('#film').focus({ preventScroll: true });
 }

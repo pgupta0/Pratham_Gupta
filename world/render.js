@@ -7,6 +7,7 @@ import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+import { FXAAShader } from 'three/addons/shaders/FXAAShader.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 
 export const SUN = new THREE.Vector3(-.55, .62, .56).normalize();   // late-morning sun from the south-west
@@ -92,7 +93,7 @@ export async function createRenderer({ canvas, quality }) {
   // soft fill from the sky side so shadows stay luminous, like a bright overcast bounce
   const fill = new THREE.DirectionalLight('#cfe2ff', .35); fill.position.set(60, 80, -80); scene.add(fill);
 
-  let composer = null, dof = null, bloom = null, grade = null;
+  let composer = null, dof = null, bloom = null, grade = null, fxaa = null;
   if (!/[?&]nopost\b/.test(location.search)) {
     const rt = new THREE.WebGLRenderTarget(innerWidth, innerHeight, { samples: hi ? 4 : 2, type: THREE.HalfFloatType });
     if (hi) rt.depthTexture = new THREE.DepthTexture(innerWidth, innerHeight);
@@ -106,6 +107,8 @@ export async function createRenderer({ canvas, quality }) {
       bloom = new UnrealBloomPass(new THREE.Vector2(innerWidth / 2, innerHeight / 2), .22, .5, .92); composer.addPass(bloom);
     }
     composer.addPass(new OutputPass());          // tone mapping + sRGB happen here
+    // edge smoothing on top of the multisampling: cheap, and it keeps brick edges clean when MSAA is lowered
+    fxaa = new ShaderPass(FXAAShader); composer.addPass(fxaa);
     grade = new ShaderPass(GradeShader); grade.uniforms.res.value.set(innerWidth, innerHeight);
     if (!hi) { grade.uniforms.grain.value = .02; }
     composer.addPass(grade);
@@ -114,7 +117,10 @@ export async function createRenderer({ canvas, quality }) {
     camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix();
     renderer.setSize(innerWidth, innerHeight, false);
     if (composer) { composer.setSize(innerWidth, innerHeight); grade.uniforms.res.value.set(innerWidth, innerHeight); }
+    fxRes();
   });
+  const fxRes = () => { if (fxaa) { const pr = renderer.getPixelRatio(); fxaa.uniforms.resolution.value.set(1 / (innerWidth * pr), 1 / (innerHeight * pr)); } };
+  fxRes();
   // shadows: static scenery dominates, so the shadow map can refresh less often when the GPU is busy
   renderer.shadowMap.autoUpdate = false;
   let shadowEvery = 2, frame = 0, level = 0;   // shadows refresh every other frame: the town is mostly still
@@ -162,6 +168,7 @@ export async function createRenderer({ canvas, quality }) {
       if (level === 2) { if (dof) dof.enabled = false; shadowEvery = 3; }
       if (level === 3) { renderer.setPixelRatio(Math.min(DPR, .75)); shadowEvery = 4; msaa(0); }
       renderer.setSize(innerWidth, innerHeight, false); if (composer) { composer.setPixelRatio(renderer.getPixelRatio()); composer.setSize(innerWidth, innerHeight); }
+      fxRes();
       return true;
     },
     render(t) {

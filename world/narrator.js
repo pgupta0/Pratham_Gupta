@@ -13,7 +13,8 @@ const PREFER = [
 const MALE = /\b(male|man|guy|ryan|andrew|brian|christopher|eric|thomas|prabhat|madhur|daniel|rishi|arthur|aaron|david|mark|george|james|alex|fred)\b/i;
 export class Narrator {
   constructor(sfx) {
-    this.sfx = sfx; this.on = true; this.speaking = false; this.endedAt = 0; this.started = 0; this.est = 0;
+    // the voice is opt-in unless recordings exist (story.js VOICE_FILES)
+    this.sfx = sfx; this.on = VOICE_FILES.length > 0; this.speaking = false; this.endedAt = 0; this.started = 0; this.est = 0;
     this.synth = window.speechSynthesis || null; this.voice = null; this.audio = null; this.files = new Set(VOICE_FILES);
     const pick = () => {
       if (!this.synth) return;
@@ -44,6 +45,8 @@ export class Narrator {
       a.play().catch(() => this._speak(text, done));
       return;
     }
+    // with recordings in place, lines without one stay silent rather than switching to a browser voice
+    if (this.files.size) { this.speaking = false; this.endedAt = performance.now() - 1200; this.sfx.duck(false); return; }
     this._speak(text, done);
   }
   _speak(text, done) {
