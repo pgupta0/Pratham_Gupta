@@ -11,7 +11,7 @@ const ease = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
 const $ = s => document.querySelector(s);
 // scenes that frame their own portrait shots; every other beat gets a wider lens on tall screens
 const SELF_PORTRAIT = new Set(['ailab', 'team']);
-const WIDE = 1.3;
+const WIDE = 1.45;
 
 export class Director {
   constructor({ R, scenes, order, content, sfx, quality }) {
@@ -20,7 +20,16 @@ export class Director {
     // the beat list: an aerial opening, then every scene's beats in story order
     this.beats = [{ scene: null, i: 0, key: 'opening', say: OPENING, cam: { pos: [26, 175, 215], look: [0, 0, 6], fov: 34, aperture: .0002 }, title: { kicker: 'Pratham Gupta', big: "Hi, I'm Pratham.", small: 'My story so far, built brick by brick.', opening: true } }];
     // every shot gets its line of the story (story.js); a scene with more shots than lines stays quiet on the extras
-    for (const id of order) { const ch = chapterById(id); (scenes[id].beats || []).forEach((bt, i) => this.beats.push(Object.assign({ scene: id, i, key: `${id}-${i}`, say: ch && ch.lines[i] }, bt))); }
+    // a chapter in story.js may pick which of its scene's shots play, in what order (shots), retitle them (titles)
+    // and attach a link button (link); the scene still sees each shot by its own index i
+    for (const id of order) {
+      const ch = chapterById(id), all = scenes[id].beats || [], shots = ch && ch.shots ? ch.shots : all.map((_, i) => i);
+      shots.forEach((i, n) => {
+        const bt = all[i]; if (!bt) return;
+        const title = ch && ch.titles && ch.titles[n] ? Object.assign({}, bt.title, ch.titles[n]) : bt.title;
+        this.beats.push(Object.assign({}, bt, { scene: id, i, key: `${id}-${n}`, say: ch && ch.lines[n], title, link: ch && ch.link }));
+      });
+    }
     this.narr = new Narrator(sfx);
     this.cur = 0; this.from = 0; this.to = 0; this.k = 1; this.dur = 1; this.since = 0; this.autoplay = false;
     this.hold = 7.5; this.idle = 0; this.cam = R.camera; this._st = {}; this._cta = false;
@@ -47,7 +56,7 @@ export class Director {
   }
   _fov(bt) {
     // every scene shot gets a wider lens than it was composed with, so the framing breathes
-    let f = bt.cam.fov || 30; if (bt.scene && bt.cam.wide !== false) f = Math.min(56, f * WIDE);   // wide:false keeps a shot's own lens
+    let f = bt.cam.fov || 30; if (bt.scene && bt.cam.wide !== false) f = Math.min(60, f * WIDE);   // wide:false keeps a shot's own lens
     const a = this.cam.aspect;
     if (a >= .95 || SELF_PORTRAIT.has(bt.scene)) return f;
     const k = Math.min(1.45, Math.pow(.95 / a, .5));
@@ -129,6 +138,8 @@ export class Director {
     // aerial shots see the whole town; street shots stop at ~560 units so far blocks aren't drawn
     { const fa = this.beats[this.from].scene ? 400 : 1150, fb = B.scene ? 400 : 1150, e = this.k < 1 ? ease(this.k) : 1; this.R.range(fa + (fb - fa) * e); }
     this.R.aim(this.look.x, this.look.z);
+    const link = this.k >= 1 && B.link ? B.link : null;
+    if (link !== this._link) { this._link = link; const el = $('#beatlink'); if (el) { if (link) { el.href = link[0]; el.querySelector('span').textContent = link[1]; } el.classList.toggle('in', !!link); el.tabIndex = link ? 0 : -1; } }
     const cta = !!(this.k >= 1 && B.title && B.title.cta);
     if (cta !== this._cta) { this._cta = cta; document.body.classList.toggle('cta', cta); if (cta) dispatchEvent(new CustomEvent('film:cta')); }
   }

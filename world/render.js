@@ -175,7 +175,10 @@ export async function createRenderer({ canvas, quality }) {
   try {
     const gl = renderer.getContext(), ext = gl.getExtension('WEBGL_debug_renderer_info');
     R.gpu = ext ? String(gl.getParameter(ext.UNMASKED_RENDERER_WEBGL)) : '';
-    if (/Intel|UHD|Iris|HD Graphics|Mali|Adreno|PowerVR|Vega \d+ Graphics|Radeon\(TM\) Graphics|llvmpipe/i.test(R.gpu)) R.degrade();
+    // only clearly strong GPUs start at full quality; everything else starts one step down
+    const strong = /NVIDIA|GeForce|RTX|Radeon (RX|Pro)|Apple M\d (Pro|Max|Ultra)/i.test(R.gpu);
+    if (!strong) R.degrade();
+    if (/Intel.*(HD|UHD) Graphics [0-9]{3}\b|Mali|Adreno [1-6]|PowerVR|llvmpipe/i.test(R.gpu)) R.degrade();
   } catch (e) {}
   return R;
 }

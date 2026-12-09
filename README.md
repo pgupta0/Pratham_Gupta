@@ -32,11 +32,14 @@ the jsDelivr CDN. Hosted on Vercel; every push to `main` redeploys.
 | `world/film.css` | Overlay styles |
 | `world/assets/hdri-day.exr` | Sky lighting (CC0, see the licence file beside it) |
 | `images/` | Portrait, product previews; optional photos in `images/curious/` |
-| `transit-one-app.html`, `crave-command-center.html`, `chhatri.html` | Product pages linked from the AI Lab scene |
+| `portfolio.html` | **Things I build**: the products page (served at `/portfolio`), linked from the start page and the AI Lab shot. Reads `PRODUCTS` in `world/content.js` |
+| `transit-one-app.html`, `crave-command-center.html`, `chhatri.html` | Product pages linked from the products page |
 
 ## Common edits
 
-- **Change the story:** edit the lines in `world/story.js`. Each chapter has one line per shot, in order.
+- **Change the story:** edit the lines in `world/story.js`. Each chapter has one line per shot, in order. A chapter can
+  choose which of its scene's shots play (`shots`), override captions (`titles`) and show a button (`link`);
+  `film: false` keeps a chapter in the text version only. Rule of thumb: numbers go on the caption, the narration tells the story.
 - **Narrate in your own voice:** record each line as an mp3, save it in `world/assets/voice/` named
   `opening.mp3`, `dtu-0.mp3`, `dtu-1.mp3` … (chapter id and shot number from 0), and list the file names
   in `VOICE_FILES` at the top of `world/story.js`. Recorded lines replace the browser voice; the rest
@@ -59,4 +62,5 @@ Open http://localhost:8000. URL options: `?quality=low` (phone tier), `?scene=ai
 (open a shot directly), `?only=htl` (build one chapter), `?nopost` (no post effects),
 `?still` (no autoplay), `?shot` (skip the loader and hide the UI, for screenshots).
 
-`/portfolio` opens the AI Lab scene; old URLs `/clean`, `/drive` and `/jump` go to the film (see `vercel.json`).
+`/portfolio` is the products page; old URLs `/clean`, `/drive` and `/jump` go to the film (see `vercel.json`).
+`.vercelignore` keeps working folders (`Claude outputs`, `_to_delete`) out of the deploy.

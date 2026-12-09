@@ -1,0 +1,9 @@
+# never deploy working folders
+Claude outputs
+_to_delete
+*.zip
+*.md5.txt
+STORY_BRIEF.md
+SCENE_BRIEF.md
+FILM.md
+test.html

@@ -78,6 +78,8 @@ async function start() {
     catch (e) { console.warn('[film] town not built:', e); }
   }
   progress(.85, 'Snapping the last bricks');
+  // the AI Lab shot only names the products now; the products page is one button away
+  if (scenes.ailab) scenes.ailab.clickables = [];
   b.finish(scene);
   crowd.update(0);
   progress(.92, 'Lights');
