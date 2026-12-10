@@ -58,7 +58,7 @@ export class Narrator {
     if (this.voice) { u.voice = this.voice; u.lang = this.voice.lang; } else u.lang = 'en-IN';
     // an unhurried storyteller's pace; neural voices keep their own pitch (lowering it makes them sound processed)
     const natural = this.voice && /Natural|Online|Google/i.test(this.voice.name);
-    u.rate = natural ? .94 : .9; u.pitch = natural ? 1 : .95; u.volume = 1;
+    u.rate = natural ? 1.04 : 1; u.pitch = natural ? 1 : .95; u.volume = 1;
     u.onend = done; u.onerror = done;
     this.synth.speak(u);
   }

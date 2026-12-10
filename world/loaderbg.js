@@ -1,6 +1,7 @@
 /* loaderbg.js: the loading screen's background, a slow field of floating toy bricks with depth.
    They drift upward, turn gently and lean away from the pointer (parallax). Plain 2D canvas. */
-const COLORS = ['#FF6A2B', '#F2CD37', '#0055BF', '#237841', '#C91A09', '#36AEBF', '#F2F3F2', '#7C5CFF', '#D6336C'];
+// a quiet, warm palette: a few bricks drifting in the dark, not confetti
+const COLORS = ['#FF8A4C', '#E9C46A', '#F2F3F2', '#C9B79C', '#8A94A3'];
 export function brickField(canvas) {
   const g = canvas.getContext('2d'), reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
   let W = 0, H = 0, dpr = 1, raf = 0, last = 0, px = 0, py = 0, tx = 0, ty = 0, on = true;
@@ -25,7 +26,7 @@ export function brickField(canvas) {
   function resize() {
     dpr = Math.min(2, devicePixelRatio || 1); W = innerWidth; H = innerHeight;
     canvas.width = W * dpr; canvas.height = H * dpr;
-    const n = Math.round(Math.min(46, W * H / 26000));
+    const n = Math.round(Math.min(16, W * H / 70000));
     while (bricks.length < n) bricks.push(make(true)); bricks.length = n;
   }
   function make(anywhere) {

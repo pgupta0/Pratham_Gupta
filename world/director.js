@@ -109,13 +109,13 @@ export class Director {
     if (++this._ci >= this._ch.length) { this._said = true; this._saidAt = performance.now(); return; }
     const t = this._ch[this._ci], letter = String.fromCharCode(97 + this._ci);
     this._sub(t); this._chAt = performance.now();
-    this._chRead = Math.max(2.4, t.split(/\s+/).length / 3 + 1);   // seconds to read it, when nothing is spoken
+    this._chRead = Math.max(2.4, t.split(/\s+/).length / 3.3 + .9);   // seconds to read it, when nothing is spoken
     this.narr.say(t, `${bt.key}-${letter}`);
   }
   _tick() {
     if (this._said || !this._ch || !this._ch.length) return;
     const now = performance.now();
-    const done = this.narr.on ? (now - this._chAt > 600 && this.narr.idle(380)) : (now - this._chAt) / 1000 > this._chRead;
+    const done = this.narr.on ? (now - this._chAt > 600 && this.narr.idle(260)) : (now - this._chAt) / 1000 > this._chRead;
     if (done) this._chunk();
   }
   // begin: called when the visitor presses play (speech needs a user gesture); says the current shot's line
@@ -155,7 +155,7 @@ export class Director {
       this.since += dt; this._place(B, this.since);
       // hold until the shot's own time has passed and its line has been said
       this._tick();
-      if (this.autoplay && this.since > (B.hold || this.hold) && this._said && performance.now() - this._saidAt > 1300) this.next(false);
+      if (this.autoplay && this.since > (B.hold || this.hold) && this._said && performance.now() - this._saidAt > 1000) this.next(false);
     }
     this.cam.position.copy(this.pos); this.cam.lookAt(this.look); this.cam.updateProjectionMatrix();
     if (this.k < 1) this.R.mood(this.beats[this.from].mood || 'day', B.mood || 'day', ease(this.k)); else this.R.mood(B.mood || 'day');
