@@ -2,7 +2,7 @@
    a lifted arc like a drone; at a beat it breathes (slow push-in and drift). Input: scroll/wheel,
    swipe, arrow keys/space, the progress rail, or autoplay. Shows the title card for each beat. */
 import * as THREE from 'three';
-import { OPENING, chapterById } from './story.js';
+import { OPENING, OPENING_TITLE, chapterById, sentences } from './story.js';
 import { Narrator } from './narrator.js';
 
 const V = (a, out = new THREE.Vector3()) => out.set(a[0], a[1], a[2]);
@@ -11,14 +11,17 @@ const ease = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
 const $ = s => document.querySelector(s);
 // scenes that frame their own portrait shots; every other beat gets a wider lens on tall screens
 const SELF_PORTRAIT = new Set(['ailab', 'team']);
-const WIDE = 1.45;
+const WIDE = 1.18;
+// every scene shot is pulled back along its line of sight by this much, so signs and people sit inside the frame
+// (a shot can set cam.zoom to its own factor, 1 = as composed)
+const PULL = 1.42;
 
 export class Director {
   constructor({ R, scenes, order, content, sfx, quality }) {
     this.R = R; this.sfx = sfx; this.scenes = scenes; this.content = content;
     this.reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
     // the beat list: an aerial opening, then every scene's beats in story order
-    this.beats = [{ scene: null, i: 0, key: 'opening', say: OPENING, cam: { pos: [26, 175, 215], look: [0, 0, 6], fov: 34, aperture: .0002 }, title: { kicker: 'Pratham Gupta', big: "Hi, I'm Pratham.", small: 'My story so far, built brick by brick.', opening: true } }];
+    this.beats = [{ scene: null, i: 0, key: 'opening', say: OPENING, cam: { pos: [26, 175, 215], look: [0, 0, 6], fov: 34, aperture: .0002 }, title: Object.assign({ opening: true }, OPENING_TITLE) }];
     // every shot gets its line of the story (story.js); a scene with more shots than lines stays quiet on the extras
     // a chapter in story.js may pick which of its scene's shots play, in what order (shots), retitle them (titles)
     // and attach a link button (link); the scene still sees each shot by its own index i
@@ -45,7 +48,7 @@ export class Director {
   _place(bt, t) {
     const p = this._pos(bt, _a), l = V(bt.cam.look, _b);
     // breathe: slow push-in and a small drift around the subject while holding a shot
-    const drift = this.reduced ? 0 : Math.sin(t * .18) * .035, push = this.reduced ? 0 : Math.min(t, 12) * .006;
+    const drift = this.reduced ? 0 : Math.sin(t * .18) * .035, push = this.reduced ? 0 : Math.min(t, 14) * .0025;
     const off = p.sub(l); off.applyAxisAngle(UP, drift).multiplyScalar(1 - push);
     this.pos.copy(l).add(off); this.look.copy(l);
     this.cam.fov = this._fov(bt);
@@ -53,8 +56,9 @@ export class Director {
   // tall screens: dolly back along the view line so the subject keeps its width
   _pos(bt, out) {
     const c = bt.cam, a = this.cam.aspect, p = V(c.pos, out);
+    if (bt.scene && !SELF_PORTRAIT.has(bt.scene)) { const k = c.zoom ?? (c.dolly === false ? 1.12 : PULL), l = V(c.look, _e); p.sub(l).multiplyScalar(k).add(l); }
     if (a >= .95 || SELF_PORTRAIT.has(bt.scene) || !bt.scene || c.dolly === false) return p;   // dolly:false = the space behind is built up
-    const k = Math.min(1.3, 1 + (.95 / a - 1) * .28), l = V(c.look, _e);
+    const k = Math.min(1.1, 1 + (.95 / a - 1) * .12), l = V(c.look, _e);   // small: every shot is already pulled back (PULL)
     return p.sub(l).multiplyScalar(k).add(l);
   }
   _fov(bt) {
@@ -81,7 +85,7 @@ export class Director {
     const a = V(this.beats[this.from].cam.pos, _a), b = V(this.beats[n].cam.pos, _b);
     this.dur = Math.max(1.5, Math.min(3.4, 1.2 + a.distanceTo(b) / 90));
     this.since = 0; this.idle = 0; this._fired = false;
-    this.sfx.play('whoosh'); this.narr.stop(); this._sub(null);
+    this.sfx.play('whoosh'); this.narr.stop(); this._sub(null); this._ch = []; this._said = false;
     // entering a new chapter: a chapter card plays over the flight
     const B = this.beats[n], A = this.beats[this.from];
     if (B.chapter && B.chapter !== A.chapter) this._chapter(B.chapter); else this._chapter(null);
@@ -93,10 +97,29 @@ export class Director {
   _fire() {
     const bt = this.beats[this.to]; const sc = bt.scene && this.scenes[bt.scene]; if (sc && sc.onBeat) try { sc.onBeat(bt.i); } catch (e) { console.warn(e); } this._fired = true;
     this._chapter(null);
-    if (bt.say && this.started) { this._sub(bt.say); this.narr.say(bt.say, bt.key); }
+    this._line(bt);
+  }
+  // a shot's line is told one sentence at a time: each one is captioned, and spoken if the voice is on
+  _line(bt) {
+    this._ch = this.started && bt.say ? sentences(bt.say) : []; this._ci = -1; this._said = !this._ch.length; this._saidAt = performance.now();
+    if (this._ch.length) this._chunk();
+  }
+  _chunk() {
+    const bt = this.beats[this.to];
+    if (++this._ci >= this._ch.length) { this._said = true; this._saidAt = performance.now(); return; }
+    const t = this._ch[this._ci], letter = String.fromCharCode(97 + this._ci);
+    this._sub(t); this._chAt = performance.now();
+    this._chRead = Math.max(2.4, t.split(/\s+/).length / 3 + 1);   // seconds to read it, when nothing is spoken
+    this.narr.say(t, `${bt.key}-${letter}`);
+  }
+  _tick() {
+    if (this._said || !this._ch || !this._ch.length) return;
+    const now = performance.now();
+    const done = this.narr.on ? (now - this._chAt > 600 && this.narr.idle(380)) : (now - this._chAt) / 1000 > this._chRead;
+    if (done) this._chunk();
   }
   // begin: called when the visitor presses play (speech needs a user gesture); says the current shot's line
-  begin() { this.started = true; const bt = this.beats[this.to]; if (this.k >= 1 && bt.say) { this.since = 0; this._sub(bt.say); this.narr.say(bt.say, bt.key); } }
+  begin() { this.started = true; const bt = this.beats[this.to]; if (this.k >= 1 && bt.say) { this.since = 0; this.narr.stop(); this._line(bt); } }
   _sub(text) {
     const el = $('#sub'); if (!el) return;
     clearTimeout(this._subT);
@@ -131,7 +154,8 @@ export class Director {
       if (!this._fired) this._fire();
       this.since += dt; this._place(B, this.since);
       // hold until the shot's own time has passed and its line has been said
-      if (this.autoplay && this.since > (B.hold || this.hold) && this.narr.idle()) this.next(false);
+      this._tick();
+      if (this.autoplay && this.since > (B.hold || this.hold) && this._said && performance.now() - this._saidAt > 1300) this.next(false);
     }
     this.cam.position.copy(this.pos); this.cam.lookAt(this.look); this.cam.updateProjectionMatrix();
     if (this.k < 1) this.R.mood(this.beats[this.from].mood || 'day', B.mood || 'day', ease(this.k)); else this.R.mood(B.mood || 'day');

@@ -40,11 +40,10 @@ the jsDelivr CDN. Hosted on Vercel; every push to `main` redeploys.
 - **Change the story:** edit the lines in `world/story.js`. Each chapter has one line per shot, in order. A chapter can
   choose which of its scene's shots play (`shots`), override captions (`titles`) and show a button (`link`);
   `film: false` keeps a chapter in the text version only. Rule of thumb: numbers go on the caption, the narration tells the story.
-- **Narration (off by default):** the film plays silently with captions; the mic button turns on the browser's
-  voice. To narrate in your own voice, record each line listed in `world/assets/voice/SCRIPT.md` as an mp3 with
-  the file name shown, put them in that folder and list them in `VOICE_FILES` at the top of `world/story.js`.
-  With recordings present the voice is on by default and only your recordings play. The CC button hides captions.
-
+- **Narration (off by default):** a narrator tells Pratham's story in the third person, one sentence at a time, as
+  captions; the mic button turns on the browser's voice for the same sentences. To use a recorded voice, record each
+  sentence listed in `world/assets/voice/SCRIPT.md` as an mp3 with the file name shown (`dtu-0-a.mp3`, `dtu-0-b.mp3` …),
+  put them in that folder and list them in `VOICE_FILES` at the top of `world/story.js`. The CC button hides captions.
 - **Change a number or sentence:** edit `world/content.js`. Title cards for each shot are in the
   `beats` list near the end of each `world/scenes/<id>.js`.
 - **Add photos for the text view's "Still curious":** drop `music.jpg`, `pool.jpg`, `cuisines.jpg`,

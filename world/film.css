@@ -104,9 +104,9 @@ body.cta .cta-card{opacity:1;visibility:visible;transform:translateY(-50%)}
 @media(max-aspect-ratio:1/1){.cta-card{top:auto;bottom:90px;transform:translateY(20px);right:16px}body.cta .cta-card{transform:none}body.cta .title{display:none}}
 
 /* loader: a framed brick portrait, a hello, and three ways in. Sized to fit a laptop screen. */
-.loader{position:fixed;inset:0;z-index:100;display:grid;place-items:center;padding:clamp(16px,3vw,40px);color:#fff;background:#07090C;transition:opacity 1s ease,visibility 1s,transform 1.2s cubic-bezier(.6,0,.2,1);overflow:auto}
+.loader{position:fixed;inset:0;z-index:100;display:grid;place-items:safe center;padding:clamp(14px,3vmin,40px);color:#fff;background:#07090C;transition:opacity 1s ease,visibility 1s,transform 1.2s cubic-bezier(.6,0,.2,1);overflow:hidden auto}
 .loader.out{opacity:0;visibility:hidden;transform:scale(1.05)}
-.aurora{position:absolute;inset:-20%;overflow:hidden;pointer-events:none;filter:blur(70px);opacity:.75}
+.aurora{position:absolute;inset:0;overflow:hidden;pointer-events:none;filter:blur(70px);opacity:.75}
 .aurora i{position:absolute;width:46vmax;height:46vmax;border-radius:50%;mix-blend-mode:screen;animation:drift 22s ease-in-out infinite alternate}
 .aurora i:nth-child(1){left:8%;top:12%;background:radial-gradient(circle,#FF6A2B66,transparent 62%)}
 .aurora i:nth-child(2){right:4%;top:2%;background:radial-gradient(circle,#7C5CFF55,transparent 62%);animation-duration:28s}
@@ -161,13 +161,15 @@ body.cta .cta-card{opacity:1;visibility:visible;transform:translateY(-50%)}
 .loader p.rise{color:#aeb7c1;font-size:clamp(16px,1.3vw,18px)}
 @media(max-width:760px),(max-aspect-ratio:1/1){
   .lgrid{grid-template-columns:1fr;gap:18px;justify-items:center}
-  .card{width:min(230px,56vw)}
+  .card{width:min(230px,56vw,31vh)}
   .plate{left:16px;right:16px;bottom:16px;padding:7px 10px}.plate b{font-size:14px}.plate span{font-size:11px}
   .loader .box{text-align:center}.loader p{margin-inline:auto}
   .loader .stage,.loader .go{justify-content:center}
   .loader .go{flex-direction:column;align-items:center}.loader .go .enter{width:min(320px,100%)}
   .doors{justify-content:center}
 }
+@media(max-height:560px) and (max-aspect-ratio:1/1){.loader .lt{font-size:34px}.loader p{margin-top:8px}.loader .stage,.loader .go{margin-top:10px}.loader .enter{height:44px}}
+@media(max-height:480px) and (min-aspect-ratio:1/1){.card{width:min(240px,30vw,60vh)}.loader .enter{height:44px}.loader .go,.loader .stage{margin-top:10px}}
 @media(prefers-reduced-motion:reduce){.aurora i,.card,.card::after,.now i{animation:none}}
 
 /* chapter card: plays over the flight into a new chapter */
