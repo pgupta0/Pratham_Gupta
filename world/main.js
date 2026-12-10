@@ -112,7 +112,12 @@ async function start() {
   const live = Object.values(scenes);
   function frame(now) {
     requestAnimationFrame(frame);
-    const raw = now - last, dt = Math.min(raw / 1000, .05); last = now; t += dt;
+    const raw = now - last, dt = Math.min(raw / 1000, .05); last = now;
+    // nothing to draw while the start page or the text view covers the city: the page stays light, and slow
+    // frames there never count against the film's quality
+    const b = document.body.classList;
+    if (!b.contains('playing') || b.contains('reading')) return;
+    t += dt;
     govern(raw);
     director.update(dt, t);
     if ((frameN++ & 7) === 0) studLOD();

@@ -31,7 +31,7 @@ the jsDelivr CDN. Hosted on Vercel; every push to `main` redeploys.
 | `world/sfx.js` | Sound effects and the soundscape: pad, birds by day, crickets at night (generated, no audio files) |
 | `world/film.css` | Overlay styles |
 | `world/assets/hdri-day.exr` | Sky lighting (CC0, see the licence file beside it) |
-| `images/` | Portrait, product previews; optional photos in `images/curious/` |
+| `images/` | Portrait, product previews; `images/wall/` holds the start page's photo wall |
 | `portfolio.html` | **Things I build**: the products page (served at `/portfolio`), linked from the start page and the AI Lab shot. Reads `PRODUCTS` in `world/content.js` |
 | `transit-one-app.html`, `crave-command-center.html`, `chhatri.html` | Product pages linked from the products page |
 
@@ -46,8 +46,8 @@ the jsDelivr CDN. Hosted on Vercel; every push to `main` redeploys.
   put them in that folder and list them in `VOICE_FILES` at the top of `world/story.js`. The CC button hides captions.
 - **Change a number or sentence:** edit `world/content.js`. Title cards for each shot are in the
   `beats` list near the end of each `world/scenes/<id>.js`.
-- **Add photos for the text view's "Still curious":** drop `music.jpg`, `pool.jpg`, `cuisines.jpg`,
-  `travel.jpg` into `images/curious/`.
+- **Change the start page's photos:** they live in `images/wall/` (about 640px wide, .webp) and are listed
+  in the `.wall` block of `index.html`.
 
 ## Testing locally
 

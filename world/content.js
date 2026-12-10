@@ -323,10 +323,10 @@ export const PLACES = [
         metrics: [['4', 'products built'], ['1', 'live and public']],
         skills: ['Product thinking', 'Rapid prototyping', 'LLMs & RAG', 'UX'],
       },
-      { id: 'transit-one', title: 'Transit One', product: 'transit-one', object: 'Product kiosk 1: a standing screen showing images/transit-one-preview.png (a phone app), with a small bus model beside it' },
-      { id: 'finbuddy', title: 'FinBuddy', product: 'finbuddy', object: 'Product kiosk 2: a standing screen showing images/finbuddy-preview.png, with a coin/chart sculpture' },
-      { id: 'crave', title: 'Crave Command Center', product: 'crave', object: 'Product kiosk 3: a standing screen showing images/crave-preview.png, with a delivery scooter' },
-      { id: 'chhatri', title: 'Chhatri', product: 'chhatri', object: 'Product kiosk 4: a standing screen showing images/chhatri-preview.png, with a little house with a white cool roof' },
+      { id: 'transit-one', title: 'Transit One', product: 'transit-one', object: 'Product kiosk 1: a standing screen showing images/transit-one-preview.webp (a phone app), with a small bus model beside it' },
+      { id: 'finbuddy', title: 'FinBuddy', product: 'finbuddy', object: 'Product kiosk 2: a standing screen showing images/finbuddy-preview.webp, with a coin/chart sculpture' },
+      { id: 'crave', title: 'Crave Command Center', product: 'crave', object: 'Product kiosk 3: a standing screen showing images/crave-preview.webp, with a delivery scooter' },
+      { id: 'chhatri', title: 'Chhatri', product: 'chhatri', object: 'Product kiosk 4: a standing screen showing images/chhatri-preview.webp, with a little house with a white cool roof' },
     ],
   },
 
@@ -374,10 +374,10 @@ export const PLACES = [
     kicker: 'Off the clock', role: 'Still curious.',
     spots: [
       { id: 'main', title: 'Still curious.', object: 'Park entrance arch with a small lake behind it', lead: 'What I do when I’m not fixing things.' },
-      { id: 'music', title: 'Music & singing', object: 'A bandstand / small open-air stage with a mic stand and speakers', lead: 'A different kind of expression.', image: 'images/curious/music.jpg' },
-      { id: 'pool', title: 'Pool', object: 'An open-sided pavilion with a pool table under pendant lights', lead: 'Angles, patience and a good game.', image: 'images/curious/pool.jpg' },
-      { id: 'food', title: 'New cuisines', object: 'A row of colourful food stalls / carts with umbrellas and tables', lead: 'Always chasing a new flavour.', image: 'images/curious/cuisines.jpg' },
-      { id: 'travel', title: 'Travel', object: 'A signpost with arrows to far-off places and a suitcase, by the lake jetty', lead: 'New places, fresh perspective.', image: 'images/curious/travel.jpg' },
+      { id: 'music', title: 'Music & singing', object: 'A bandstand / small open-air stage with a mic stand and speakers', lead: 'A different kind of expression.' },
+      { id: 'pool', title: 'Pool', object: 'An open-sided pavilion with a pool table under pendant lights', lead: 'Angles, patience and a good game.', image: 'images/wall/pool.webp' },
+      { id: 'food', title: 'New cuisines', object: 'A row of colourful food stalls / carts with umbrellas and tables', lead: 'Always chasing a new flavour.', image: 'images/wall/cafe.webp' },
+      { id: 'travel', title: 'Travel', object: 'A signpost with arrows to far-off places and a suitcase, by the lake jetty', lead: 'New places, fresh perspective.', image: 'images/wall/ride.webp' },
     ],
   },
 
@@ -404,7 +404,7 @@ export const PRODUCTS = {
     build: 'A two-sided marketplace: customers post a route and operators bid. I built pricing tiers and both user journeys to make the comparison easier, with an AI sales copilot and supplier vetting in the design.',
     state: 'Interactive mobile-first prototype. Payments, contracts and operator verification are not live.',
     stack: ['Two-sided marketplace', 'Dynamic pricing tiers', 'Bid & match flow', 'Mobile-first UI'],
-    image: 'images/transit-one-preview.png', phone: true,
+    image: 'images/transit-one-preview.webp', phone: true,
     links: [['Go to product', 'transit-one-app.html']],
   },
   finbuddy: {
@@ -414,7 +414,7 @@ export const PRODUCTS = {
     build: 'A conversational interface with short explanations, source context and learning prompts, plus a risk-profiling quiz that allocates illustrative asset weights, served through a RAG assistant on live data.',
     state: 'Publicly accessible, built in a team of four. An educational tool, not investment advice or evidence of financial performance.',
     stack: ['Next.js', 'Vercel AI SDK', 'Pinecone', 'Claude', 'RAG'],
-    image: 'images/finbuddy-preview.png',
+    image: 'images/finbuddy-preview.webp',
     links: [['Go to product', 'https://finn-buddy.vercel.app/'], ['Source', 'https://github.com/pgupta0/FinBuddy']],
   },
   crave: {
@@ -424,7 +424,7 @@ export const PRODUCTS = {
     build: 'A live operations map simulating five operating models at once, with riders moving in real time, relay handovers between them, and a KPI terminal overlaid on top.',
     state: 'Concept work, not a real product or real data. Built to explore what a live-ops control surface could feel like.',
     stack: ['5 operating models', 'Real-time map sim', 'Relay handovers', 'KPI terminal'],
-    image: 'images/crave-preview.png',
+    image: 'images/crave-preview.webp',
     links: [['Go to product', 'crave-command-center.html']],
   },
   chhatri: {
@@ -434,7 +434,7 @@ export const PRODUCTS = {
     build: 'A proposed system combining reflective coating, an air gap, ventilation, local installation crews and sensor verification. The case connects the physical solution with delivery and funding.',
     state: 'Interactive concept deck by Team Quick Pivots. Thermal outcomes, unit economics and growth projections are model assumptions, not validated field results.',
     stack: ['Climate tech', 'Scroll-driven film', 'Thermal physics sim', 'Unit economics model'],
-    image: 'images/chhatri-preview.png',
+    image: 'images/chhatri-preview.webp',
     links: [['Go to product', 'chhatri.html']],
   },
 };
