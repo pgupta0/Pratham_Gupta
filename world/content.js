@@ -9,9 +9,9 @@ export const PERSON = {
   line: 'I find the friction. Then I fix it.',
   sub: 'MBA 2027 at BITSoM. Strategy, marketing and operations. I grew a bus business, stopped a warehouse leak and now build AI products.',
   status: 'Say hello',
-  email: 'prathamg329@gmail.com',
-  phone: '+91 80768 78652',
-  tel: '+918076878652',
+  // put together at runtime, so the address never sits in the page as plain text for scrapers
+  email: ['prathamg329', 'gmail.com'].join('@'),
+  resume: 'resume.pdf',
   linkedin: 'https://www.linkedin.com/in/pgupta05',
   portrait: 'images/pratham.webp',
   headline: [
@@ -241,7 +241,7 @@ export const PLACES = [
       {
         id: 'preql', title: 'PreQL',
         object: 'A small analytics club room / glass box with screens of charts',
-        kicker: 'Senior member · BITSoM AI & Analytics Club',
+        kicker: 'Senior Member · BITSoM AI & Analytics Club',
         lead: 'Helping classmates get to the answer faster.',
         bullets: ['Built an AI campaign tracker', 'Run sessions that help classmates crack cases faster'],
         skills: ['Analytics', 'AI tools', 'Teaching'],
@@ -343,7 +343,7 @@ export const PLACES = [
           ['Sponsorship', 'Roar & Conclave, BITSoM', '₹12 L raised, SBI as title sponsor'],
           ['Ops & Logistics Head', 'All India Deans Conference', 'A 2-day summit of global deans'],
           ['Senior Member', 'Operations Committee, BITSoM', '48 man-hours saved a week'],
-          ['Senior member', 'PreQL, BITSoM AI & Analytics Club', 'AI campaign tracker'],
+          ['Senior Member', 'PreQL, BITSoM AI & Analytics Club', 'AI campaign tracker'],
           ['Mentor', 'Theomi', 'MBA aspirants'],
           ['Award', 'Techstars Startup Weekend', 'Outstanding Professional Development'],
           ['Vice President', 'Rotaract Club of USME', '#1 of 60+ clubs in District 3012'],
@@ -375,8 +375,8 @@ export const PLACES = [
     spots: [
       { id: 'main', title: 'Still curious.', object: 'Park entrance arch with a small lake behind it', lead: 'What I do when I’m not fixing things.' },
       { id: 'music', title: 'Music & singing', object: 'A bandstand / small open-air stage with a mic stand and speakers', lead: 'A different kind of expression.' },
-      { id: 'pool', title: 'Pool', object: 'An open-sided pavilion with a pool table under pendant lights', lead: 'Angles, patience and a good game.', image: 'images/wall/pool.webp' },
-      { id: 'food', title: 'New cuisines', object: 'A row of colourful food stalls / carts with umbrellas and tables', lead: 'Always chasing a new flavour.', image: 'images/wall/cafe.webp' },
+      { id: 'pool', title: 'Pool', object: 'An open-sided pavilion with a pool table under pendant lights', lead: 'Angles, patience and a good game.', image: 'images/wall/pool.webp', focus: '50% 28%' },
+      { id: 'food', title: 'New cuisines', object: 'A row of colourful food stalls / carts with umbrellas and tables', lead: 'Always chasing a new flavour.', image: 'images/wall/cafe.webp', focus: '50% 38%' },
       { id: 'travel', title: 'Travel', object: 'A signpost with arrows to far-off places and a suitcase, by the lake jetty', lead: 'New places, fresh perspective.', image: 'images/wall/ride.webp' },
     ],
   },

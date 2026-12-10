@@ -4,8 +4,8 @@
   "trailingSlash": false,
   "redirects": [
     { "source": "/clean", "destination": "/", "permanent": false },
-    { "source": "/drive", "destination": "/", "permanent": false },
-    { "source": "/jump", "destination": "/", "permanent": false }
+    { "source": "/drive", "destination": "/", "permanent": true },
+    { "source": "/jump", "destination": "/", "permanent": true }
   ],
   "headers": [
     {

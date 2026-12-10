@@ -6,13 +6,13 @@
 <title>Pratham Gupta · my story so far</title>
 <meta name="description" content="Hi, I'm Pratham Gupta. My story so far, told as a little brick film: college in Delhi, a bus depot that learned to run on time, an MBA in Mumbai, a summer on a warehouse floor, and the things I build now.">
 <meta name="author" content="Pratham Gupta">
-<link rel="canonical" href="https://prathamgupta.vercel.app/">
+<link rel="canonical" href="https://prathamgupta.co.in/">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <meta name="theme-color" content="#0b0c0e">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Pratham Gupta · my story so far">
 <meta property="og:description" content="My story so far, built brick by brick.">
-<meta property="og:image" content="https://prathamgupta.vercel.app/og-image.png">
+<meta property="og:image" content="https://prathamgupta.co.in/og-image.png">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -70,16 +70,17 @@
   <h2>Say hello.</h2>
   <p>Thanks for watching my story. If something here made you curious, or you just want to say hi, I'd love to hear from you.</p>
   <div class="links">
-    <a class="btn" href="mailto:prathamg329@gmail.com"><i data-lucide="mail" class="ic"></i>prathamg329@gmail.com</a>
+    <a class="btn" href="#" data-mail><i data-lucide="mail" class="ic"></i>Say hello</a>
     <a class="btn ghost" href="https://www.linkedin.com/in/pgupta05" target="_blank" rel="noopener"><i data-lucide="linkedin" class="ic"></i>LinkedIn</a>
-    <a class="btn ghost" href="tel:+918076878652"><i data-lucide="phone" class="ic"></i>+91 80768 78652</a>
+    <button class="btn ghost" type="button" data-copy><i data-lucide="copy" class="ic"></i>Copy email</button>
+    <a class="btn ghost" href="resume.pdf" data-resume hidden download><i data-lucide="file-down" class="ic"></i>Résumé (PDF)</a>
   </div>
 </aside>
 
 <div class="listview" id="listview" role="dialog" aria-modal="true" aria-label="Pratham's story as text">
   <div class="wrap">
     <div class="lhead"><h2>Pratham Gupta</h2><button class="btn" type="button" id="lclose"><i data-lucide="x" class="ic"></i>Back to the film</button></div>
-    <p id="lnote" hidden style="margin-top:6px;color:#6B7280">Your browser couldn't play the 3D film, so here is the same story as text.</p>
+    <p id="lnote" class="lnote" hidden>Text mode · the 3D film isn't available on this browser</p>
     <div class="items"></div>
   </div>
 </div>
@@ -104,7 +105,7 @@
   </div>
 </div>
 
-<noscript><div style="position:fixed;inset:0;z-index:200;background:#fff;color:#111;padding:32px;font:16px/1.5 system-ui"><h2>Hi, I'm Pratham Gupta.</h2><p>Economics and Rotaract at DTU in Delhi, a first mountain at Tungnath, a first job running school and office buses at Himanshu Travel Line, an MBA at BITS School of Management in Mumbai, and a summer on the warehouse floor at BigBasket. This page tells that story as a little brick film; it needs JavaScript. Say hello: <a href="mailto:prathamg329@gmail.com">prathamg329@gmail.com</a> · <a href="https://www.linkedin.com/in/pgupta05">LinkedIn</a>.</p></div></noscript>
+<noscript><div style="position:fixed;inset:0;z-index:200;background:#fff;color:#111;padding:32px;font:16px/1.5 system-ui"><h2>Hi, I'm Pratham Gupta.</h2><p>Economics and Rotaract at DTU in Delhi, a first mountain at Tungnath, a first job running school and office buses at Himanshu Travel Line, an MBA at BITS School of Management in Mumbai, and a summer on the warehouse floor at BigBasket. This page tells that story as a little brick film; it needs JavaScript. Say hello on <a href="https://www.linkedin.com/in/pgupta05">LinkedIn</a>.</p></div></noscript>
 
 <script type="module">
 import { sfx } from './world/sfx.js';
@@ -115,7 +116,7 @@ const behind = () => ['header.top', '.hud', '.cta-card', '#film'].map(s => $(s))
 const setInert = on => behind().forEach(el => { el.inert = on; });
 setInert(true);
 let failed = false;
-const fail = () => { if (!failed) { failed = true; dispatchEvent(new CustomEvent('film:fail')); } };
+const fail = () => { if (!failed && !leaving) { failed = true; dispatchEvent(new CustomEvent('film:fail')); } };
 // if the 3D libraries never arrive, fall back to the text view instead of a loader that hangs
 let watchdog = setTimeout(fail, 30000);
 addEventListener('film:progress', () => { clearTimeout(watchdog); watchdog = setTimeout(fail, 60000); });
@@ -131,14 +132,35 @@ let opener = null;
 async function openList(note) {
   opener = document.activeElement;
   const m = await import('./world/details.js');
-  list.querySelector('.items').innerHTML = m.listHTML(); if (window.lucide) lucide.createIcons();
+  list.querySelector('.items').innerHTML = m.listHTML(); contact(list); if (window.lucide) lucide.createIcons(); tocFade();
   list.classList.add('on'); document.body.classList.add('modal', 'reading'); $('#lnote').hidden = !note; setInert(true);
   setTimeout(() => (lclose.hidden ? list.querySelector('h2') : lclose).focus({ preventScroll: true }), 30);
 }
 function closeList() { if (lclose.hidden) return; list.classList.remove('on'); document.body.classList.remove('modal', 'reading'); if (loader.classList.contains('out')) setInert(false); if (opener && opener.focus && document.contains(opener)) opener.focus({ preventScroll: true }); }
 lclose.addEventListener('click', closeList);
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && list.classList.contains('on')) { e.stopPropagation(); closeList(); } });
-list.addEventListener('click', async e => {
+// the email address is assembled here rather than written into the page, and the résumé button only shows once resume.pdf exists
+const EMAIL = ['prathamg329', 'gmail.com'].join('@');
+let hasResume = null;
+fetch('resume.pdf', { method: 'HEAD' }).then(r => { hasResume = r.ok && !/text\/html/.test(r.headers.get('content-type') || ''); contact(document); }).catch(() => {});
+function contact(root) {
+  root.querySelectorAll('[data-mail]').forEach(a => { a.href = 'mailto:' + EMAIL; });
+  root.querySelectorAll('[data-copy]').forEach(b => { b.dataset.copy = EMAIL; });
+  root.querySelectorAll('[data-resume]').forEach(a => { a.hidden = !hasResume; });
+}
+contact(document);
+// the chapter strip in the text view fades at the edge while there is more to scroll to
+function tocFade() {
+  const t = list.querySelector('.toc'); if (!t) return;
+  const f = () => t.classList.toggle('more', t.scrollLeft + t.clientWidth < t.scrollWidth - 4);
+  t.addEventListener('scroll', f, { passive: true }); addEventListener('resize', f); requestAnimationFrame(f); setTimeout(f, 300);
+}
+// a link off the start page wins over a fallback that lands in the same moment
+let leaving = false;
+loader.querySelectorAll('a[href]').forEach(a => a.addEventListener('pointerdown', () => { leaving = true; }));
+loader.querySelectorAll('a[href]').forEach(a => a.addEventListener('keydown', e => { if (e.key === 'Enter') leaving = true; }));
+document.addEventListener('click', async e => {
+  if (e.target.closest('[data-top]')) { list.scrollTo({ top: 0, behavior: 'smooth' }); return; }
   const b = e.target.closest('[data-copy]'); if (!b) return;
   try { await navigator.clipboard.writeText(b.dataset.copy); $('#live').textContent = 'Email copied'; const l = b.lastChild; if (l && l.nodeType === 3) { const o = l.textContent; l.textContent = 'Copied'; setTimeout(() => { l.textContent = o; }, 1800); } }
   catch { location.href = 'mailto:' + b.dataset.copy; }
@@ -151,7 +173,7 @@ $('#details').addEventListener('click', () => openList(false));
 $('#lquick').addEventListener('click', () => openList(false));
 let wantCta = false;
 $('#contact').addEventListener('click', () => { const d = window.__film && window.__film.director; if (d) { wantCta = true; d.go(d.beats.length - 1); } });
-addEventListener('film:cta', () => { $('#live').textContent = 'Contact: email prathamg329@gmail.com, LinkedIn, or phone.'; if (wantCta) { wantCta = false; const a = $('.cta-card a'); a && a.focus({ preventScroll: true }); } });
+addEventListener('film:cta', () => { $('#live').textContent = 'Contact: email or LinkedIn.'; if (wantCta) { wantCta = false; const a = $('.cta-card a'); a && a.focus({ preventScroll: true }); } });
 const snd = $('#sound');
 const setSound = on => {
   sfx.muted = !on; snd.setAttribute('aria-pressed', String(on)); snd.querySelector('.s-on').style.display = on ? '' : 'none'; snd.querySelector('.s-off').style.display = on ? 'none' : '';
@@ -167,7 +189,7 @@ const setVoice = on => {
 };
 vbtn.addEventListener('click', () => setVoice(vbtn.getAttribute('aria-pressed') !== 'true'));
 ccbtn.addEventListener('click', () => { const on = ccbtn.getAttribute('aria-pressed') !== 'true'; ccbtn.setAttribute('aria-pressed', String(on)); document.body.classList.toggle('nocc', !on); });
-addEventListener('film:fail', () => { failed = true; clearTimeout(watchdog); loader.classList.add('out'); lclose.hidden = true; openList(true); });
+addEventListener('film:fail', () => { if (leaving) return; failed = true; clearTimeout(watchdog); loader.classList.add('out'); lclose.hidden = true; openList(true); });
 addEventListener('film:ready', () => { if (failed) return; fill(1); $('#lstage').textContent = 'Begin the journey'; loader.classList.add('ready'); $('#enter').disabled = false; setTimeout(() => { if (!document.body.classList.contains('modal')) $('#enter').focus({ preventScroll: true }); }, 50); if (/[?&]shot\b/.test(location.search)) go(false); });
 function go(withSound = true) {
   const d = window.__film && window.__film.director; if (!d) return;

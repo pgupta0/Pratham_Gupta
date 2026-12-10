@@ -6,13 +6,13 @@
 <title>Pratham Gupta · build log</title>
 <meta name="description" content="Things Pratham Gupta has built, mostly with friends: FinBuddy, Transit One, Crave Command Center and Chhatri.">
 <meta name="author" content="Pratham Gupta">
-<link rel="canonical" href="https://prathamgupta.vercel.app/portfolio">
+<link rel="canonical" href="https://prathamgupta.co.in/portfolio">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <meta name="theme-color" content="#05070A">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Pratham Gupta · build log">
 <meta property="og:description" content="FinBuddy, Transit One, Crave Command Center and Chhatri.">
-<meta property="og:image" content="https://prathamgupta.vercel.app/og-image.png">
+<meta property="og:image" content="https://prathamgupta.co.in/og-image.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
@@ -173,7 +173,7 @@ h1 .grad{background:linear-gradient(100deg,var(--chill),var(--violet) 55%,var(--
 <section class="closer"><div class="wrap rv">
   <h2>Want the story behind the builder?</h2>
   <p>The film has the rest: a bus business that learned to run on time, an MBA in Mumbai, a summer on a warehouse floor, and a first mountain.</p>
-  <div class="cbtns"><a class="solid" href="/">Watch my story</a><a class="ghost" href="mailto:prathamg329@gmail.com">Say hello</a><a class="ghost" href="https://www.linkedin.com/in/pgupta05" target="_blank" rel="noopener">LinkedIn</a></div>
+  <div class="cbtns"><a class="solid" href="/">Watch my story</a><a class="ghost" href="#" data-mail>Say hello</a><a class="ghost" href="https://www.linkedin.com/in/pgupta05" target="_blank" rel="noopener">LinkedIn</a></div>
 </div></section>
 </main>
 
@@ -275,5 +275,6 @@ addEventListener('scroll', () => { const h = document.documentElement; $('#sbar'
   frame();
 })();
 </script>
+<script>document.querySelectorAll('[data-mail]').forEach(a => { a.href = 'mailto:' + ['prathamg329', 'gmail.com'].join('@'); });</script>
 </body>
 </html>

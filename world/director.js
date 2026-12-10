@@ -109,13 +109,13 @@ export class Director {
     if (++this._ci >= this._ch.length) { this._said = true; this._saidAt = performance.now(); return; }
     const t = this._ch[this._ci], letter = String.fromCharCode(97 + this._ci);
     this._sub(t); this._chAt = performance.now();
-    this._chRead = Math.max(2.4, t.split(/\s+/).length / 3.3 + .9);   // seconds to read it, when nothing is spoken
-    this.narr.say(t, `${bt.key}-${letter}`);
+    this._chRead = Math.max(1.7, t.split(/\s+/).length / 3.3 + .8);   // seconds to read it, when nothing is spoken
+    this.narr.say(t, `${bt.key}-${letter}`, { last: this._ci === this._ch.length - 1 });
   }
   _tick() {
     if (this._said || !this._ch || !this._ch.length) return;
     const now = performance.now();
-    const done = this.narr.on ? (now - this._chAt > 600 && this.narr.idle(260)) : (now - this._chAt) / 1000 > this._chRead;
+    const done = this.narr.on ? (now - this._chAt > 600 && this.narr.idle(this._ci === this._ch.length - 1 ? 260 : 420)) : (now - this._chAt) / 1000 > this._chRead;
     if (done) this._chunk();
   }
   // begin: called when the visitor presses play (speech needs a user gesture); says the current shot's line

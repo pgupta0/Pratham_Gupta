@@ -30,37 +30,53 @@ export class Narrator {
   }
   get available() { return !!this.synth || this.files.size > 0; }
   // seconds a line takes to say at our pace, for when the speech engine never reports the end
-  estimate(text) { return speakable(text).split(/\s+/).length / 2.35 + .7; }
+  estimate(text) { return speakable(text).split(/\s+/).length / 2.2 + .9 + (text.match(/[—–]/g) || []).length * .35; }
   stop() {
     clearTimeout(this._quiet);
+    this._tok = (this._tok || 0) + 1;
     if (this.synth) this.synth.cancel();
     if (this.audio) { this.audio.pause(); this.audio = null; }
     if (this.speaking) { this.speaking = false; this.endedAt = performance.now(); }
     this.sfx.duck(false);
   }
-  say(text, key) {
-    this.stop(); if (!this.on || !text) return;
+  say(text, key, tone) {
+    this.stop(); this._tone = tone || {}; if (!this.on || !text) return;
     this.est = this.estimate(text); this.started = performance.now(); this.speaking = true; this.sfx.duck(true);
     const done = () => { if (!this.speaking) return; this.speaking = false; this.endedAt = performance.now(); this.sfx.duck(false); };
     const file = key && this.files.has(key + '.mp3') ? `world/assets/voice/${key}.mp3` : null;
     if (file) {
-      const a = new Audio(file); this.audio = a; a.onended = done; a.onerror = () => { this.audio = null; this._speak(text, done); };
-      a.play().catch(() => this._speak(text, done));
+      const a = new Audio(file); this.audio = a; a.onended = done; a.onerror = () => { this.audio = null; this._speak(text, done, this._tone); };
+      a.play().catch(() => this._speak(text, done, this._tone));
       return;
     }
     // with recordings in place, lines without one stay silent rather than switching to a browser voice
     if (this.files.size) { this.sfx.duck(false); clearTimeout(this._quiet); this._quiet = setTimeout(done, this.est * 1000); return; }
-    this._speak(text, done);
+    this._speak(text, done, this._tone);
   }
-  _speak(text, done) {
+  // Spoken like a storyteller rather than read out: phrases split at dashes, with a real pause between them;
+  // short lines land slower and lower; questions lift; the last line of a shot settles down.
+  _speak(text, done, tone = {}) {
     if (!this.synth) { done(); return; }
-    const u = new SpeechSynthesisUtterance(speakable(text));
-    if (this.voice) { u.voice = this.voice; u.lang = this.voice.lang; } else u.lang = 'en-IN';
-    // an unhurried storyteller's pace; neural voices keep their own pitch (lowering it makes them sound processed)
+    const token = this._tok = (this._tok || 0) + 1;
+    const parts = speakable(text).split(/\s+[—–]\s+/).map(p => p.trim()).filter(Boolean);
     const natural = this.voice && /Natural|Online|Google/i.test(this.voice.name);
-    u.rate = natural ? 1.04 : 1; u.pitch = natural ? 1 : .95; u.volume = 1;
-    u.onend = done; u.onerror = done;
-    this.synth.speak(u);
+    const words = text.split(/\s+/).length, short = words <= 4, ask = /\?\s*$/.test(text);
+    let rate = natural ? .97 : .94, pitch = natural ? .95 : .9;            // a little deeper than the voice's own
+    if (short) { rate -= .09; pitch -= .03; }
+    if (tone.last) { rate -= .05; pitch -= .03; }
+    const next = i => {
+      if (token !== this._tok) return;
+      if (i >= parts.length) { done(); return; }
+      const u = new SpeechSynthesisUtterance(parts[i]);
+      if (this.voice) { u.voice = this.voice; u.lang = this.voice.lang; } else u.lang = 'en-IN';
+      const lastPart = i === parts.length - 1;
+      u.rate = Math.max(.7, rate - (parts.length > 1 && lastPart ? .04 : 0));
+      u.pitch = Math.max(.6, pitch + (ask && lastPart ? .08 : 0));
+      u.volume = 1;
+      u.onend = () => setTimeout(() => next(i + 1), 320); u.onerror = () => next(parts.length);
+      this.synth.speak(u);
+    };
+    next(0);
   }
   // true when the director may move on: the line is finished (plus a breath), or it is clearly stuck
   idle(breath = 1100) {
