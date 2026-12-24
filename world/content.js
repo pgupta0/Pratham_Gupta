@@ -405,7 +405,7 @@ export const PRODUCTS = {
     state: 'Interactive mobile-first prototype. Payments, contracts and operator verification are not live.',
     stack: ['Two-sided marketplace', 'Dynamic pricing tiers', 'Bid & match flow', 'Mobile-first UI'],
     image: 'images/transit-one-preview.webp', phone: true,
-    links: [['Go to product', 'transit-one-app.html']],
+    links: [['Go to product', '/transit-one-app']],
   },
   finbuddy: {
     name: 'FinBuddy', status: 'Live', kicker: 'Financial-learning assistant · team of four',
@@ -425,7 +425,7 @@ export const PRODUCTS = {
     state: 'Concept work, not a real product or real data. Built to explore what a live-ops control surface could feel like.',
     stack: ['5 operating models', 'Real-time map sim', 'Relay handovers', 'KPI terminal'],
     image: 'images/crave-preview.webp',
-    links: [['Go to product', 'crave-command-center.html']],
+    links: [['Go to product', '/crave-command-center']],
   },
   chhatri: {
     name: 'Chhatri', status: 'Concept deck', kicker: 'Climate-tech cool-roof system · Team Quick Pivots',
@@ -435,7 +435,7 @@ export const PRODUCTS = {
     state: 'Interactive concept deck by Team Quick Pivots. Thermal outcomes, unit economics and growth projections are model assumptions, not validated field results.',
     stack: ['Climate tech', 'Scroll-driven film', 'Thermal physics sim', 'Unit economics model'],
     image: 'images/chhatri-preview.webp',
-    links: [['Go to product', 'chhatri.html']],
+    links: [['Go to product', '/chhatri']],
   },
 };
 

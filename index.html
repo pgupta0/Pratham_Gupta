@@ -3,23 +3,28 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<!-- Google tag -->
-<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-TCT22Z6D"></script>
+<!-- Google Tag Manager -->
 <script>
-  window.dataLayer = window.dataLayer || [];
-  function gtag(){dataLayer.push(arguments);}
-  gtag('js', new Date());
+(function(w,d,s,l,i){
+  w[l]=w[l]||[];
+  w[l].push({'gtm.start':Date.now(),event:'gtm.js'});
+  var first=d.getElementsByTagName(s)[0], tag=d.createElement(s);
+  tag.async=true;
+  tag.src='https://www.googletagmanager.com/gtm.js?id='+i;
+  first.parentNode.insertBefore(tag,first);
+})(window,document,'script','dataLayer','GTM-TCT22Z6D');
 </script>
+<meta property="og:url" content="https://www.prathamgupta.co.in/">
 <title>Pratham Gupta · my story so far</title>
 <meta name="description" content="Hi, I'm Pratham Gupta. My story so far, told as a little brick film: college in Delhi, a bus depot that learned to run on time, an MBA in Mumbai, a summer on a warehouse floor, and the things I build now.">
 <meta name="author" content="Pratham Gupta">
-<link rel="canonical" href="https://prathamgupta.co.in/">
+<link rel="canonical" href="https://www.prathamgupta.co.in/">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <meta name="theme-color" content="#0b0c0e">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Pratham Gupta · my story so far">
 <meta property="og:description" content="My story so far, built brick by brick.">
-<meta property="og:image" content="https://prathamgupta.co.in/og-image.png">
+<meta property="og:image" content="https://www.prathamgupta.co.in/og-image.png">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -28,11 +33,14 @@
 <script type="importmap">
 {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}
 </script>
+<link rel="modulepreload" href="world/sfx.js">
 <link rel="modulepreload" href="world/main.js">
-<script src="https://cdn.jsdelivr.net/npm/lucide@0.454.0/dist/umd/lucide.min.js" defer></script>
+<link rel="preload" href="world/assets/hdri-day.exr" as="fetch" crossorigin>
+<script src="https://cdn.jsdelivr.net/npm/lucide@0.454.0/dist/umd/lucide.min.js" async></script>
 <link rel="stylesheet" href="world/film.css">
 </head>
 <body class="bars">
+<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-TCT22Z6D" height="0" width="0" style="display:none;visibility:hidden" title="Google Tag Manager"></iframe></noscript>
 <script>if (/[?&]shot\b/.test(location.search)) document.documentElement.classList.add('shot-mode');</script>
 <h1 class="sr">Pratham Gupta: strategy, marketing and operations. MBA 2027, BITS School of Management.</h1>
 <canvas id="film" tabindex="-1" aria-label="An animated brick film of Pratham's career. Use the Details button for the same story as text."></canvas>
@@ -51,7 +59,7 @@
 
 <div class="chapcard" id="chapcard" aria-hidden="true"><span class="cn"></span><span class="ct"></span><span class="cw"></span></div>
 <p class="sub" id="sub" aria-hidden="true"></p>
-<a class="beatlink" id="beatlink" href="portfolio.html" tabindex="-1"><span>See the products</span><i data-lucide="arrow-up-right" class="ic"></i></a>
+<a class="beatlink" id="beatlink" href="/portfolio" tabindex="-1"><span>See the products</span><i data-lucide="arrow-up-right" class="ic"></i></a>
 <div class="title" id="title" aria-hidden="true"><span class="k"></span><span class="b"></span><span class="s"></span></div>
 
 <div class="hud">
@@ -80,7 +88,7 @@
     <a class="btn" href="#" data-mail><i data-lucide="mail" class="ic"></i>Say hello</a>
     <a class="btn ghost" href="https://www.linkedin.com/in/pgupta05" target="_blank" rel="noopener"><i data-lucide="linkedin" class="ic"></i>LinkedIn</a>
     <button class="btn ghost" type="button" data-copy><i data-lucide="copy" class="ic"></i>Copy email</button>
-    <a class="btn ghost" href="resume.pdf" data-resume hidden download><i data-lucide="file-down" class="ic"></i>Résumé (PDF)</a>
+    <a class="btn ghost" href="resume.pdf" download><i data-lucide="file-down" class="ic"></i>Résumé (PDF)</a>
   </div>
 </aside>
 
@@ -103,11 +111,11 @@
     <div class="lt" role="heading" aria-level="2"><span class="w">Hi,</span> <span class="w">I'm</span> <span class="w grad">Pratham.</span></div>
     <p class="rise">My story so far, as a short film.</p>
     <div class="go">
-      <button class="enter" id="enter" type="button" disabled><span id="lstage">Setting the scene</span><span class="arr" aria-hidden="true"><i data-lucide="arrow-right" class="ic"></i></span><i class="bar" aria-hidden="true"><i id="lbar"></i></i></button>
+      <button class="enter" id="enter" type="button"><span id="lstage" aria-live="polite">Begin the journey</span><span class="arr" aria-hidden="true"><i data-lucide="arrow-right" class="ic"></i></span><i class="bar" aria-hidden="true"><i id="lbar"></i></i></button>
     </div>
     <div class="doors">
       <button type="button" class="door" id="lquick"><i data-lucide="book-open-text" class="ic"></i>Read it instead</button>
-      <a class="door" href="portfolio.html"><i data-lucide="arrow-up-right" class="ic"></i>Build log</a>
+      <a class="door" href="/portfolio"><i data-lucide="arrow-up-right" class="ic"></i>Build log</a>
     </div>
   </div>
 </div>
@@ -119,10 +127,16 @@ import { sfx } from './world/sfx.js';
 const $ = s => document.querySelector(s);
 const loader = $('#loader'), list = $('#listview'), lclose = $('#lclose');
 // while the loader or the text view is up, everything behind it is inert
-const behind = () => ['header.top', '.hud', '.cta-card', '#film'].map(s => $(s)).filter(Boolean);
+const behind = () => ['header.top', '.hud', '.cta-card', '#film', '#beatlink'].map(s => $(s)).filter(Boolean);
 const setInert = on => behind().forEach(el => { el.inert = on; });
 setInert(true);
-let failed = false;
+let failed = false, ready = false, queued = false;
+const enter = $('#enter');
+function queueStart(on) {
+  queued = on;
+  enter.disabled = on;
+  $('#lstage').textContent = on ? 'Setting the scene' : 'Begin the journey';
+}
 const fail = () => { if (!failed && !leaving) { failed = true; dispatchEvent(new CustomEvent('film:fail')); } };
 // if the 3D libraries never arrive, fall back to the text view instead of a loader that hangs
 let watchdog = setTimeout(fail, 30000);
@@ -137,23 +151,22 @@ addEventListener('film:progress', e => { fill(e.detail.p);  });
 // details (text version)
 let opener = null;
 async function openList(note) {
+  queueStart(false);
   opener = document.activeElement;
+  loader.inert = true;
   const m = await import('./world/details.js');
   list.querySelector('.items').innerHTML = m.listHTML(); contact(list); if (window.lucide) lucide.createIcons(); tocFade();
   list.classList.add('on'); document.body.classList.add('modal', 'reading'); $('#lnote').hidden = !note; setInert(true);
   setTimeout(() => (lclose.hidden ? list.querySelector('h2') : lclose).focus({ preventScroll: true }), 30);
 }
-function closeList() { if (lclose.hidden) return; list.classList.remove('on'); document.body.classList.remove('modal', 'reading'); if (loader.classList.contains('out')) setInert(false); if (opener && opener.focus && document.contains(opener)) opener.focus({ preventScroll: true }); }
+function closeList() { if (lclose.hidden) return; loader.inert = loader.classList.contains('out'); list.classList.remove('on'); document.body.classList.remove('modal', 'reading'); if (loader.classList.contains('out')) setInert(false); if (opener && opener.focus && document.contains(opener)) opener.focus({ preventScroll: true }); }
 lclose.addEventListener('click', closeList);
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && list.classList.contains('on')) { e.stopPropagation(); closeList(); } });
-// the email address is assembled here rather than written into the page, and the résumé button only shows once resume.pdf exists
+// the email address is assembled here rather than written into the page
 const EMAIL = ['prathamg329', 'gmail.com'].join('@');
-let hasResume = null;
-fetch('resume.pdf', { method: 'HEAD' }).then(r => { hasResume = r.ok && !/text\/html/.test(r.headers.get('content-type') || ''); contact(document); }).catch(() => {});
 function contact(root) {
   root.querySelectorAll('[data-mail]').forEach(a => { a.href = 'mailto:' + EMAIL; });
   root.querySelectorAll('[data-copy]').forEach(b => { b.dataset.copy = EMAIL; });
-  root.querySelectorAll('[data-resume]').forEach(a => { a.hidden = !hasResume; });
 }
 contact(document);
 // the chapter strip in the text view fades at the edge while there is more to scroll to
@@ -197,16 +210,31 @@ const setVoice = on => {
 vbtn.addEventListener('click', () => setVoice(vbtn.getAttribute('aria-pressed') !== 'true'));
 ccbtn.addEventListener('click', () => { const on = ccbtn.getAttribute('aria-pressed') !== 'true'; ccbtn.setAttribute('aria-pressed', String(on)); document.body.classList.toggle('nocc', !on); });
 addEventListener('film:fail', () => { if (leaving) return; failed = true; clearTimeout(watchdog); loader.classList.add('out'); lclose.hidden = true; openList(true); });
-addEventListener('film:ready', () => { if (failed) return; fill(1); $('#lstage').textContent = 'Begin the journey'; loader.classList.add('ready'); $('#enter').disabled = false; setTimeout(() => { if (!document.body.classList.contains('modal')) $('#enter').focus({ preventScroll: true }); }, 50); if (/[?&]shot\b/.test(location.search)) go(false); });
+addEventListener('film:ready', () => {
+  if (failed) return;
+  ready = true;
+  fill(1);
+  loader.classList.add('ready');
+  if (/[?&]shot\b/.test(location.search)) go(false);
+  else if (queued) go(true);
+  else if (!loader.inert && document.activeElement === document.body) enter.focus({ preventScroll: true });
+});
 function go(withSound = true) {
   const d = window.__film && window.__film.director; if (!d) return;
+  loader.inert = true;
   loader.classList.add('out'); document.body.classList.add('playing'); if (!document.body.classList.contains('modal')) setInert(false);
   setTimeout(() => { clips.forEach(v => v.pause()); loader.classList.add('gone'); }, 1300);
   sfx.unlock(); setSound(withSound); setVoice(withSound && d.narr.on); sfx.ambience(true); d.begin();
   if (!d.reduced && !/[?&](scene|shot|still)\b/.test(location.search)) { d.autoplay = true; d.since = Math.max(0, d.since - 3); d._syncPlay(); }
   $('#film').focus({ preventScroll: true });
 }
-$('#enter').addEventListener('click', () => go(true));
+enter.addEventListener('click', () => {
+  if (ready) return go(true);
+  // Unlock audio during the gesture even when scene compilation finishes later.
+  sfx.unlock();
+  queueStart(true);
+});
+
 if (window.lucide) lucide.createIcons(); else addEventListener('load', () => window.lucide && lucide.createIcons());
 </script>
 <script type="module">import('./world/main.js').catch(e => { console.error(e); dispatchEvent(new CustomEvent('film:fail', { detail: e })); });</script>

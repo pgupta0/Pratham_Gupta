@@ -80,7 +80,7 @@ export const CHAPTERS = [
   { id: 'ailab', title: 'Building things', when: 'Now',
     shots: [1],
     titles: [{ kicker: 'Now', big: 'Things he builds.', small: 'Transit One · FinBuddy · Crave · Chhatri' }],
-    link: ['portfolio.html', 'Build log'],
+    link: ['/portfolio', 'Build log'],
     lines: [
       "And in the quiet hours, between all of this, he builds. Small products, made mostly with friends. Transit One. FinBuddy. Crave. Chhatri. Each one, a problem he could not leave alone. They all live in his build log.",
     ] },

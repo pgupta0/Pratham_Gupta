@@ -98,6 +98,7 @@ body.cta .cta-card{opacity:1;visibility:visible;transform:translateY(-50%)}
 .cta-card h2{font-family:var(--display);font-size:34px;font-weight:800;letter-spacing:-.04em;line-height:1}
 .cta-card p{margin-top:10px;color:var(--ink2);font-size:15.5px;line-height:1.5}
 .cta-card .links{display:grid;gap:8px;margin-top:18px}
+.cta-card{max-height:calc(100dvh - 164px);overflow-y:auto}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:46px;padding:0 18px;border-radius:999px;background:var(--ink);color:#fff;font-weight:700;font-size:14.5px;text-decoration:none}
 .btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line2)}
 .btn .ic{width:16px;height:16px}
@@ -137,7 +138,7 @@ body.cta .cta-card{opacity:1;visibility:visible;transform:translateY(-50%)}
 .loader .lt{margin-top:14px;font-family:var(--display);font-size:clamp(44px,min(6.4vw,11vh),92px);font-weight:800;letter-spacing:-.05em;line-height:.95}
 @keyframes pop{0%{transform:scale(.94)}100%{transform:none}}
 .loader p.rise{color:#aeb7c1;font-size:clamp(16px,1.3vw,18px)}
-/* one quiet way in: a cream pill that fills like a progress line while the film loads, then says "Begin the journey" */
+/* one quiet way in: accept the start request while the progress line fills */
 .loader .go{margin-top:30px}
 .loader .enter{position:relative;display:inline-flex;align-items:center;gap:16px;height:56px;padding:0 8px 0 28px;border-radius:999px;overflow:hidden;
   background:#F4EDE4;color:#121417;font-weight:650;font-size:16px;letter-spacing:.01em;box-shadow:0 18px 40px -20px #000,inset 0 0 0 1px #ffffff;transition:transform .3s ease,box-shadow .3s ease,background .3s}

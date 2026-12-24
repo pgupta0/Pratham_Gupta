@@ -31,7 +31,7 @@ export function spotHTML(place, spot, { inList = false } = {}) {
       <a class="btn" href="mailto:${PERSON.email}"><i data-lucide="mail" class="ic"></i>Say hello</a>
       <a class="btn ghost" href="${PERSON.linkedin}" target="_blank" rel="noopener"><i data-lucide="linkedin" class="ic"></i>LinkedIn</a>
       <button class="btn ghost" type="button" data-copy="${PERSON.email}"><i data-lucide="copy" class="ic"></i>Copy email</button>
-      <a class="btn ghost" href="${PERSON.resume}" data-resume hidden download><i data-lucide="file-down" class="ic"></i>Résumé (PDF)</a></div>`;
+      <a class="btn ghost" href="${PERSON.resume}" download><i data-lucide="file-down" class="ic"></i>Résumé (PDF)</a></div>`;
   }
   return h;
 }
@@ -44,7 +44,7 @@ export function listHTML() {
     <img class="me" src="${esc(PERSON.portrait)}" alt="Pratham Gupta" onerror="this.remove()">
     <div class="lhtext"><div class="pk" style="--c:#FF8A4C">My story so far</div><h1>Hi, I'm Pratham.</h1>
     <p class="lead">My story so far, chapter by chapter.</p>
-    <div class="links"><a class="btn" href="mailto:${PERSON.email}">Say hello</a><a class="btn ghost" href="${PERSON.linkedin}" target="_blank" rel="noopener">LinkedIn</a><a class="btn ghost" href="portfolio.html">Build log</a><a class="btn ghost" href="${PERSON.resume}" data-resume hidden download>Résumé (PDF)</a></div></div>
+    <div class="links"><a class="btn" href="mailto:${PERSON.email}">Say hello</a><a class="btn ghost" href="${PERSON.linkedin}" target="_blank" rel="noopener">LinkedIn</a><a class="btn ghost" href="/portfolio">Build log</a><a class="btn ghost" href="${PERSON.resume}" download>Résumé (PDF)</a></div></div>
   </header>
   <nav class="toc" aria-label="Chapters">${film.map((c, i) => `<a href="#ch-${c.id}" style="--c:${(place(c.id) || {}).color || '#FF6A2B'}"><b>${String(i + 1).padStart(2, '0')}</b>${esc(c.title)}</a>`).join('')}</nav>`;
   const chapter = (ch, label) => {
@@ -58,6 +58,6 @@ export function listHTML() {
   };
   film.forEach((ch, i) => { h += chapter(ch, String(i + 1).padStart(2, '0')); });
   if (extra.length) { h += `<div class="alsohead">Also</div>`; extra.forEach(ch => { h += chapter(ch, '+'); }); }
-  h += `<footer class="lfoot"><div class="fl"><a href="portfolio.html">Build log</a><a href="${PERSON.linkedin}" target="_blank" rel="noopener">LinkedIn</a><button type="button" data-copy="${PERSON.email}">Copy email</button><a href="${PERSON.resume}" data-resume hidden download>Résumé (PDF)</a></div><button type="button" class="totop" data-top><i data-lucide="arrow-up" class="ic"></i>Back to top</button></footer>`;
+  h += `<footer class="lfoot"><div class="fl"><a href="/portfolio">Build log</a><a href="${PERSON.linkedin}" target="_blank" rel="noopener">LinkedIn</a><button type="button" data-copy="${PERSON.email}">Copy email</button><a href="${PERSON.resume}" download>Résumé (PDF)</a></div><button type="button" class="totop" data-top><i data-lucide="arrow-up" class="ic"></i>Back to top</button></footer>`;
   return h;
 }
