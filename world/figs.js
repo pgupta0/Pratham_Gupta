@@ -99,14 +99,16 @@ export class Crowd {
     return f;
   }
   update(t) {
-    const T = Math.floor(t * 12) / 12;           // stop-motion: 12 poses per second
+    // setMatrixAt copies each transform, so the whole crowd can share this scratch space.
+    const torso = new THREE.Matrix4(), neck = new THREE.Matrix4(), head = new THREE.Matrix4();
+    const openEyes = new THREE.Matrix4(), closedEyes = new THREE.Matrix4().makeScale(1, .15, 1);
     const base = new THREE.Matrix4(), M = new THREE.Matrix4(), J = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), v = new THREE.Vector3(), one = new THREE.Vector3(1, 1, 1);
     const put = (p, i, m) => this.im[p].setMatrixAt(i, m);
     const joint = (px, py, pz, rx = 0, ry = 0, rz = 0) => J.compose(v.set(px, py, pz), q.setFromEuler(e.set(rx, ry, rz)), one);
     for (const f of this.figs) {
       const i = f.i;
       if (!f.visible) { for (const p in this.im) put(p, i, this.zero); continue; }
-      const ph = T * f.speed + f.phase;
+      const ph = t * f.speed + f.phase;
       let legL = 0, legR = 0, armL = 0, armR = 0, armLz = .08, armRz = -.08, bob = 0, headY = 0, headX = 0, torsoX = 0, sit = 0;
       switch (f.pose) {
         case 'walk': legL = Math.sin(ph * 7) * .55; legR = -legL; armL = -legL * .8; armR = legL * .8; bob = Math.abs(Math.cos(ph * 7)) * .08; break;
@@ -126,7 +128,7 @@ export class Crowd {
       put('legL', i, M.multiplyMatrices(base, joint(-.43, 1.6, 0, legL))); put('footL', i, M);
       put('legR', i, M.multiplyMatrices(base, joint(.43, 1.6, 0, legR))); put('footR', i, M);
       put('hips', i, M.multiplyMatrices(base, joint(0, 1.6, 0)));
-      const torso = new THREE.Matrix4().multiplyMatrices(base, joint(0, 1.92, 0, torsoX));
+      torso.multiplyMatrices(base, joint(0, 1.92, 0, torsoX));
       put('torso', i, torso);
       const showSuit = !!f.suit, showVest = !!f.vest;
       put('shirtFront', i, showSuit ? M.multiplyMatrices(torso, joint(0, 0, .48)) : this.zero);
@@ -136,10 +138,10 @@ export class Crowd {
       put('handL', i, M.multiply(joint(0, -1.12, .04)));
       put('armR', i, M.multiplyMatrices(torso, joint(.86, 1.3, 0, armR, 0, armRz)));
       put('handR', i, M.multiply(joint(0, -1.12, .04)));
-      const neck = new THREE.Matrix4().multiplyMatrices(torso, joint(0, 1.5, 0)); put('neck', i, neck);
-      const head = new THREE.Matrix4().multiplyMatrices(neck, joint(0, .18, 0, headX, headY)); put('head', i, head);
-      const blink = ((T + f.blink) % 4) < .1;
-      const eyeS = blink ? new THREE.Matrix4().makeScale(1, .15, 1) : new THREE.Matrix4();
+      neck.multiplyMatrices(torso, joint(0, 1.5, 0)); put('neck', i, neck);
+      head.multiplyMatrices(neck, joint(0, .18, 0, headX, headY)); put('head', i, head);
+      const blink = ((t + f.blink) % 4) < .1;
+      const eyeS = blink ? closedEyes : openEyes;
       put('eyeL', i, M.multiplyMatrices(head, joint(-.22, .58, .5)).multiply(eyeS));
       put('eyeR', i, M.multiplyMatrices(head, joint(.22, .58, .5)).multiply(eyeS));
       put('browL', i, M.multiplyMatrices(head, joint(-.22, .78, .51, 0, 0, .12)));

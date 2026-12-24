@@ -95,7 +95,7 @@ export async function createRenderer({ canvas, quality }) {
 
   let composer = null, dof = null, bloom = null, grade = null, fxaa = null;
   if (!/[?&]nopost\b/.test(location.search)) {
-    const rt = new THREE.WebGLRenderTarget(innerWidth, innerHeight, { samples: hi ? 4 : 2, type: THREE.HalfFloatType });
+    const rt = new THREE.WebGLRenderTarget(innerWidth, innerHeight, { samples: hi ? 2 : 0, type: THREE.HalfFloatType });
     if (hi) rt.depthTexture = new THREE.DepthTexture(innerWidth, innerHeight);
     composer = new EffectComposer(renderer, rt);
     composer.setPixelRatio(renderer.getPixelRatio());
@@ -164,7 +164,7 @@ export async function createRenderer({ canvas, quality }) {
     degrade() {
       if (level >= 3) return false; level++;
       const msaa = n => { if (!composer) return; for (const t of [composer.renderTarget1, composer.renderTarget2]) if (t.samples !== n) { t.samples = n; t.dispose(); } };
-      if (level === 1) { renderer.setPixelRatio(Math.min(DPR, 1)); if (bloom) bloom.enabled = false; msaa(hi ? 2 : 0); }
+      if (level === 1) { renderer.setPixelRatio(Math.min(DPR, 1)); if (bloom) bloom.enabled = false; msaa(0); }
       if (level === 2) { if (dof) dof.enabled = false; shadowEvery = 3; }
       if (level === 3) { renderer.setPixelRatio(Math.min(DPR, .75)); shadowEvery = 4; msaa(0); }
       renderer.setSize(innerWidth, innerHeight, false); if (composer) { composer.setPixelRatio(renderer.getPixelRatio()); composer.setSize(innerWidth, innerHeight); }
@@ -184,7 +184,7 @@ export async function createRenderer({ canvas, quality }) {
     R.gpu = ext ? String(gl.getParameter(ext.UNMASKED_RENDERER_WEBGL)) : '';
     // only clearly strong GPUs start at full quality; everything else starts one step down
     // full quality by default; only weak integrated and mobile chips start a step down (the governor handles the rest)
-    if (/Intel.*(HD|UHD) Graphics|Mali|Adreno [1-6]\d\d\b|PowerVR|llvmpipe/i.test(R.gpu)) R.degrade();
+    if (/Intel.*(HD|UHD) Graphics|Mali|Adreno [1-6]\d\d\b|PowerVR|llvmpipe|SwiftShader/i.test(R.gpu)) R.degrade();
   } catch (e) {}
   return R;
 }

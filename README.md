@@ -17,7 +17,7 @@ the jsDelivr CDN. Hosted on Vercel; every push to `main` redeploys.
 | `index.html` | The page: loader, top bar, title card, scene rail, contact card, text view |
 | `world/story.js` | **The chapters and the narration.** One line per shot; spoken and shown as subtitles |
 | `world/content.js` | **All facts and numbers.** The scenes and the text view read from here |
-| `world/narrator.js` | Speaks the lines (your recordings if present; otherwise an optional browser voice) |
+| `world/narrator.js` | Plays recorded speech and prepares the next shot |
 | `world/main.js` | Boot, quality tiers (phone vs desktop), render loop |
 | `world/director.js` | The camera: the list of shots, flights between them, autoplay, input |
 | `world/render.js` | Renderer, lighting, sky (HDRI), depth of field and colour grade |
@@ -38,12 +38,11 @@ the jsDelivr CDN. Hosted on Vercel; every push to `main` redeploys.
 ## Common edits
 
 - **Change the story:** edit the lines in `world/story.js`. Each chapter has one line per shot, in order. A chapter can
-  choose which of its scene's shots play (`shots`), override captions (`titles`) and show a button (`link`);
-  `film: false` keeps a chapter in the text version only. Rule of thumb: numbers go on the caption, the narration tells the story.
-- **Narration (off by default):** a narrator tells Pratham's story in the third person, one sentence at a time, as
-  captions; the mic button turns on the browser's voice for the same sentences. To use a recorded voice, record each
-  sentence listed in `world/assets/voice/SCRIPT.md` as an mp3 with the file name shown (`dtu-0-a.mp3`, `dtu-0-b.mp3` …),
-  put them in that folder and list them in `VOICE_FILES` at the top of `world/story.js`. The CC button hides captions.
+  choose which of its scene's shots play (`shots`), override titles (`titles`) and show a button (`link`);
+  `film: false` keeps a chapter in the text version only. Rule of thumb: numbers go on the title card, the narration tells the story.
+- **Narration** starts with the film. The mic button controls the voice. The speaker controls all sound.
+  Each line in `world/story.js` corresponds to one MP3 in `world/assets/voice/`. Update its recording and
+  the script in that folder together. The text view uses the same lines.
 - **Change a number or sentence:** edit `world/content.js`. Title cards for each shot are in the
   `beats` list near the end of each `world/scenes/<id>.js`.
 - **Change the start page's photos:** they live in `images/wall/` (about 640px wide, .webp) and are listed

@@ -1,6 +1,6 @@
 /* details.js: the plain-text version of the story (for screen readers, no-WebGL, and anyone who'd rather read). */
 import { PLACES, PRODUCTS, PERSON } from './content.js';
-import { CHAPTERS } from './story.js';
+import { CHAPTERS, OPENING } from './story.js';
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 /* ---------- panel content ---------- */
 export function spotHTML(place, spot, { inList = false } = {}) {
@@ -43,7 +43,7 @@ export function listHTML() {
   let h = `<header class="lhero">
     <img class="me" src="${esc(PERSON.portrait)}" alt="Pratham Gupta" onerror="this.remove()">
     <div class="lhtext"><div class="pk" style="--c:#FF8A4C">My story so far</div><h1>Hi, I'm Pratham.</h1>
-    <p class="lead">My story so far, chapter by chapter.</p>
+    <p class="lead">${esc(OPENING)}</p>
     <div class="links"><a class="btn" href="mailto:${PERSON.email}">Say hello</a><a class="btn ghost" href="${PERSON.linkedin}" target="_blank" rel="noopener">LinkedIn</a><a class="btn ghost" href="/portfolio">Build log</a><a class="btn ghost" href="${PERSON.resume}" download>Résumé (PDF)</a></div></div>
   </header>
   <nav class="toc" aria-label="Chapters">${film.map((c, i) => `<a href="#ch-${c.id}" style="--c:${(place(c.id) || {}).color || '#FF6A2B'}"><b>${String(i + 1).padStart(2, '0')}</b>${esc(c.title)}</a>`).join('')}</nav>`;

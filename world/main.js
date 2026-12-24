@@ -100,27 +100,31 @@ async function start() {
     scene.traverse(o => { const m = o.material; if (!m) return; for (const mm of (Array.isArray(m) ? m : [m])) for (const k of ['map', 'emissiveMap', 'alphaMap', 'normalMap']) { const t = mm[k]; if (t && !seen.has(t)) { seen.add(t); if (t.anisotropy < aniso) { t.anisotropy = aniso; t.needsUpdate = true; } try { R.renderer.initTexture(t); } catch (e) {} } } }); }
   let last = performance.now(), t = 0, frameN = 0;
   // quality governor: if frames are slow, step the look down until the film runs smoothly
-  const ms = new Float32Array(40); let mi = 0, warm = 0;
+  const ms = new Float32Array(24); let mi = 0, warm = 0;
   const govern = (raw) => {
-    if (document.hidden || raw > 250) return;            // tab switches and hitches don't count
-    if ((warm += raw) < 1500) return;                    // let shaders and textures settle first
-    ms[mi++] = raw; if (mi < ms.length) return; mi = 0;
-    const med = Float32Array.from(ms).sort()[ms.length >> 1];
-    if (med > 40) R.degrade();                           // far too slow: skip a step
+    if (R.level >= 3 || document.hidden || raw > 1000) return;            // tab switches and hitches don't count
+    if ((warm += raw) < 700) return;                    // let shaders and textures settle first
+    ms[mi++] = raw;
+    if (mi < ms.length && (mi < 6 || raw < 80)) return;
+    const sample = ms.slice(0, mi);
+    mi = 0;
+    const med = sample.sort()[sample.length >> 1];
+    if (med > 40 && R.level === 0) R.degrade();                           // far too slow: skip a step
     if (med > 21 && R.degrade()) { if (R.level >= 2) STUD_FAR = low ? 32 : 48; console.info('[film] quality level', R.level, 'median ms', med.toFixed(1)); }
   };
   const live = Object.values(scenes);
   function frame(now) {
     requestAnimationFrame(frame);
-    const raw = now - last, dt = Math.min(raw / 1000, .05); last = now;
+    const raw = now - last, dt = Math.min(raw / 1000, .1); last = now;
     // nothing to draw while the start page or the text view covers the city: the page stays light, and slow
     // frames there never count against the film's quality
     const b = document.body.classList;
-    if (!b.contains('playing') || b.contains('reading')) return;
+    if (!b.contains('playing') || b.contains('modal') || document.hidden || director.paused) return;
     t += dt;
     govern(raw);
     director.update(dt, t);
-    if ((frameN++ & 7) === 0) studLOD();
+    if (director.k < 1 || (frameN & 7) === 0) studLOD();
+    frameN++;
     for (const s of live) if (s.update) { try { s.update(dt, t, director.stateFor(s.id)); } catch (e) { console.warn(e); s.update = null; } }
     crowd.update(t);
     R.render(t);

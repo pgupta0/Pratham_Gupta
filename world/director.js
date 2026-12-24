@@ -2,12 +2,12 @@
    a lifted arc like a drone; at a beat it breathes (slow push-in and drift). Input: scroll/wheel,
    swipe, arrow keys/space, the progress rail, or autoplay. Shows the title card for each beat. */
 import * as THREE from 'three';
-import { OPENING, OPENING_TITLE, chapterById, sentences } from './story.js';
+import { OPENING, OPENING_TITLE, chapterById } from './story.js';
 import { Narrator } from './narrator.js';
 
 const V = (a, out = new THREE.Vector3()) => out.set(a[0], a[1], a[2]);
 const _a = new THREE.Vector3(), _b = new THREE.Vector3(), _c = new THREE.Vector3(), _d = new THREE.Vector3(), _e = new THREE.Vector3(), UP = new THREE.Vector3(0, 1, 0);
-const ease = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+const ease = t => t * t * (3 - 2 * t);
 const $ = s => document.querySelector(s);
 // scenes that frame their own portrait shots; every other beat gets a wider lens on tall screens
 const SELF_PORTRAIT = new Set(['ailab', 'team']);
@@ -38,9 +38,11 @@ export class Director {
     }
     this.narr = new Narrator(sfx);
     this.cur = 0; this.from = 0; this.to = 0; this.k = 1; this.dur = 1; this.since = 0; this.autoplay = false;
-    this.hold = 7.5; this.idle = 0; this.cam = R.camera; this._st = {}; this._cta = false;
+    this.paused = false; this.idle = 0; this.cam = R.camera; this._st = {}; this._cta = false;
     this.pos = new THREE.Vector3(), this.look = new THREE.Vector3();
     this._place(this.beats[0], 0);
+    this.departure = { pos: this.pos.clone(), look: this.look.clone(), fov: this.cam.fov };
+    this.narr.prepare('opening');
     this._ui();
     this._input();
     this._title(0, true);
@@ -79,13 +81,20 @@ export class Director {
   }
   go(n, user = true) {
     n = Math.max(0, Math.min(this.beats.length - 1, n));
-    if (n === this.to && this.k >= 1) return;
+    if (n === this.to) return;
+    this.pause(false);
     if (user) { this.autoplay = false; this._syncPlay(); }
     this.from = this.to; this.to = n; this.k = this.reduced ? 1 : 0;
-    const a = V(this.beats[this.from].cam.pos, _a), b = V(this.beats[n].cam.pos, _b);
-    this.dur = Math.max(1.5, Math.min(3.4, 1.2 + a.distanceTo(b) / 90));
+    // A second navigation gesture can land mid-flight. Leave from the actual view.
+    const start = this.departure;
+    start.pos.copy(this.pos);
+    start.look.copy(this.look);
+    start.fov = this.cam.fov;
+    start.far = this.cam.far;
+    const distance = this.pos.distanceTo(this._pos(this.beats[n], _b));
+    this.dur = Math.min(2.75, 1.05 + distance / 110);
     this.since = 0; this.idle = 0; this._fired = false;
-    this.sfx.play('whoosh'); this.narr.stop(); this._sub(null); this._ch = []; this._said = false;
+    this.sfx.play('whoosh'); this.narr.stop(); this.narr.prepare(this.beat.key);
     // entering a new chapter: a chapter card plays over the flight
     const B = this.beats[n], A = this.beats[this.from];
     if (B.chapter && B.chapter !== A.chapter) this._chapter(B.chapter); else this._chapter(null);
@@ -99,33 +108,21 @@ export class Director {
     this._chapter(null);
     this._line(bt);
   }
-  // a shot's line is told one sentence at a time: each one is captioned, and spoken if the voice is on
   _line(bt) {
-    this._ch = this.started && bt.say ? sentences(bt.say) : []; this._ci = -1; this._said = !this._ch.length; this._saidAt = performance.now();
-    if (this._ch.length) this._chunk();
+    if (!this.started) return;
+    this.narr.say(bt.say ? bt.key : null);
+    const next = this.beats[this.to + 1];
+    if (next?.say) this.narr.prepare(next.key);
   }
-  _chunk() {
-    const bt = this.beats[this.to];
-    if (++this._ci >= this._ch.length) { this._said = true; this._saidAt = performance.now(); return; }
-    const t = this._ch[this._ci], letter = String.fromCharCode(97 + this._ci);
-    this._sub(t); this._chAt = performance.now();
-    this._chRead = Math.max(1.7, t.split(/\s+/).length / 3.3 + .8);   // seconds to read it, when nothing is spoken
-    this.narr.say(t, `${bt.key}-${letter}`, { last: this._ci === this._ch.length - 1 });
+  begin() {
+    this.started = true;
+    this.since = 0;
+    this._fired = true;
+    this._line(this.beat);
   }
-  _tick() {
-    if (this._said || !this._ch || !this._ch.length) return;
-    const now = performance.now();
-    const done = this.narr.on ? (now - this._chAt > 600 && this.narr.idle(this._ci === this._ch.length - 1 ? 260 : 420)) : (now - this._chAt) / 1000 > this._chRead;
-    if (done) this._chunk();
-  }
-  // begin: called when the visitor presses play (speech needs a user gesture); says the current shot's line
-  begin() { this.started = true; const bt = this.beats[this.to]; if (this.k >= 1 && bt.say) { this.since = 0; this.narr.stop(); this._line(bt); } }
-  _sub(text) {
-    const el = $('#sub'); if (!el) return;
-    clearTimeout(this._subT);
-    if (!text) { el.classList.remove('in'); return; }
-    el.classList.remove('in');
-    this._subT = setTimeout(() => { el.textContent = text; el.classList.add('in'); }, 250);
+  pause(on) {
+    this.paused = on;
+    this.narr.pauseFor('playback', on);
   }
   _chapter(id) {
     const el = $('#chapcard'); if (!el) return;
@@ -142,28 +139,27 @@ export class Director {
     const B = this.beats[this.to];
     if (this.k < 1) {
       this.k = Math.min(1, this.k + dt / this.dur);
-      const e = ease(this.k), A = this.beats[this.from];
-      const pa = this._pos(A, _a), pb = this._pos(B, _b), la = V(A.cam.look, _c), lb = V(B.cam.look, _d);
+      const e = ease(this.k), A = this.departure;
+      const pa = A.pos, pb = this._pos(B, _b), la = A.look, lb = V(B.cam.look, _d);
       const lift = Math.min(70, pa.distanceTo(pb) * .28) * Math.sin(Math.PI * e);
       this.pos.lerpVectors(pa, pb, e); this.pos.y += lift;
       // look ahead a little during the flight, then settle on the subject
-      this.look.lerpVectors(la, lb, Math.min(1, e * 1.15));
-      { const fa = this._fov(A), fb = this._fov(B); this.cam.fov = fa + (fb - fa) * e; }
+      this.look.lerpVectors(la, lb, e + .22 * e * (1 - e));
+      { const fa = A.fov, fb = this._fov(B); this.cam.fov = fa + (fb - fa) * e; }
       if (this.k >= 1) this._fire();
     } else {
       if (!this._fired) this._fire();
       this.since += dt; this._place(B, this.since);
-      // hold until the shot's own time has passed and its line has been said
-      this._tick();
-      if (this.autoplay && this.since > (B.hold || this.hold) && this._said && performance.now() - this._saidAt > 1000) this.next(false);
+      // Let each recording finish, with a short pause before the next camera move.
+      const hold = B.title?.cta ? B.hold : Math.min(B.hold || 5, B.link ? 8 : 5);
+      if (this.autoplay && this.since >= hold && this.narr.idle()) this.next(false);
     }
-    this.cam.position.copy(this.pos); this.cam.lookAt(this.look); this.cam.updateProjectionMatrix();
+    this.cam.position.copy(this.pos); this.cam.lookAt(this.look); if (this._lastFov !== this.cam.fov) { this._lastFov = this.cam.fov; this.cam.updateProjectionMatrix(); }
     if (this.k < 1) this.R.mood(this.beats[this.from].mood || 'day', B.mood || 'day', ease(this.k)); else this.R.mood(B.mood || 'day');
     this.sfx.night(this.R.night);
-    if (this.narr.speaking !== this._spk) { this._spk = this.narr.speaking; document.body.classList.toggle('speaking', !!this._spk); }
     this.R.focus(this.pos.distanceTo(this.look), (B.cam.aperture ?? .001) * (this.k < 1 ? .3 : 1));
     // aerial shots see the whole town; street shots stop at ~560 units so far blocks aren't drawn
-    { const fa = this.beats[this.from].scene ? 400 : 1150, fb = B.scene ? 400 : 1150, e = this.k < 1 ? ease(this.k) : 1; this.R.range(fa + (fb - fa) * e); }
+    { const fa = this.departure.far ?? 1150, fb = B.scene ? 400 : 1150, e = this.k < 1 ? ease(this.k) : 1; this.R.range(fa + (fb - fa) * e); }
     this.R.aim(this.look.x, this.look.z);
     const link = this.k >= 1 && B.link ? B.link : null;
     if (link !== this._link) { this._link = link; const el = $('#beatlink'); if (el) { if (link) { el.href = link[0]; el.querySelector('span').textContent = link[1]; } el.classList.toggle('in', !!link); el.tabIndex = link ? 0 : -1; } }
@@ -189,11 +185,12 @@ export class Director {
     });
     $('#prev') && $('#prev').addEventListener('click', () => this.prev());
     $('#next') && $('#next').addEventListener('click', () => this.next());
-    $('#play') && $('#play').addEventListener('click', () => { this.autoplay = !this.autoplay; if (this.autoplay && this.k >= 1 && this.since > 2) this.since = this.hold - 1.5; this._syncPlay(); });
+    $('#play') && $('#play').addEventListener('click', () => { this.autoplay = !this.autoplay; this.pause(!this.autoplay); this._syncPlay(); });
     this._syncPlay();
   }
   _menu(on) {
     const menu = $('#chapmenu'); if (!menu) return;
+    this.narr.pauseFor('chapters', on);
     if (on) {
       this._opener = document.activeElement; menu.classList.add('on'); document.body.classList.add('modal');
       const cur = this.beats[this.to].chapter;
@@ -229,13 +226,13 @@ export class Director {
       card.classList.add('in');
       const live = $('#live'); if (live) live.textContent = [t.kicker, t.big, t.small].filter(Boolean).join('. ');
     };
-    if (instant) show(); else this._tt = setTimeout(show, Math.min(1400, this.dur * 650));
+    if (instant || this.reduced) show(); else this._tt = setTimeout(show, Math.min(1400, this.dur * 650));
   }
   _input() {
     let acc = 0, lock = 0;
     const blocked = () => document.body.classList.contains('modal') || !document.body.classList.contains('playing');
     addEventListener('wheel', e => {
-      if (blocked()) return;
+      if (blocked() || e.ctrlKey || e.target.closest?.('.cta-card')) return;
       e.preventDefault(); const now = performance.now(); if (now < lock) { acc = 0; return; }
       acc += e.deltaY + e.deltaX; if (Math.abs(acc) > 70) { acc > 0 ? this.next() : this.prev(); acc = 0; lock = now + 900; }
     }, { passive: false });

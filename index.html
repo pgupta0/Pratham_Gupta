@@ -34,6 +34,7 @@
 {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}
 </script>
 <link rel="modulepreload" href="world/sfx.js">
+<link rel="preload" as="fetch" crossorigin href="world/assets/voice/opening.mp3">
 <link rel="modulepreload" href="world/main.js">
 <link rel="preload" href="world/assets/hdri-day.exr" as="fetch" crossorigin>
 <script src="https://cdn.jsdelivr.net/npm/lucide@0.454.0/dist/umd/lucide.min.js" async></script>
@@ -50,7 +51,6 @@
   <div class="name">Pratham Gupta<span>MBA 2027 · BITSoM</span></div>
   <nav class="tools" aria-label="Film">
     <button class="tb" id="voice" type="button" aria-pressed="false" aria-label="Narration voice" title="Narration voice"><i data-lucide="mic" class="ic v-on" style="display:none"></i><i data-lucide="mic-off" class="ic v-off"></i></button>
-    <button class="tb" id="cc" type="button" aria-pressed="true" aria-label="Captions" title="Captions"><i data-lucide="captions" class="ic"></i></button>
     <button class="tb" id="sound" type="button" aria-pressed="true" aria-label="Music and sound" title="Music and sound"><i data-lucide="volume-2" class="ic s-on"></i><i data-lucide="volume-x" class="ic s-off" style="display:none"></i></button>
     <button class="tb" id="details" type="button" aria-label="Details"><i data-lucide="text" class="ic"></i><span class="lbl">Details</span></button>
     <button class="tb solid" id="contact" type="button"><i data-lucide="send" class="ic"></i><span class="lbl">Say hello</span></button>
@@ -58,7 +58,6 @@
 </header>
 
 <div class="chapcard" id="chapcard" aria-hidden="true"><span class="cn"></span><span class="ct"></span><span class="cw"></span></div>
-<p class="sub" id="sub" aria-hidden="true"></p>
 <a class="beatlink" id="beatlink" href="/portfolio" tabindex="-1"><span>See the products</span><i data-lucide="arrow-up-right" class="ic"></i></a>
 <div class="title" id="title" aria-hidden="true"><span class="k"></span><span class="b"></span><span class="s"></span></div>
 
@@ -151,6 +150,7 @@ addEventListener('film:progress', e => { fill(e.detail.p);  });
 // details (text version)
 let opener = null;
 async function openList(note) {
+  window.__film?.director.narr.pauseFor('details', true);
   queueStart(false);
   opener = document.activeElement;
   loader.inert = true;
@@ -159,7 +159,7 @@ async function openList(note) {
   list.classList.add('on'); document.body.classList.add('modal', 'reading'); $('#lnote').hidden = !note; setInert(true);
   setTimeout(() => (lclose.hidden ? list.querySelector('h2') : lclose).focus({ preventScroll: true }), 30);
 }
-function closeList() { if (lclose.hidden) return; loader.inert = loader.classList.contains('out'); list.classList.remove('on'); document.body.classList.remove('modal', 'reading'); if (loader.classList.contains('out')) setInert(false); if (opener && opener.focus && document.contains(opener)) opener.focus({ preventScroll: true }); }
+function closeList() { if (lclose.hidden) return; window.__film?.director.narr.pauseFor('details', false); loader.inert = loader.classList.contains('out'); list.classList.remove('on'); document.body.classList.remove('modal', 'reading'); if (loader.classList.contains('out')) setInert(false); if (opener && opener.focus && document.contains(opener)) opener.focus({ preventScroll: true }); }
 lclose.addEventListener('click', closeList);
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && list.classList.contains('on')) { e.stopPropagation(); closeList(); } });
 // the email address is assembled here rather than written into the page
@@ -197,18 +197,16 @@ addEventListener('film:cta', () => { $('#live').textContent = 'Contact: email or
 const snd = $('#sound');
 const setSound = on => {
   sfx.muted = !on; snd.setAttribute('aria-pressed', String(on)); snd.querySelector('.s-on').style.display = on ? '' : 'none'; snd.querySelector('.s-off').style.display = on ? 'none' : '';
-  const d = window.__film && window.__film.director; if (d && !on) d.narr.stop();
+  const d = window.__film && window.__film.director; if (d?.started) d.narr.sync();
 };
 snd.addEventListener('click', () => setSound(sfx.muted));
-// narration voice: off unless turned on (or recordings exist); captions: on unless turned off
-const vbtn = $('#voice'), ccbtn = $('#cc');
+const vbtn = $('#voice');
 const setVoice = on => {
   vbtn.setAttribute('aria-pressed', String(on)); vbtn.querySelector('.v-on').style.display = on ? '' : 'none'; vbtn.querySelector('.v-off').style.display = on ? 'none' : '';
   const d = window.__film && window.__film.director; if (!d) return;
-  d.narr.on = on; if (!on) d.narr.stop(); else if (d.started && !sfx.muted) d.begin();
+  d.narr.on = on; d.narr.sync();
 };
 vbtn.addEventListener('click', () => setVoice(vbtn.getAttribute('aria-pressed') !== 'true'));
-ccbtn.addEventListener('click', () => { const on = ccbtn.getAttribute('aria-pressed') !== 'true'; ccbtn.setAttribute('aria-pressed', String(on)); document.body.classList.toggle('nocc', !on); });
 addEventListener('film:fail', () => { if (leaving) return; failed = true; clearTimeout(watchdog); loader.classList.add('out'); lclose.hidden = true; openList(true); });
 addEventListener('film:ready', () => {
   if (failed) return;
@@ -225,7 +223,7 @@ function go(withSound = true) {
   loader.classList.add('out'); document.body.classList.add('playing'); if (!document.body.classList.contains('modal')) setInert(false);
   setTimeout(() => { clips.forEach(v => v.pause()); loader.classList.add('gone'); }, 1300);
   sfx.unlock(); setSound(withSound); setVoice(withSound && d.narr.on); sfx.ambience(true); d.begin();
-  if (!d.reduced && !/[?&](scene|shot|still)\b/.test(location.search)) { d.autoplay = true; d.since = Math.max(0, d.since - 3); d._syncPlay(); }
+  if (!d.reduced && !/[?&](scene|shot|still)\b/.test(location.search)) { d.autoplay = true; d._syncPlay(); }
   $('#film').focus({ preventScroll: true });
 }
 enter.addEventListener('click', () => {

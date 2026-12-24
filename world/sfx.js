@@ -27,6 +27,7 @@ export const sfx = {
   get muted() { return S.muted; },
   set muted(v) { S.muted = v; if (master) master.gain.value = v ? 0 : .5; },
   unlock() { ctx(); },
+  get context() { return ac; },
   play(name) { if (S.muted || !SOUNDS[name]) return; const A = ctx(); if (!A) return; try { SOUNDS[name](A.currentTime + .01); } catch (_) {} },
   // the soundscape: a slow warm pad with reverb, a breath of wind, birdsong by day and crickets at night.
   // It dips under the narration (duck) and follows the shot's light (night 0..1).
