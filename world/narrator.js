@@ -10,7 +10,7 @@ export class Narrator {
 
   prepare(key) {
     if (!key || this.clips.has(key)) return;
-    const clip = fetch('world/assets/voice/' + key + '.mp3', { signal: AbortSignal.timeout(12000) })
+    const clip = fetch('world/assets/voice/' + key + '.mp3?v=2', { signal: AbortSignal.timeout(12000) })
       .then(response => {
         if (!response.ok) throw new Error('Missing narration ' + key);
         return response.arrayBuffer();

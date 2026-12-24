@@ -7,7 +7,7 @@ export const PERSON = {
   name: 'Pratham Gupta',
   first: 'Pratham',
   line: 'I find the friction. Then I fix it.',
-  sub: 'MBA 2027 at BITSoM. Strategy, marketing and operations. I grew a bus business, stopped a warehouse leak and now build AI products.',
+  sub: 'MBA 2027 at BITSoM. Strategy, marketing and operations. I won transport contracts, helped BigBasket reduce inventory losses and now build products.',
   status: 'Say hello',
   // put together at runtime, so the address never sits in the page as plain text for scrapers
   email: ['prathamg329', 'gmail.com'].join('@'),
@@ -64,23 +64,29 @@ export const PLACES = [
         id: 'rotaract', title: 'Rotaract Club of USME',
         object: 'Student club house / activity pavilion with a banner, notice board and a small stage',
         kicker: 'Vice President · 2023',
-        lead: 'My first time leading people who chose to follow.',
+        lead: 'At DTU, I led our social service club’s volunteers, secured partnerships and organised food donation drives, blood donation camps and other community events.',
         metrics: [['#1', 'of 60+ clubs in Rotaract District 3012'], ['2', 'Best Institutional Club Awards'], ['200+', 'members, 10+ events']],
         skills: ['Team leadership', 'Event management', 'Community building'],
+      },
+      {
+        id: 'startup-delhi', title: 'Techstars Startup Weekend Delhi',
+        kicker: 'Organising Committee · Outreach & Partnerships · 2022',
+        lead: 'What could a founder learn in a weekend with the right mentor? I invited eight industry leaders to work with more than sixty participants at this national event sponsored by Google and Miro.',
+        skills: ['Partner outreach', 'Mentor recruitment'],
       },
     ],
   },
 
   /* ------------------------------------------------------------------ */
   {
-    id: 'htl', name: 'Himanshu Travel Line', label: 'Bus depot', color: '#F2B705', icon: 'bus',
-    kicker: 'Work · Jun 2023 – Apr 2025', role: 'Associate Manager, Operations & Growth',
+    id: 'htl', name: 'Himanshu Travel Line', label: 'Transport business', color: '#F2B705', icon: 'bus',
+    kicker: 'Work · Jun 2023 – Apr 2025', role: 'Operations & Growth Manager',
     spots: [
       {
-        id: 'main', title: 'The depot',
+        id: 'main', title: 'From the first meeting to the daily service',
         object: 'Depot office at the entrance gate: two-storey office with reception, company sign, boom barrier',
-        lead: "Customers don't buy the cheapest seat. They buy the bus that shows up. For two years I ran operations and growth for a school and corporate bus fleet.",
-        metrics: [['₹2.5 Cr', 'B2B deals closed'], ['₹76 L', 'revenue from a pricing revamp'], ['+26%', 'more buses available each day']],
+        lead: 'I acquired and managed B2B clients, primarily educational institutions such as schools. I negotiated contracts, expanded existing accounts and led daily fleet operations and administration. On the B2C side, I grew local tour and travel bookings in Delhi.',
+        metrics: [['₹2.5 Cr', 'B2B deals closed'], ['₹76 L', 'corporate pricing and B2C bookings'], ['+26%', 'more buses available each day']],
         skills: ['B2B sales', 'Key accounts', 'Fleet operations', 'Pricing', 'Route planning'],
       },
       {
@@ -97,7 +103,7 @@ export const PLACES = [
       {
         id: 'fleet', title: 'The parking bays',
         object: 'Rows of numbered bus parking bays with school buses and coaches parked nose-in; a few marked PREMIUM with shiny upgraded coaches',
-        lead: 'Same fleet, more trips, better price.',
+        lead: 'I changed our corporate pricing and grew our Delhi tour business through customer referrals.',
         metrics: [['₹76 L', 'revenue across 50+ vehicles'], ['₹20 L', 'premium revenue'], ['30+', 'vehicles upgraded']],
         bullets: [
           'Revamped corporate pricing and added customer-referred B2C bookings: ₹76 L across 50+ vehicles',
@@ -197,6 +203,7 @@ export const PLACES = [
         lead: 'Real briefs. Real rankings. Companies hand over a real problem and rank the answers.',
         rows: [
           ['Top 30 team', 'Tata Imagination Challenge 2026', 'National finalist'],
+          ['National semi-finalist', 'IDFC FIRST Bank FAME 6.0', 'Only BITSoM team to qualify'],
           ['Semi-finalist ×2', 'Flipkart WiRED 9 & 10', 'Of 35,000+; internship PPI at WiRED 9'],
           ['Top 13', 'TCPL Grow Beyond Better', 'Of 14,000+ entries; earned a PPI'],
           ['1st in semi-finals', 'Case Consilium, BITS Goa', 'Advanced to the finals'],
@@ -206,8 +213,8 @@ export const PLACES = [
       {
         id: 'roar', title: 'Roar & Conclave stage',
         object: 'Outdoor festival stage / auditorium with a truss, banners and a sponsor board (plain text, no real logos)',
-        kicker: 'Sponsorship · BITSoM flagship events',
-        lead: 'Sponsorship is sales with a deadline you can’t move.',
+        kicker: 'Senior Member · Sponsorship · BITSoM flagship events',
+        lead: 'I brought in sponsors for Roar, our cultural festival, and Conclave, our leadership summit. SBI came on board as title sponsor.',
         metrics: [['₹12 L', 'raised in sponsorship'], ['80 / 200+', 'qualified leads converted'], ['₹25 L', 'budget across 10 domains']],
         bullets: [
           'Converted 80 of 200+ qualified leads into ₹12 L, with SBI as title sponsor',
@@ -219,7 +226,7 @@ export const PLACES = [
         id: 'deans', title: 'All India Deans Conference',
         object: 'A conference hall with a long glass front, flags on poles and a row of chairs facing a podium',
         kicker: 'Ops & Logistics Head',
-        lead: 'Two days, deans from the world’s top schools, and no room for a missed detail.',
+        lead: 'I led end-to-end operations and logistics for the All India Deans Conference, from planning the venue to coordinating the guests’ arrival.',
         bullets: [
           'Ran venue layout, staging, catering, transport and vendor SLAs for a 2-day summit',
           'Curated a premium guest experience for deans of USC Marshall, Cornell Johnson, Durham, NTU Nanyang and ISB Hyderabad',
@@ -230,7 +237,7 @@ export const PLACES = [
         id: 'opscom', title: 'Operations Committee',
         object: 'A committee room / student office with a laptop wall showing a workflow diagram and a canteen counter next to it',
         kicker: 'Senior Member',
-        lead: 'Small fixes that give people their week back.',
+        lead: 'As a senior committee member, I coordinated campus operations with administrators and student teams, from meal plans to everyday requests.',
         metrics: [['48', 'man-hours saved every week']],
         bullets: [
           'Built an AI workflow optimiser across verticals, saving 48 man-hours a week',
@@ -252,19 +259,19 @@ export const PLACES = [
   /* ------------------------------------------------------------------ */
   {
     id: 'bb', name: 'BigBasket', label: 'Grocery store', color: '#7DB928', icon: 'shopping-basket',
-    kicker: 'Summer internship · Apr – Jun 2026', role: 'Strategic Initiatives Intern · a Tata enterprise',
+    kicker: 'Summer internship · Apr – Jun 2026', role: 'Strategic Initiative Intern · MBA summer internship',
     spots: [
       {
-        id: 'main', title: 'The store',
+        id: 'main', title: 'Why were inventory losses so high?',
         object: 'Bright grocery store front with big glass windows, produce crates outside, the name "BigBasket" in plain lettering (no logo)',
-        lead: 'Stock was leaking through write-offs and returns nobody tracked. Now they are tracked daily, in 22 cities.',
+        lead: 'My assignment was to find the root causes of inventory write-offs and reduce losses. I compared product-level patterns across cities, then followed stock through distribution centres and dark stores to see what happened on the floor.',
         metrics: [['~₹20 L', 'saved'], ['1.21% → 0.88%', 'SKU write-off, as a share of sales'], ['22', 'cities']],
         skills: ['Inventory control', 'Loss analysis', 'Process design', 'Stakeholder alignment'],
       },
       {
         id: 'shelves', title: 'The fresh aisle',
         object: 'Shelves of produce and packaged goods with date tags; visible through the windows or as an outdoor market row',
-        lead: 'First expiry, first out. Simple rules, enforced daily.',
+        lead: 'With buying and operations teams, I adjusted order quantities and stock levels and moved products closest to expiry to the front.',
         metrics: [['~₹20 L', 'saved'], ['27% → 18%', 'top-1000 SKU wastage share']],
         bullets: [
           'Cut SKU write-off from 1.21% to 0.88% of sales across 22 cities with FEFO, MBQ and days-on-hand controls',
@@ -281,12 +288,12 @@ export const PLACES = [
         skills: ['Loss analysis', 'Reporting'],
       },
       {
-        id: 'dashboard', title: 'The live dashboard',
+        id: 'dashboard', title: 'An AI dashboard for write-offs',
         object: 'A big outdoor screen / control-room window showing a city map with 22 dots and a write-off chart',
-        lead: 'From a 2-day lag to same-day.',
+        lead: 'Which items kept getting written off, and where? I built a dashboard so teams could see those patterns and decide what to investigate that day.',
         bullets: [
           'Built a live write-off dashboard for 22 cities, removing a 2-day reporting lag',
-          'Pitched an AI trend layer on top of it to head-office leaders',
+          'Presented the AI approach to trend detection to head-office leaders',
         ],
         skills: ['Dashboards', 'Data storytelling'],
       },
@@ -303,7 +310,7 @@ export const PLACES = [
         object: 'Dark store / distribution centre loading dock with a delivery van, electric delivery scooters and pallets',
         lead: 'Strategy is easier when you’ve stacked the crates yourself.',
         bullets: [
-          'Flagged SKU-level transit damage across distribution centres and dark stores using real-time route data, and drove fixes with city teams',
+          'Traced damage by product and delivery route, then worked with city teams to reduce damage between distribution centres and dark stores',
           'Ran dark store and DC floor operations firsthand: stacking, GRN, PO generation and bin audits',
         ],
         skills: ['Supply chain', 'Last-mile operations'],
@@ -340,21 +347,21 @@ export const PLACES = [
         object: 'A town hall with a columned porch and steps, facing a square with a flag',
         lead: 'Roles where people had a choice whether to follow. Each one lives in its building around town; here they are together.',
         rows: [
-          ['Sponsorship', 'Roar & Conclave, BITSoM', '₹12 L raised, SBI as title sponsor'],
+          ['Senior Member, Sponsorship', 'Roar & Conclave, BITSoM', '₹12 L raised, SBI as title sponsor'],
           ['Ops & Logistics Head', 'All India Deans Conference', 'A 2-day summit of global deans'],
           ['Senior Member', 'Operations Committee, BITSoM', '48 man-hours saved a week'],
           ['Senior Member', 'PreQL, BITSoM AI & Analytics Club', 'AI campaign tracker'],
           ['Mentor', 'Theomi', 'MBA aspirants'],
-          ['Award', 'Techstars Startup Weekend', 'Outstanding Professional Development'],
+          ['Organising Committee', 'Techstars Startup Weekend Delhi', 'Outreach and partnerships'],
           ['Vice President', 'Rotaract Club of USME', '#1 of 60+ clubs in District 3012'],
         ],
       },
       {
-        id: 'techstars', title: 'Techstars Startup Weekend',
+        id: 'techstars', title: 'Techstars Startup Weekend Delhi',
         object: 'A plinth with an award sculpture (abstract, no logo) in the square',
-        kicker: 'Award',
-        lead: 'A weekend to take an idea from a pitch to a plan.',
-        bullets: ['Outstanding Professional Development Award'],
+        kicker: 'Outreach & Partnerships',
+        lead: 'I recruited industry mentors to give founders feedback on their ideas.',
+        bullets: ['Outstanding Professional Development Award from Rotaract South Asia MDIO'],
         skills: ['Pitching', 'Teamwork under pressure'],
       },
       {

@@ -9,16 +9,9 @@
    Layout (world studs, plot centre 62, 0; x 38..86, z -24..24): store x 40..72 z -3..12 (open front), dark store
    x 40..72 z -23..-3 (open east side), yard x 72..86 (van dock, scooter bay, returns cage, screen), forecourt z 12..24. */
 
+import { INDIA_PATH, CITY } from './india.js';
+
 const GREEN = '#7DB928', GREEN_D = '#4E8A1B';
-const CITY = [ // rough lon/lat of 22 large Indian cities (dots only, unlabelled)
-  [77.2, 28.6], [72.8, 19.1], [77.6, 13.0], [80.3, 13.1], [78.5, 17.4], [88.4, 22.6], [73.9, 18.5], [72.6, 23.0],
-  [75.8, 26.9], [80.9, 26.8], [76.8, 30.7], [76.3, 10.0], [77.0, 11.0], [83.2, 17.7], [85.8, 20.3], [85.1, 25.6],
-  [75.9, 22.7], [79.1, 21.1], [72.8, 21.2], [91.7, 26.1], [74.9, 12.9], [78.0, 27.2]];
-const INDIA = [[68.2, 23.7], [70, 20.8], [72.6, 21.3], [73, 18], [74, 15], [75.5, 11.5], [77, 8.1], [78.2, 8.9], [79.9, 10.3], [80.3, 13.5],
-  [80.2, 15.8], [82.3, 17], [84.8, 19.2], [87, 21.5], [88.6, 21.8], [89, 22.1], [88.7, 24.4], [88.1, 26.4], [89.8, 26.0], [92, 25], [92.5, 22.5],
-  [93.3, 24], [94.6, 25.7], [95.3, 27], [96, 28.2], [94, 27.7], [91.6, 27.8], [88.8, 27.3], [88, 27.9], [85, 27.4], [84, 27.5], [81, 28.8],
-  [80, 30.3], [78.8, 31.3], [79, 32.5], [78, 35], [77, 35.5], [75, 34.7], [74, 34], [74.6, 32.5], [75.2, 32.1], [73.9, 30.5], [72, 28],
-  [70.3, 27.6], [69.5, 26.6], [70.6, 25.6], [68.7, 24.3]];
 
 const clamp01 = v => v < 0 ? 0 : v > 1 ? 1 : v;
 const sm = v => { v = clamp01(v); return v * v * (3 - 2 * v); };
@@ -271,31 +264,44 @@ export async function build(ctx) {
 
   /* ---------------------------------------------------------------- the live dashboard (22 cities) */
   let dots = 0, rtvOn = 0, dashDrawn = -1;
-  const lon = v => (v - 67.5) / 29, lat = v => 1 - (v - 7.5) / 28.5;
+  const india = new Path2D(INDIA_PATH);
   const drawDash = (g, W, H) => {
     g.fillStyle = '#0A1A26'; g.fillRect(0, 0, W, H);
     g.fillStyle = GREEN; g.fillRect(0, 0, W, H * .12);
     g.fillStyle = '#fff'; g.font = `800 ${H * .075}px Inter, Arial`; g.textAlign = 'left'; g.textBaseline = 'middle';
-    g.fillText('WRITE-OFF  ·  22 CITIES', W * .025, H * .062);
+    g.fillText('WRITE-OFF TRENDS', W * .025, H * .062);
     g.textAlign = 'right'; g.fillText(dots >= 22 ? '● LIVE, SAME DAY' : '● 2-DAY LAG', W * .975, H * .062);
-    const mx = W * .03, my = H * .17, mw = H * .78 * .98, mh = H * .78;
-    g.beginPath(); INDIA.forEach(([a, c], i) => { const px = mx + lon(a) * mw, py = my + lat(c) * mh; i ? g.lineTo(px, py) : g.moveTo(px, py); }); g.closePath();
-    g.fillStyle = '#163548'; g.fill(); g.strokeStyle = '#2E6A86'; g.lineWidth = 3; g.stroke();
+    const scale = H * .80 / 1000;
+    const mx = W * .235 - 438 * scale, my = H * .16;
+    g.save();
+    g.translate(mx, my);
+    g.scale(scale, scale);
+    g.fillStyle = '#163548'; g.fill(india, 'evenodd');
+    g.lineJoin = 'round'; g.strokeStyle = '#67A4BD'; g.lineWidth = 2 / scale; g.stroke(india);
+    g.restore();
     CITY.forEach(([a, c], i) => {
-      const px = mx + lon(a) * mw, py = my + lat(c) * mh, on = i < dots;
-      if (on) { g.fillStyle = 'rgba(140,240,90,.3)'; g.beginPath(); g.arc(px, py, H * .04, 0, 7); g.fill(); }
-      g.fillStyle = on ? '#9BF05A' : '#4A5A64'; g.beginPath(); g.arc(px, py, H * .018, 0, 7); g.fill();
+      const px = mx + a * scale, py = my + c * scale, on = i < dots;
+      if (on) { g.fillStyle = 'rgba(140,240,90,.22)'; g.beginPath(); g.arc(px, py, H * .024, 0, 7); g.fill(); }
+      g.fillStyle = on ? '#9BF05A' : '#4A5A64'; g.beginPath(); g.arc(px, py, H * .012, 0, 7); g.fill();
     });
     const rx = W * .5, rw = W * .46;
     g.fillStyle = '#C8DCE6'; g.textAlign = 'left'; g.font = `800 ${H * .085}px Inter, Arial`;
     g.fillText(`${dots} / 22 cities`, rx, H * .23);
     g.strokeStyle = '#2A4A5A'; g.lineWidth = 2; for (let i = 0; i < 4; i++) { g.beginPath(); g.moveTo(rx, H * (.34 + i * .09)); g.lineTo(rx + rw, H * (.34 + i * .09)); g.stroke(); }
-    const n = Math.max(1, Math.round(dots / 2.2));
+    // Connect the two measured rates without inventing intermediate observations.
+    const progress = dots / CITY.length;
     g.strokeStyle = '#8EE35A'; g.lineWidth = 5; g.beginPath();
-    for (let i = 0; i <= n; i++) { const v = 1.21 - (1.21 - .88) * (i / 10) + Math.sin(i * 2.1) * .025; const px = rx + rw * i / 10, py = H * .34 + (1.25 - v) / .45 * H * .27; i ? g.lineTo(px, py) : g.moveTo(px, py); }
+    g.moveTo(rx, H * .42);
+    g.lineTo(rx + rw * progress, H * (.42 + .19 * progress));
     g.stroke();
+    g.font = `700 ${H * .06}px Inter, Arial`;
+    g.fillText('1.21%', rx, H * .36);
+    if (dots === CITY.length) {
+      g.fillStyle = '#9BF05A'; g.textAlign = 'right';
+      g.fillText('0.88%', rx + rw, H * .53);
+    }
     g.fillStyle = rtvOn ? '#1F7A2E' : '#7A1F1F'; g.fillRect(rx, H * .72, rw, H * .18);
-    g.fillStyle = '#fff'; g.font = `800 ${H * .07}px Inter, Arial`; g.textAlign = 'center';
+    g.fillStyle = '#fff'; g.font = `800 ${H * .058}px Inter, Arial`; g.textAlign = 'center';
     g.fillText(rtvOn ? 'RETURNS: TRACKED DAILY' : 'RETURNS: NOT TRACKED', rx + rw / 2, H * .81);
   };
   b.fill(73, 14, -24, 12, 15, 1, C.black);

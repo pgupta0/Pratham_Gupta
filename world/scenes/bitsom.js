@@ -3,7 +3,7 @@
    Shot 2  night   "One more slide."  the case room at 3 a.m.; the screen flips to the leaderboard; everyone jumps.
    Shot 3  dusk    "New games."       rec corner: Pratham pots a ball at the pool table under a hanging lamp,
                                       a friend claps; next door two friends rally a shuttle under the court lights.
-   Shot 4  day     "The wall of wins." plaques light up one by one as Pratham walks along the wall.
+   Shot 4  day     "The wall of fame." plaques light up one by one as Pratham walks along the wall.
    Shot 5  golden  "Trusted with the big jobs." role boards light up in turn, each with a small brick vignette;
                                       a friend comes over for a high five.
    Real lights are never added: night/dusk light comes from glow pieces and additive cones.
@@ -383,15 +383,16 @@ export async function build(ctx) {
   b.fill(7, 0, WZ + 1, 16, 3, 1, C.white); b.tiles(7, 3, WZ + 1, 16, 1, C.lightGray);   // plinth shelf for the trophies
   b.print(8, 15.6, WZ + 1, 14, .95, (g, W, H) => {
     g.fillStyle = WALLC; g.fillRect(0, 0, W, H); g.fillStyle = '#F4D27A'; g.textAlign = 'center'; g.textBaseline = 'middle';
-    fitText(g, 'WALL OF WINS  ·  CASE COMPETITIONS', W / 2, H * .55, W * .9, H * .62, 800);
+    fitText(g, 'WALL OF FAME  ·  CASE COMPETITIONS', W / 2, H * .55, W * .9, H * .62, 800);
   }, { face: 's', px: 72 });
   const WINS = [
     ['Top 30', 'Tata Imagination Challenge 2026', 'National finalist'],
     ['Semi-finalist ×2', 'Flipkart WiRED 9 & 10', 'of 35,000+'],
     ['Top 13', 'TCPL Grow Beyond Better', 'of 14,000+'],
-    ['1st in semi-finals', 'Case Consilium, BITS Goa', ''],
+    ['Finalist', 'Case Consilium, BITS Goa', 'First in the semi-finals'],
+    ['National semi-finalist', 'IDFC FIRST Bank FAME 6.0', 'Only BITSoM team to qualify'],
   ];
-  const PLQ = [9, 13, 17, 21];
+  const PLQ = [8.6, 11.8, 15, 18.2, 21.4];
   const plaqueDraw = ([a, bb, c]) => (g, W, H) => {
     const gr = g.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, '#FBF8F1'); gr.addColorStop(1, '#EFE7D6'); g.fillStyle = gr; g.fillRect(0, 0, W, H);
     g.strokeStyle = '#C9A24A'; g.lineWidth = H * .03; g.strokeRect(H * .05, H * .05, W - H * .1, H - H * .1);
@@ -404,9 +405,9 @@ export async function build(ctx) {
   const glowMat = () => new THREE.MeshBasicMaterial({ color: '#FFE7B0', transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false });
   WINS.forEach((w, i) => {
     const cx = PLQ[i];
-    b.brick(cx - 1.85, 7.6, WZ + 1, 3.7, .15, C.gold, { h: 6.6, mat: 'metal', studs: false });
-    b.print(cx - 1.7, 7.9, WZ + 1.15, 3.4, 2.2, plaqueDraw(w), { face: 's', px: 96 });
-    const gp = new THREE.Mesh(new THREE.PlaneGeometry(3.6, 2.5), glowMat()); gp.position.set(cx, 7.9 * PH + 1.1, WZ + 1.2); group.add(gp); winGlow.push(gp);
+    b.brick(cx - 1.5, 7.6, WZ + 1, 3, .15, C.gold, { h: 6.6, mat: 'metal', studs: false });
+    b.print(cx - 1.4, 7.9, WZ + 1.15, 2.8, 2.2, plaqueDraw(w), { face: 's', px: 96 });
+    const gp = new THREE.Mesh(new THREE.PlaneGeometry(2.95, 2.5), glowMat()); gp.position.set(cx, 7.9 * PH + 1.1, WZ + 1.2); group.add(gp); winGlow.push(gp);
     const bar = new THREE.Mesh(new THREE.BoxGeometry(2.4, .14, .3), new THREE.MeshBasicMaterial({ color: '#FFF2D0', toneMapped: false })); bar.position.set(cx, 14.4 * PH, WZ + 1.3); group.add(bar); winBar.push(bar);
     b.brick(cx - .1, 14.4, WZ + 1, .2, .3, C.darkGray, { h: 1, studs: false });
     // a trophy on the shelf under each plaque
@@ -427,9 +428,9 @@ export async function build(ctx) {
     fitText(g, 'RESPONSIBILITIES  ·  CLUBS & COMMITTEES', W / 2, H * .55, W * .9, H * .62, 800);
   }, { face: 'w', px: 72 });
   const ROLES = [
-    ['Sponsorship', 'Roar & Conclave', '₹12 L raised, SBI as title sponsor'],
-    ['Ops & Logistics Head', 'All India Deans Conference', '2-day summit of global deans'],
-    ['Senior Member', 'Operations Committee', '48 man-hours saved a week'],
+    ['Senior Member', 'Roar & Conclave', 'Sponsorship · SBI as title sponsor'],
+    ['Ops & Logistics Head', 'All India Deans Conference', 'End-to-end event logistics'],
+    ['Senior Member', 'Operations Committee', 'AI workflow · 48 hours saved weekly'],
     ['Senior member', 'PreQL, AI & Analytics Club', 'AI campaign tracker'],
   ];
   const RZC = [10, 14, 18, 22];
@@ -668,8 +669,8 @@ export async function build(ctx) {
     /* ---------------- shot 4: wall of wins */
     {
       const on = mode === 3;
-      for (let i = 0; i < 4; i++) {
-        const lit = on ? clamp01((ST - (1.0 + i * 1.25)) / .35) : 1;
+      for (let i = 0; i < WINS.length; i++) {
+        const lit = on ? clamp01((ST - (.8 + i * 1.1)) / .35) : 1;
         winGlow[i].material.opacity = .26 * lit; winBar[i].material.color.setScalar(.35 + lit * 2.2);
         if (on && lit > 0) once('win' + i, () => sfx && sfx.play('chime'));
       }

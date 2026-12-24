@@ -328,7 +328,7 @@ export async function build(ctx) {
     g.fillStyle = YEL; rr(g, h * .25, h * .22, h * .9, h * .5, 8); g.fill(); g.fillStyle = '#0d2b55'; g.fillRect(h * .33, h * .3, h * .3, h * .17); g.fillRect(h * .7, h * .3, h * .3, h * .17);
     g.beginPath(); g.arc(h * .45, h * .74, h * .07, 0, 7); g.arc(h * .95, h * .74, h * .07, 0, 7); g.fill();
     text(g, 'HIMANSHU TRAVEL LINE', w / 2 + h * .45, h * .43, h * .42, '#ffffff', 800);
-    text(g, 'SCHOOL · CORPORATE · PREMIUM', w / 2 + h * .45, h * .72, h * .13, YEL, 700);
+    text(g, 'INSTITUTIONS · CORPORATE · DELHI TOURS', w / 2 + h * .45, h * .72, h * .13, YEL, 700);
   }, { face: 's', px: 72 });
   // the gate clock on the west pillar
   b.round(-13.2, 16.2, 85.4, C.black, { d: 2, h: 1, studs: false });
@@ -355,7 +355,7 @@ export async function build(ctx) {
   b.brick(-8.4, 32, 84.6, 10.8, .4, C.black, { h: 12, studs: false });
   b.round(-6, 31, 85, C.darkGray, { h: 1 }); b.round(1, 31, 85, C.darkGray, { h: 1 });
   const led = b.print(-8, 32.4, 85.03, 10, 4, () => {}, { face: 's', glow: true, px: 48 });
-  const DEP = [['06:00', 'SCHOOL RT 1'], ['06:05', 'SCHOOL RT 2'], ['06:10', 'CORPORATE A'], ['06:15', 'SCHOOL RT 3'], ['06:20', 'STAFF SHUTTLE']];
+  const DEP = [['06:00', 'SCHOOL RT 1'], ['06:05', 'DELHI TOUR'], ['06:10', 'CORPORATE A'], ['06:15', 'LOCAL TOUR'], ['06:20', 'STAFF SHUTTLE']];
   let depGone = 0;
   function drawLed(g, W, H) {
     g.fillStyle = '#05080c'; g.fillRect(0, 0, W, H);
@@ -467,7 +467,7 @@ export async function build(ctx) {
   const LIV = {
     school: { lower: C.yellow, body: C.yellow, rail: C.black, stripe: C.black, pillar: C.yellow, win: C.tLightBlue, roof: C.white, mat: 'plastic', sign: 'SCHOOL BUS', side: 'SCHOOL BUS', sideCol: '#1E2226', hub: C.lightGray },
     coachR: { lower: C.red, body: C.white, rail: C.red, stripe: C.red, pillar: C.black, win: '#6d8ea6', roof: C.white, mat: 'plastic', sign: 'CORPORATE', side: 'CORPORATE', sideCol: '#C91A09', hub: C.silver, ac: true },
-    coachB: { lower: C.blue, body: C.white, rail: C.blue, stripe: C.azure, pillar: C.black, win: '#6d8ea6', roof: C.white, mat: 'plastic', sign: 'STAFF SHUTTLE', side: 'CORPORATE', sideCol: '#0055BF', hub: C.silver, ac: true },
+    coachB: { lower: C.blue, body: C.white, rail: C.blue, stripe: C.azure, pillar: C.black, win: '#6d8ea6', roof: C.white, mat: 'plastic', sign: 'DELHI TOUR', side: 'DELHI TOURS', sideCol: '#0055BF', hub: C.silver, ac: true },
     coachT: { lower: C.teal, body: C.white, rail: C.teal, stripe: C.teal, pillar: C.black, win: '#6d8ea6', roof: C.white, mat: 'plastic', sign: 'CORPORATE', side: 'CORPORATE', sideCol: '#069D9F', hub: C.silver, ac: true },
     premium: { lower: '#3a3d44', body: '#EDEAE2', rail: C.gold, stripe: C.gold, pillar: C.black, win: '#3d5566', roof: '#EDEAE2', mat: 'pearl', railMat: 'metal', sign: 'PREMIUM', side: 'PREMIUM', sideCol: '#B08A2A', hub: C.silver, ac: true },
   };
@@ -540,7 +540,7 @@ export async function build(ctx) {
   const park = (kind, x, z, ry, y = PH) => { const p = makeBus(kind); p.position.set(x, y, z); p.rotation.y = ry; parked.push(p); return p; };
   const bay1 = park('school', 8, 63.5, 0);
   const bay2 = park('coachB', 14, 65, 0);
-  const bay3 = park('school', 20, 65, 0);   // lit backdrop for the dawn briefing   // out on a run by the time the new coaches arrive
+  const bay3 = park('coachR', 20, 65, 0);   // lit backdrop for the dawn briefing   // out on a run by the time the new coaches arrive
   if (!low) park('school', -18.5, 48, Math.PI / 2, PH);
 
   /* ------------------------------------------------------------ paths (bus centre) */
@@ -571,7 +571,7 @@ export async function build(ctx) {
   const IN = [mkPath().line(20, 103, 20, 65), mkPath().line(14, 107, 14, 65)];
 
   const BL = 14.5, VMAX = 6.5, ACC = 3.2, DEC = 5;
-  const kinds = low ? ['school', 'coachR', 'school'] : ['school', 'coachR', 'school', 'coachB', 'school'];
+  const kinds = low ? ['coachR', 'school', 'coachB'] : ['coachR', 'school', 'coachB', 'coachR', 'school'];
   const buses = kinds.map((k, i) => {
     const pivot = makeBus(k);
     const bus = { pivot, s: 0, v: 0, hop: -9, i };

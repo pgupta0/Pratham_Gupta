@@ -22,12 +22,12 @@ const VIOLET = '#7C5CFF', VIOLET_D = '#4B33B8', GOLD = '#DBAC34';
 const FONT = 'Inter, Arial, Helvetica, sans-serif';
 
 const BANNERS = [   // the seven roles (facts from content.js)
-  { org: 'Roar & Conclave', role: 'Sponsorship', fact: '₹12 L raised · SBI title sponsor', bg: '#6A4FE0', icon: 'coin' },
+  { org: 'Roar & Conclave', role: 'Senior Member', fact: 'Sponsorship · SBI as title sponsor', bg: '#6A4FE0', icon: 'coin' },
   { org: 'Deans Conference', role: 'Ops & Logistics Head', fact: '2-day summit of global deans', bg: '#B3261E', icon: 'cap' },
   { org: 'Operations Committee', role: 'Senior Member', fact: '48 man-hours saved a week', bg: '#0A3463', icon: 'gear' },
   { org: 'PreQL', role: 'AI & Analytics', fact: 'AI campaign tracker', bg: '#067E80', icon: 'chart' },
   { org: 'Theomi', role: 'Mentor', fact: 'MBA aspirants', bg: '#D9661A', icon: 'book' },
-  { org: 'Techstars', role: 'Award', fact: 'Outstanding Professional Development', bg: '#1F6B3A', icon: 'star' },
+  { org: 'Techstars Delhi', role: 'Organising Committee', fact: 'Outreach & Partnerships', bg: '#1F6B3A', icon: 'star' },
   { org: 'Rotaract', role: 'Vice President', fact: '#1 of 60+ clubs', bg: '#A8407E', icon: 'ring' },
 ];
 
